@@ -1,0 +1,623 @@
+{
+  "collection": {
+    "name": "Duas of the 14 Masumeen - Complete Edition",
+    "description": "Comprehensive collection including major Duas with full multi-line text and translations.",
+    "total_duas": 31,
+    "duas": [
+      {
+        "id": 2,
+        "masum": "Prophet Muhammad (saww)",
+        "masum_number": 1,
+        "category": "Morning & Evening",
+        "title": "Dua for Morning and Evening",
+        "title_urdu": "صبح و شام کی دعا",
+        "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي وَآمِنْ رَوْعَاتِي، وَاحْفَظْنِي مِنْ بَيْنِ يَدَيَّ وَمِنْ خَلْفِي وَعَنْ يَمِينِي وَعَنْ شِمَالِي وَمِنْ فَوْقِي، وَأَعُوذُ بِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي",
+        "transliteration": "Allahumma inni as'alukal-'afwa wal-'aafiyata fid-dunya wal-akhirah, Allahumma inni as'alukal-'afwa wal-'aafiyata fi deeni wa dunyaya wa ahli wa mali, Allahummas-tur 'awrati wa amin raw'ati, wahfazni min bayni yadayya wa min khalfi wa 'an yameeni wa 'an shimali wa min fawqi, wa a'udhu bika an ughtala min tahti",
+        "urdu_translation": "اے اللہ! میں تجھ سے دنیا اور آخرت میں معافی اور عافیت مانگتا ہوں۔ اے اللہ! میں تجھ سے اپنے دین، دنیا، گھر والوں اور مال میں معافی اور عافیت مانگتا ہوں۔ اے اللہ! میری کمزوریوں کو چھپا، میرے خوف کو امن میں بدل، اور مجھے میرے آگے، پیچھے، دائیں، بائیں اور اوپر سے محفوظ رکھ، اور میں تیری پناہ مانگتا ہوں کہ نیچے سے غافلگیر ہو جاؤں",
+        "english_translation": "O Allah, I ask You for pardon and well-being in this world and the Hereafter. O Allah, I ask You for pardon and well-being in my religion, my worldly affairs, my family, and my wealth. O Allah, conceal my faults, calm my fears, protect me from before me, from behind me, from my right, from my left, and from above me. And I seek refuge in You from being taken unaware from beneath me",
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Sunan Abi Dawud, Ibn Majah"
+      },
+      {
+        "id": 3,
+        "masum": "Lady Fatima Zahra (sa)",
+        "masum_number": 2,
+        "category": "Daily Protection",
+        "title": "Dua of Fatima Zahra (Morning & Evening)",
+        "title_urdu": "حضرت فاطمہ زہرا (س) کی دعا",
+        "arabic": "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+        "transliteration": "Ya Hayyu Ya Qayyum, birahmatika astagheeth, aslih li sha'ni kullahu, wa la takilni ila nafsi tarfata 'ayn",
+        "urdu_translation": "اے زندہ، اے قائم رکھنے والے! تیری رحمت کے ساتھ میں فریاد کرتا ہوں، میری پوری حالت درست فرما دے، اور مجھے پلک جھپکنے کے برابر بھی میرے نفس کے سپرد نہ کر",
+        "english_translation": "O Ever-Living, O Self-Subsisting! By Your mercy I seek help, set right all my affairs, and do not entrust me to myself for the blink of an eye",
+        "authenticity_source": "Wasiat of Prophet (saww) to Fatima (sa)",
+        "reference": "Sunan al-Nasai, al-Bazzar"
+      },
+      {
+        "id": 4,
+        "masum": "Lady Fatima Zahra (sa)",
+        "masum_number": 2,
+        "category": "Tasbih",
+        "title": "Tasbih of Fatima Zahra",
+        "title_urdu": "تسبیح حضرت فاطمہ زہرا (س)",
+        "arabic": "اللَّهُ أَكْبَرُ (34) ، الْحَمْدُ لِلَّهِ (33) ، سُبْحَانَ اللَّهِ (33)",
+        "transliteration": "Allahu Akbar (34 times), Alhamdu lillah (33 times), Subhanallah (33 times)",
+        "urdu_translation": "اللہ بہت بڑا ہے (34 بار)، تمام تعریفیں اللہ کے لیے ہیں (33 بار)، اللہ پاک ہے (33 بار)",
+        "english_translation": "Allah is the Greatest (34 times), All praise is for Allah (33 times), Glory be to Allah (33 times)",
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Gift from Prophet Muhammad (saww) to Lady Fatima (sa) - Authentic"
+      },
+      {
+        "id": 5,
+        "masum": "Imam Ali ibn Abi Talib (as)",
+        "masum_number": 3,
+        "category": "Whispered Prayer",
+        "title": "Munajat Shabaniyyah (Whispered Prayer of Sha'ban)",
+        "title_urdu": "مناجات شعبانیہ",
+        "lines": [
+          {
+            "ar": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ، وَاسْمَعْ دُعَائِي إِذَا دَعَوْتُكَ،",
+            "en": "O Allah, send blessings upon Muhammad and the family of Muhammad, hear my supplication when I call upon You,",
+            "ur": "اے اللہ! محمدؐ اور آلِ محمدؐ پر رحمت نازل فرما، اور میری دعا سن جب میں تجھے پکاروں،"
+          },
+          {
+            "ar": "وَاسْمَعْ نِدَائِي إِذَا نَادَيْتُكَ، وَأَقْبِلْ عَلَيَّ إِذَا نَاجَيْتُكَ،",
+            "en": "and hear my cry when I cry out to You, and turn to me when I whisper to You,",
+            "ur": "اور میری پکار سن جب میں تجھے پکاروں، اور میری طرف متوجہ ہو جب میں تجھ سے سرگوشی کروں،"
+          },
+          {
+            "ar": "فَقَدْ هَرَبْتُ إِلَيْكَ وَوَقَفْتُ بَيْنَ يَدَيْكَ مُسْتَكِيناً لَكَ مُتَضَرِّعاً إِلَيْكَ،",
+            "en": "for I have fled to You and stand before You, humbling myself before You and pleading to You,",
+            "ur": "یقیناً میں تیری طرف بھاگ آیا ہوں اور تیرے سامنے کھڑا ہوں، تیرے سامنے عاجزی اور گڑگڑاہٹ کے ساتھ،"
+          },
+          {
+            "ar": "رَاجِياً لِمَا لَدَيْكَ مِنْ ثَوَابِي، وَتَعْلَمُ مَا فِي نَفْسِي وَتُخْبِرُ حَاجَتِي،",
+            "en": "hoping for the reward that is with You. You know what is in my soul and You are aware of my needs,",
+            "ur": "تیرے پاس موجود ثواب کی امید رکھتے ہوئے، اور تو جانتا ہے جو میرے دل میں ہے اور تو میری حاجت سے باخبر ہے،"
+          },
+          {
+            "ar": "وَتَعْرِفُ ضَمِيرِي وَلَا يَخْفَى عَلَيْكَ أَمْرُ مُنْقَلَبِي وَمَثْوَايَ،",
+            "en": "and You know my inner thoughts, and my ultimate destination and abode are not hidden from You.",
+            "ur": "اور تو میرے ضمیر کو جانتا ہے اور تجھ پر میری بازگشت اور میرا ٹھکانہ پوشیدہ نہیں ہے۔"
+          }
+        ],
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Narrated from Imam Ali (as) and all Imams - Recited in Sha'ban"
+      },
+      {
+        "id": 6,
+        "masum": "Imam Ali ibn Abi Talib (as)",
+        "masum_number": 3,
+        "category": "Call for Help",
+        "title": "Nad-e-Ali (Minor)",
+        "title_urdu": "ندائے علی (صغیر)",
+        "arabic": "نَادِ عَلِیاً مَظْهَرَ الْعَجَائِبِ، تَجِدْهُ عَوْناً لَکَ فِی النَّوَائِبِ، کُلُّ هَمٍّ وَغَمٍّ سَیَنْجَلِی، بِوِلَایَتِکَ يَا عَلِیُّ يَا عَلِیُّ يَا عَلِیُّ",
+        "transliteration": "Nad-e 'Aliyyan mazharal-'aja'ib, tajidhu 'awnan lakafin-nawa'ib, kullu hammin wa ghammin sayanjali, biwilayatika ya 'Aliyyu ya 'Aliyyu ya 'Aliyy",
+        "urdu_translation": "علی کو پکارو جو عجائبات کے ظاہر کرنے والے ہیں، تم انہیں مصائب میں اپنا مددگار پاؤ گے، ہر فکر اور غم دور ہو جائے گا، تمہاری ولایت کے سبب، اے علی، اے علی، اے علی",
+        "english_translation": "Call Ali, the manifestation of wonders, you will find him a helper for you in difficulties. Every worry and grief will be removed, by your guardianship, O Ali, O Ali, O Ali",
+        "authenticity_source": "Misbah al-Kaf'ami",
+        "reference": "Narrated during the Battle of Uhud"
+      },
+      {
+        "id": 31,
+        "masum": "Imam Ali ibn Abi Talib (as)",
+        "masum_number": 3,
+        "category": "Call for Help",
+        "title": "Nad-e-Ali al-Kabir (Major Call to Ali)",
+        "title_urdu": "ندائے علی (کبیر)",
+        "lines": [
+          {
+            "ar": "بِسْمِ اللهِ الرَّحْمنِ الرَّحِيمِ. نَادِ عَلِيّاً مَظْهَرَ الْعَجائِبِ تَجِدْهُ عَوْناً لَكَ فِي النَّوائِبِ",
+            "en": "In the name of Allah, the Beneficent, the Merciful. Call Ali, the manifestation of wonders, you will find him a helper for you in difficulties.",
+            "ur": "اللہ کے نام سے جو نہایت مہربان اور رحم والا ہے۔ علی کو پکارو جو عجائبات کے ظاہر کرنے والے ہیں، تم انہیں مصائب میں اپنا مددگار پاؤ گے۔"
+          },
+          {
+            "ar": "كُلُّ هَمٍّ وَغَمٍّ سَيَنْجَلِي بِعَظَمَتِكَ يَا اَللهُ، بِنُبُوَّتِكَ يَا مُحَمَّدُ، بِوِلايَتِكَ يَا عَلِيُّ يَا عَلِيُّ يَا عَلِيُّ",
+            "en": "Every worry and grief will be removed by Your greatness O Allah, by Your prophethood O Muhammad, by your guardianship O Ali, O Ali, O Ali.",
+            "ur": "ہر غم اور فکر دور ہو جائے گا تیری عظمت کے صدقے اے اللہ، تیری نبوت کے صدقے اے محمدؐ، تیری ولایت کے صدقے اے علیؑ، اے علیؑ، اے علیؑ۔"
+          }
+        ],
+        "authenticity_source": "Misbah al-Kaf'ami",
+        "reference": "The longer version of Nad-e-Ali"
+      },
+      {
+        "id": 7,
+        "masum": "Imam Ali ibn Abi Talib (as)",
+        "masum_number": 3,
+        "category": "Morning Supplication",
+        "title": "Dua al-Sabah (Dua of the Morning)",
+        "title_urdu": "دعائے صباح",
+        "lines": [
+          {
+            "ar": "اَللَّهُمَّ يَا مَنْ دَلَعَ لِسَانَ اَلصَّبَاحِ بِنُطْقِ تَبَلُّجِهِ،",
+            "en": "O Allah, O He who has extended the tongue of the morning with the speech of its radiance,",
+            "ur": "اے اللہ! اے وہ جس نے صبح کی زبان کو اس کی چمکتی ہوئی گفتگو سے نکالا،"
+          },
+          {
+            "ar": "وَسَرَّحَ قِطَعَ اَللَّيْلِ اَلْمُظْلِمِ بِغَيَاهِبِ تَلَجْلُجِهِ،",
+            "en": "and released the portions of the dark night with its intense darkness,",
+            "ur": "اور اندھیری رات کے حصوں کو اس کے اندھیروں کے ساتھ روانہ کیا،"
+          },
+          {
+            "ar": "وَأَتْقَنَ صُنْعَ اَلْفَلَكِ اَلدَّوَّارِ فِي مَقَادِيرِ تَبَرُّجِهِ،",
+            "en": "and perfected the handiwork of the revolving sphere in the measures of its beauty,",
+            "ur": "اور تیرتے ہوئے آسمانی کروں کی بناوٹ کو ان کی خوبصورتی کے اندازوں کے مطابق مضبوط بنایا،"
+          },
+          {
+            "ar": "وَجَعَلَ سِرَاجَ الشَّمْسِ وَ نُورَ الْقَمَرِ دَلاَئِلَ لِلْيَقِينِ،",
+            "en": "and made the lamp of the sun and the light of the moon as proofs of certainty,",
+            "ur": "اور سورج کے چراغ اور چاند کی روشنی کو یقین کی دلیل بنایا،"
+          },
+          {
+            "ar": "وَهَذِهِ اللَّيَالِيَ وَالنُّهُورَ آيَاتٍ لِلتَّفَكُّرِ،",
+            "en": "and these nights and days as signs for reflection,",
+            "ur": "اور ان راتوں اور دنوں کو غور و فکر کے لیے نشانیاں بنایا،"
+          },
+          {
+            "ar": "فَصَلِّ عَلَى مُحَمَّدٍ وَ آلِ مُحَمَّدٍ، وَ اجْعَلْ لِي فِي نَفْسِي تَوْحِيداً لاَ يَشُوبُهُ شَكٌّ،",
+            "en": "so send blessings upon Muhammad and the family of Muhammad, and place in my soul a monotheism that is not mixed with doubt,",
+            "ur": "پس محمدؐ اور آلِ محمدؐ پر رحمت نازل فرما، اور میرے نفس میں ایسا توحید رکھ دے جس میں کوئی شک نہ ہو،"
+          },
+          {
+            "ar": "وَ يَقِيناً لاَ يُضِلُّ بَعْدَهُ ضَلاَلٌ، وَ رِضاً بِمَا قَسَمْتَ،",
+            "en": "and a certainty after which there is no misguidance, and contentment with what You have apportioned,",
+            "ur": "اور ایسا یقین کہ اس کے بعد گمراہی نہ ہو، اور جو تو نے تقسیم کیا ہے اس پر رضا مندی،"
+          },
+          {
+            "ar": "وَ زُهْداً فِي الدُّنْيَا لاَ تَرْفَعُ عَنِّي فِي الدَّارَيْنِ جَاهَاً وَ لاَ تُسْقِطُنِي عِنْدَ ذِي الْجَلاَلِ،",
+            "en": "and asceticism in this world that does not raise my status in the two abodes nor lower me before the Possessor of Majesty,",
+            "ur": "اور دنیا میں ایسی بے رغبتی کہ نہ تو دونوں جہانوں میں میرا مرتبہ بلند کرے اور نہ ہی مجھے صاحب جلال کے نزدیک گرا دے،"
+          },
+          {
+            "ar": "إِنَّكَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، وَ ذلِكَ عَلَيْكَ يَسِيرٌ.",
+            "en": "Verily You are powerful over all things, and that is easy for You.",
+            "ur": "بیشک تو ہر چیز پر قادر ہے، اور یہ تیرے لیے آسان ہے۔"
+          }
+        ],
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Morning supplication taught by Imam Ali (as)"
+      },
+      {
+        "id": 8,
+        "masum": "Imam Hasan ibn Ali (as)",
+        "masum_number": 4,
+        "category": "General Supplication",
+        "title": "Dua of Imam Hasan (as)",
+        "title_urdu": "امام حسن (ع) کی دعا",
+        "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ نَفْسًا بِكَ مُطْمَئِنَّةً، تُؤْمِنُ بِلِقَائِكَ، وَتَرْضَى بِقَضَائِكَ، وَتَقْنَعُ بِعَطَائِكَ",
+        "transliteration": "Allahumma inni as'aluka nafsan bika mutma'innah, tu'minu biliqa'ika, wa tarda biqada'ika, wa taqna'u bi'ata'ika",
+        "urdu_translation": "اے اللہ! میں تجھ سے ایک ایسا نفس مانگتا ہوں جو تیرے ساتھ مطمئن ہو، تیری ملاقات پر ایمان رکھتا ہو، تیرے فیصلے پر راضی ہو، اور تیری عطا پر قناعت کرتا ہو",
+        "english_translation": "O Allah, I ask You for a soul that is at peace with You, that believes in meeting You, is pleased with Your decree, and is content with Your giving",
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Narrated from Imam Hasan (as)"
+      },
+      {
+        "id": 9,
+        "masum": "Imam Hussain ibn Ali (as)",
+        "masum_number": 5,
+        "category": "Day of Arafah",
+        "title": "Dua Arafah (Imam Hussain)",
+        "title_urdu": "دعائے عرفہ",
+        "lines": [
+          {
+            "ar": "الْحَمْدُ لِلَّهِ الَّذِي لَيْسَ لِقَضَائِهِ دَافِعٌ وَلاَ لِعَطَائِهِ مَانِعٌ،",
+            "en": "All praise is for Allah, for Whose decree there is no repeller and for Whose gift there is no preventer,",
+            "ur": "تمام تعریفیں اس اللہ کے لیے ہیں جس کے فیصلے کو کوئی ٹالنے والا نہیں اور نہ اس کی عطا کو کوئی روکنے والا،"
+          },
+          {
+            "ar": "وَلاَ كَصُنْعِهِ صُنْعُ صَانِعٍ، وَهُوَ الْجَوَادُ الْوَاسِعُ،",
+            "en": "and the making of no maker is like His making, and He is the Magnanimous, the Vast,",
+            "ur": "اور اس کی کاری گری جیسی کاری گری کسی کی نہیں، اور وہ بہت دینے والا، کشادہ کرنے والا ہے،"
+          },
+          {
+            "ar": "أَلْحَقَ الْحَقَّ بِأَهْلِ الْحَقِّ فَظَهَرَ أَمْرُهُ، وَأَظْهَرَ دِينَهُ عَلَى الدِّينِ كُلِّهِ وَلَوْ كَرِهَ الْمُشْرِكُونَ،",
+            "en": "He joined the truth with its people, so His command became manifest, and He made His religion prevail over all religions, even though the polytheists may dislike it,",
+            "ur": "اس نے حق کو اہل حق کے ساتھ ملا دیا تو اس کا معاملہ ظاہر ہو گیا، اور اس نے اپنے دین کو تمام دینوں پر غالب کر دیا اگرچہ مشرکین ناپسند کریں،"
+          },
+          {
+            "ar": "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ،",
+            "en": "There is no deity except Allah alone, no partner has He. His is the kingdom and His is the praise. He gives life and causes death,",
+            "ur": "اللہ کے سوا کوئی معبود نہیں، وہ اکیلا ہے، اس کا کوئی شریک نہیں۔ اسی کی بادشاہی ہے اور اسی کے لیے تعریف ہے۔ وہی زندہ کرتا ہے اور مارتا ہے،"
+          },
+          {
+            "ar": "وَهُوَ حَيٌّ لَا يَمُوتُ، بِيَدِهِ الْخَيْرُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.",
+            "en": "and He is the Living who never dies. In His hand is all good, and He is powerful over all things.",
+            "ur": "اور وہ زندہ ہے کبھی نہیں مرے گا۔ اسی کے ہاتھ میں بھلائی ہے اور وہ ہر چیز پر قادر ہے۔"
+          }
+        ],
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Recited on the day of Arafah"
+      },
+      {
+        "id": 10,
+        "masum": "Imam Hussain ibn Ali (as)",
+        "masum_number": 5,
+        "category": "Day of Ashura",
+        "title": "Ziyarat Ashura",
+        "title_urdu": "زیارت عاشورہ",
+        "lines": [
+          {
+            "ar": "اَلسَّلامُ عَلَيْكَ يا اَبا عَبْدِ اللهِ، اَلسَّلامُ عَلَيْكَ يَا ابْنَ رَسُولِ اللهِ،",
+            "en": "Peace be upon you, O Abu `Abdullah! Peace be upon you, O son of the Messenger of Allah!",
+            "ur": "سلام ہو آپ پر اے ابا عبداللہؑ! سلام ہو آپ پر اے رسول اللہؐ کے فرزند!"
+          },
+          {
+            "ar": "اَلسَّلامُ عَلَيْكَ يَا ابْنَ اَميرِ الْمُؤْمِنينَ وَابْنَ سَيِّدِ الْوَصِيّينَ،",
+            "en": "Peace be upon you, O son of the Commander of the Faithful and son of the chief of the successors!",
+            "ur": "سلام ہو آپ پر اے امیر المومنینؑ کے فرزند اور اے تمام اوصیاء کے سردار کے فرزند!"
+          },
+          {
+            "ar": "اَلسَّلامُ عَلَيْكَ يَا ابْنَ فاطِمَةَ سَيِّدَةِ نِساءِ الْعالَمينَ،",
+            "en": "Peace be upon you, O son of Fatimah, the leading lady of the women of the worlds!",
+            "ur": "سلام ہو آپ پر اے فاطمہ زہراؑ کے فرزند جو تمام جہانوں کی عورتوں کی سردار ہیں!"
+          },
+          {
+            "ar": "اَلسَّلامُ عَلَى الْحُسَيْنِ وَعَلى عَلِيِّ بْنِ الْحُسَيْنِ وَعَلى اَوْلادِ الْحُسَيْنِ وَعَلى اَصْحابِ الْحُسَيْنِ،",
+            "en": "Peace be upon al-Husayn, and upon `Ali the son of al-Husayn, and upon the children of al-Husayn, and upon the companions of al-Husayn.",
+            "ur": "سلام ہو حسینؑ پر، اور علی بن الحسینؑ پر، اور اولادِ حسینؑ پر، اور اصحابِ حسینؑ پر!"
+          }
+        ],
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Recommended for Ashura and daily"
+      },
+      {
+        "id": 11,
+        "masum": "Imam Ali Zayn al-Abidin (as)",
+        "masum_number": 6,
+        "category": "Major Supplication",
+        "title": "Dua Abu Hamza al-Thumali",
+        "title_urdu": "دعائے ابو حمزہ ثمالی",
+        "lines": [
+          {
+            "ar": "إِلٰهِي لَا تُؤَدِّبْنِي بِعُقُوبَتِكَ، وَلَا تَمْكُرْ بِي فِي حِيلَتِكَ،",
+            "en": "My God, do not discipline me with Your punishment, and do not plot against me with Your stratagems.",
+            "ur": "اے میرے معبود! مجھے اپنی سزا کے ساتھ ادب مت دے، اور نہ مجھے اپنی چال میں پھنسا،"
+          },
+          {
+            "ar": "مِنْ أَيْنَ لِيَ الْخَيْرُ يَا رَبِّ وَلَا يُوجَدُ إِلَّا مِنْ عِنْدِكَ،",
+            "en": "From where would I get goodness, O Lord, when it is not found except from You?",
+            "ur": "مجھے بھلائی کہاں سے ملے گی جبکہ وہ تیرے پاس سے ہی ملتی ہے،"
+          },
+          {
+            "ar": "وَمِنْ أَيْنَ لِيَ النَّجَاةُ وَلَا تُسْتَطَاعُ إِلَّا بِكَ،",
+            "en": "And from where would I get salvation when it cannot be attained except through You?",
+            "ur": "اور مجھے نجات کہاں سے ملے گی جبکہ وہ تیرے سوا کسی سے حاصل نہیں ہو سکتی،"
+          },
+          {
+            "ar": "لَا مَنْ أَحْسَنَ اسْتَغْنَى عَنْ عَوْنِكَ وَرَحْمَتِكَ، وَلَا مَنْ أَسَاءَ اسْتَغْنَى عَنْ صَفْحِكَ وَعَفْوِكَ،",
+            "en": "No one who does good can do without Your help and mercy, and no one who does evil can do without Your overlooking and pardon.",
+            "ur": "نہ کوئی نیک تیری مدد اور رحمت سے بے نیاز ہو سکتا ہے، اور نہ کوئی بدکار تیری درگزر اور معافی سے بے نیاز ہو سکتا ہے،"
+          },
+          {
+            "ar": "يَا مَنْ لَهُ الدُّنْيَا وَالْآخِرَةُ، ارْحَمْ مَنْ لَيْسَ لَهُ إِلَّا أَنْتَ.",
+            "en": "O He to whom belongs this world and the Hereafter, have mercy on one who has no one except You.",
+            "ur": "اے وہ جس کی ملکیت ہے دنیا اور آخرت، رحم فرما اس پر جس کے لیے تیرے سوا کوئی نہیں۔"
+          }
+        ],
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Recited during Ramadan"
+      },
+      {
+        "id": 12,
+        "masum": "Imam Ali Zayn al-Abidin (as)",
+        "masum_number": 6,
+        "category": "Daily Supplication",
+        "title": "Dua al-Simat",
+        "title_urdu": "دعائے سمت",
+        "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِاسْمِكَ الْعَظِيمِ الْأَعْظَمِ الْأَجَلِّ الْأَكْرَمِ الَّذِي إِذَا دُعِيتَ بِهِ عَلَى مَغَالِقِ أَبْوَابِ السَّمَاءِ لِلْفَتْحِ انْفَتَحَتْ، وَإِذَا دُعِيتَ بِهِ عَلَى مَضَائِقِ أَبْوَابِ الْأَرْضِ لِلْفَرَجِ انْفَرَجَتْ، وَإِذَا دُعِيتَ بِهِ عَلَى الْعُسْرَةِ لِلْيُسْرِ تَيَسَّرَتْ، وَإِذَا دُعِيتَ بِهِ عَلَى الْأَمْوَاتِ لِلنُّشُورِ انْتَشَرَتْ، وَإِذَا دُعِيتَ بِهِ عَلَى كَشْفِ الضُّرِّ وَالْبَلَاءِ انْكَشَفَتْ، بِحَقِّ مُحَمَّدٍ وَآلِ مُحَمَّدٍ الطَّيِّبِينَ الطَّاهِرِينَ أَنْ تُصَلِّيَ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ وَأَنْ تَفْعَلَ بِي كَذَا وَكَذَا",
+        "transliteration": "Allahumma inni as'aluka bismikal-'adheemil-a'zamal-ajallil-akramil-ladhi idha du'ita bihi 'ala maghaliqi abwabis-sama'i lil-fat-hi infatahat, wa idha du'ita bihi 'ala madha'iqi abwabil-ardi lil-faraji infarajat, wa idha du'ita bihi 'alal-'usrati lilyusri tayassarat, wa idha du'ita bihi 'alal-amwati linnushoori intasharat, wa idha du'ita bihi 'ala kashfid-dhurri wal-bala'i inkashafat, bihaqqi Muhammadin wa aali Muhammadin at-tayyibeen at-tahireen an tusalliya 'ala Muhammadin wa aali Muhammadin wa an taf'ala bi kadha wa kadha",
+        "urdu_translation": "اے اللہ! میں تجھ سے تیرے عظیم، سب سے بڑے، سب سے زیادہ بزرگ اور کریم نام کے ساتھ مانگتا ہوں جس کے ذریعے جب آسمان کے بند دروازوں کو کھولنے کے لیے پکارا جائے تو وہ کھل جاتے ہیں، اور جب زمین کے تنگ دروازوں کو کھلنے کے لیے پکارا جائے تو وہ کھل جاتے ہیں، اور جب تنگی پر آسانی کے لیے پکارا جائے تو آسان ہو جاتی ہے، اور جب مردوں پر زندہ ہونے کے لیے پکارا جائے تو وہ اٹھ کھڑے ہوتے ہیں، اور جب مصیبت اور بلا کے دور کرنے کے لیے پکارا جائے تو وہ دور ہو جاتی ہے، محمدؐ اور آلِ محمدؐ پاکیزہ اور پاک لوگوں کے حق کے ساتھ کہ تو محمدؐ اور آلِ محمدؐ پر رحمت نازل فرما اور میرے ساتھ ایسا اور ایسا کر",
+        "english_translation": "O Allah, I ask You by Your great, greatest, most majestic, most generous name which, when You are called by it to open the locked gates of heaven, they open; and when You are called by it to relieve the narrow gates of the earth, they are relieved; and when You are called by it upon difficulty for ease, it becomes easy; and when You are called by it upon the dead for resurrection, they rise; and when You are called by it to remove harm and affliction, it is removed. By the right of Muhammad and the family of Muhammad, the pure and purified, send blessings upon Muhammad and the family of Muhammad and do such and such for me",
+        "authenticity_source": "Mafatih al-Jinan, Al-Sahifa al-Sajjadiyya",
+        "reference": "Narrated from Imam Zayn al-Abidin (as)"
+      },
+      {
+        "id": 13,
+        "masum": "Imam Muhammad al-Baqir (as)",
+        "masum_number": 7,
+        "category": "Ramadan Dawn Prayer",
+        "title": "Dua al-Baha (Dawn Prayer of Ramadan)",
+        "title_urdu": "دعائے بہاء",
+        "lines": [
+          {
+            "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ بَهَائِكَ بِأَبْهَاهُ، وَكُلُّ بَهَائِكَ بَهِيجٌ،",
+            "en": "O Allah, I ask You from Your splendor by its most splendid, and all Your splendor is splendid.",
+            "ur": "اے اللہ! میں تجھ سے تیری رونق کے ذریعے مانگتا ہوں اس کی سب سے زیادہ رونق والی شکل کے ساتھ، اور تیری تمام رونق رونق والی ہے،"
+          },
+          {
+            "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِبَهَائِكَ كُلِّهِ،",
+            "en": "O Allah, I ask You by Your entire splendor.",
+            "ur": "اے اللہ! میں تجھ سے تیری پوری رونق کے ساتھ مانگتا ہوں۔"
+          },
+          {
+            "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ جَمَالِكَ بِأَجْمَلِهِ، وَكُلُّ جَمَالِكَ جَمِيلٌ،",
+            "en": "O Allah, I ask You from Your beauty by its most beautiful, and all Your beauty is beautiful.",
+            "ur": "اے اللہ! میں تجھ سے تیری خوبصورتی کے ذریعے مانگتا ہوں اس کی سب سے خوبصورت شکل کے ساتھ، اور تیری تمام خوبصورتی خوبصورت ہے،"
+          },
+          {
+            "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِجَمَالِكَ كُلِّهِ،",
+            "en": "O Allah, I ask You by Your entire beauty.",
+            "ur": "اے اللہ! میں تجھ سے تیری پوری خوبصورتی کے ساتھ مانگتا ہوں۔"
+          },
+          {
+            "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ جَلَالِكَ بِأَجَلِّهِ، وَكُلُّ جَلَالِكَ جَلِيلٌ،",
+            "en": "O Allah, I ask You from Your majesty by its most majestic, and all Your majesty is majestic.",
+            "ur": "اے اللہ! میں تجھ سے تیری عظمت کے ذریعے مانگتا ہوں اس کی سب سے بڑی شکل کے ساتھ، اور تیری تمام عظمت عظیم ہے،"
+          },
+          {
+            "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِجَلَالِكَ كُلِّهِ،",
+            "en": "O Allah, I ask You by Your entire majesty.",
+            "ur": "اے اللہ! میں تجھ سے تیری پوری عظمت کے ساتھ مانگتا ہوں۔"
+          }
+        ],
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Recited at dawn in Ramadan"
+      },
+      {
+        "id": 14,
+        "masum": "Imam Ja'far al-Sadiq (as)",
+        "masum_number": 8,
+        "category": "End of Sha'ban",
+        "title": "Dua for Last Day of Sha'ban",
+        "title_urdu": "آخری دن شعبان کی دعا",
+        "arabic": "اللَّهُمَّ هَذَا شَهْرُ رَمَضَانَ الَّذِي أَنْزَلْتَ فِيهِ الْقُرْآنَ هُدًى لِلنَّاسِ وَبَيِّنَاتٍ مِنَ الْهُدَى وَالْفُرْقَانِ، اللَّهُمَّ فَتَقَبَّلْهُ مِنَّا بِمَنِّكَ وَعَافِيَتِكَ، وَأَعِنَّا عَلَى صِيَامِهِ وَقِيَامِهِ وَتِلَاوَةِ الْقُرْآنِ فِيهِ، اللَّهُمَّ وَأَعِنَّا فِيهِ عَلَى غَضِّ الْأَبْصَارِ، وَحِفْظِ اللِّسَانِ، وَغَضِّ الْفُرُوجِ، وَكَفِّ الْأَيْدِي وَالْأَرْجُلِ، وَصَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ، وَاجْعَلْنَا مِنَ الَّذِينَ تُنَادِيهِمْ فَيُجِيبُونَكَ، وَتُعَطِّيهِمْ فَيَشْكُرُونَكَ، وَتَبْتَلِيهِمْ فَيَصْبِرُونَ",
+        "transliteration": "Allahumma hadha shahru ramadanal-ladhi anzalta fihil-qur'ana hudan lin-nasi wa bayyinatin minal-huda wal-furqan, Allahumma fataqabbalhu minna bimannika wa 'aafiyatik, wa a'ina 'ala siyamihi wa qiyamihi wa tilawatil-qur'ani fih, Allahumma wa a'ina fihi 'ala ghaddil-absar, wa hifzil-lisan, wa ghaddil-furuj, wa kaffil-aydi wal-arjul, wa salli 'ala Muhammadin wa aali Muhammad, waj'alna mina alladhina tunadeehim fayujeebunak, wa tu'tihim fayashkurunak, wa tabtaleehim fayasbirun",
+        "urdu_translation": "اے اللہ! یہ رمضان کا مہینہ ہے جس میں تو نے قرآن نازل کیا لوگوں کے لیے ہدایت اور ہدایت اور فرقان کی واضح نشانیاں۔ اے اللہ! پس ہم سے اپنے فضل اور عافیت کے ساتھ اسے قبول فرما، اور ہمیں اس کے روزوں، قیام اور قرآن کی تلاوت پر مدد فرما۔ اے اللہ! ہمیں اس میں آنکھیں نیچی رکھنے، زبان کی حفاظت، شرمگاہوں کی بندش، اور ہاتھوں پیروں کو روکنے پر مدد فرما، اور محمدؐ اور آلِ محمدؐ پر رحمت نازل فرما، اور ہمیں ان لوگوں میں سے بنا جنہیں تو پکارے تو وہ جواب دیں، اور تو انہیں عطا کرے تو وہ شکر کریں، اور تو انہیں آزمائے تو وہ صبر کریں",
+        "english_translation": "O Allah, this is the month of Ramadan in which You revealed the Quran as guidance for mankind and clear proofs of guidance and the criterion. O Allah, so accept it from us by Your grace and well-being, and help us to fast, pray, and recite the Quran in it. O Allah, help us in it to lower our gazes, guard our tongues, protect our private parts, restrain our hands and feet. Send blessings upon Muhammad and the family of Muhammad, and make us among those whom You call and they respond to You, whom You give and they thank You, whom You test and they are patient",
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Narrated from Imam Ja'far al-Sadiq (as)"
+      },
+      {
+        "id": 15,
+        "masum": "Imam Ja'far al-Sadiq (as)",
+        "masum_number": 8,
+        "category": "Tasbih",
+        "title": "Tasbih of Imam Ja'far al-Sadiq (as)",
+        "title_urdu": "امام صادق (ع) کی تسبیح",
+        "arabic": "سُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ وَلَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ",
+        "transliteration": "Subhanallah walhamdu lillah wa la ilaha illallah wallahu akbar",
+        "urdu_translation": "اللہ پاک ہے، تمام تعریفیں اللہ کے لیے ہیں، اللہ کے سوا کوئی معبود نہیں، اور اللہ بہت بڑا ہے",
+        "english_translation": "Glory be to Allah, all praise is for Allah, there is no deity except Allah, and Allah is the Greatest",
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Recommended tasbih"
+      },
+      {
+        "id": 16,
+        "masum": "Imam Musa al-Kazim (as)",
+        "masum_number": 9,
+        "category": "Powerful Supplication",
+        "title": "Dua of Imam Musa al-Kazim (as) - The Trust",
+        "title_urdu": "امام موسیٰ کاظم (ع) کی دعا",
+        "arabic": "اللَّهُمَّ إِنِّي أَطَعْتُكَ فِي أَحَبِّ الْأَشْيَاءِ إِلَيْكَ وَهُوَ التَّوْحِيدُ، وَلَمْ أَعْصِكَ فِي أَبْغَضِ الْأَشْيَاءِ إِلَيْكَ وَهُوَ الْكُفْرُ وَالشِّرْكُ، فَاغْفِرْ لِي مَا بَيْنَهُمَا مِنَ الذُّنُوبِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ رِضَاكَ وَالْجَنَّةَ، وَأَعُوذُ بِكَ مِنْ سَخَطِكَ وَالنَّارِ",
+        "transliteration": "Allahumma inni ata'tuka fi ahabbil-ashya'i ilayka wa huwat-tawheed, wa lam a'sika fi abghadil-ashya'i ilayka wa huwal-kufru wash-shirk, faghfir li ma baynahuma minadh-dhunub. Allahumma inni as'aluka ridaka wal-jannah, wa a'udhu bika min sakhatika wan-nar",
+        "urdu_translation": "اے اللہ! میں نے تیری پسندیدہ ترین چیز یعنی توحید میں تیری اطاعت کی، اور میں نے تیری سب سے زیادہ ناپسندیدہ چیز یعنی کفر اور شرک میں تیری نافرمانی نہیں کی، پس ان دونوں کے درمیان والے گناہوں کو معاف فرما۔ اے اللہ! میں تجھ سے تیری رضامندی اور جنت مانگتا ہوں، اور تیری ناراضگی اور آگ سے تیری پناہ مانگتا ہوں",
+        "english_translation": "O Allah, I obeyed You in the most beloved thing to You, which is monotheism, and I did not disobey You in the most hated thing to You, which is disbelief and polytheism. So forgive me the sins between them. O Allah, I ask You for Your pleasure and Paradise, and I seek refuge in You from Your wrath and the Fire",
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Narrated from Imam Musa al-Kazim (as)"
+      },
+      {
+        "id": 17,
+        "masum": "Imam Musa al-Kazim (as)",
+        "masum_number": 9,
+        "category": "Protection",
+        "title": "Dua for Protection from Enemies",
+        "title_urdu": "دشمنوں سے حفاظت کی دعا",
+        "arabic": "اللَّهُمَّ اكْفِنِيهِمْ بِمَا شِئْتَ وَكَيْفَ شِئْتَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ أَنْ تُرِيَنِي فِيهِمْ عَجَباً، وَتُقِرَّ عَيْنِي بِهِمْ، وَتَشْفِيَ بِهِمْ صَدْرِي، وَتَكْفِيَنِي شَرَّهُمْ، وَتَكْفِيَهُمْ شَرِّي، وَتُصْلِحَ بَيْنِي وَبَيْنَهُمْ صَلَاحاً تَرْضَاهُ لِي",
+        "transliteration": "Allahummak-fineehim bima shi'ta wa kayfa shi'ta. Allahumma inni as'aluka an turiyanee fihim 'ajaban, wa tuqarra 'aynee bihim, wa tashfiya bihim sadree, wa takfiyanee sharrahum, wa takfiyahum sharree, wa tusliha baynee wa baynahum salahan tardahu lee",
+        "urdu_translation": "اے اللہ! تو انہیں جیسے چاہے اور جب چاہے میرے لیے کافی ہو جا۔ اے اللہ! میں تجھ سے مانگتا ہوں کہ تو مجھے ان میں عجیب بات دکھا، میری آنکھیں ان کے ذریعے ٹھنڈی کر، ان کے ذریعے میرے سینے کو ٹھنڈا کر، مجھے ان کے شر سے بچا، اور انہیں میرے شر سے بچا، اور میرے اور ان کے درمیان ایسی اصلاح فرما دے جو تو میرے لیے پسند کرے",
+        "english_translation": "O Allah, suffice me against them however You wish and in whatever way You wish. O Allah, I ask You to show me something wondrous in them, to cool my eyes through them, to heal my chest through them, to protect me from their evil, to protect them from my evil, and to rectify between me and them with a rectification that pleases You for me",
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Narrated from Imam Musa al-Kazim (as)"
+      },
+      {
+        "id": 18,
+        "masum": "Imam Ali al-Ridha (as)",
+        "masum_number": 10,
+        "category": "Health",
+        "title": "Dua of Imam al-Ridha (as) for Health",
+        "title_urdu": "امام رضا (ع) کی صحت کی دعا",
+        "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَتِي، وَآمِنْ رَوْعَتِي، وَاحْفَظْنِي مِنْ بَيْنِ يَدَيَّ وَمِنْ خَلْفِي وَعَنْ يَمِينِي وَعَنْ شِمَالِي وَمِنْ فَوْقِي، وَأَعُوذُ بِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي",
+        "transliteration": "Allahumma inni as'alukal-'aafiyata fid-dunya wal-akhirah. Allahumma inni as'alukal-'afwa wal-'aafiyata fi deeni wa dunyaya wa ahli wa mali. Allahummas-tur 'awrati, wa amin raw'ati, wahfazni min bayni yadayya wa min khalfi wa 'an yameeni wa 'an shimali wa min fawqi, wa a'udhu bika an ughtala min tahti",
+        "urdu_translation": "اے اللہ! میں تجھ سے دنیا اور آخرت میں عافیت مانگتا ہوں۔ اے اللہ! میں تجھ سے اپنے دین، دنیا، گھر والوں اور مال میں معافی اور عافیت مانگتا ہوں۔ اے اللہ! میری کمزوریوں کو چھپا، میرے خوف کو امن میں بدل، اور مجھے میرے آگے، پیچھے، دائیں، بائیں اور اوپر سے محفوظ رکھ، اور میں تیری پناہ مانگتا ہوں کہ نیچے سے غافلگیر ہو جاؤں",
+        "english_translation": "O Allah, I ask You for well-being in this world and the Hereafter. O Allah, I ask You for pardon and well-being in my religion, my worldly affairs, my family, and my wealth. O Allah, conceal my faults, calm my fears, protect me from before me, from behind me, from my right, from my left, and from above me, and I seek refuge in You from being taken unaware from beneath me",
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Narrated from Imam Ali al-Ridha (as)"
+      },
+      {
+        "id": 19,
+        "masum": "Imam Ali al-Ridha (as)",
+        "masum_number": 10,
+        "category": "Ziyarat",
+        "title": "Ziyarat of Imam al-Ridha (as)",
+        "title_urdu": "زیارت امام رضا (ع)",
+        "arabic": "السَّلاَمُ عَلَيْكَ يَا وَلِيَّ اللَّهِ وَابْنَ وَلِيِّهِ، السَّلاَمُ عَلَيْكَ يَا حُجَّةَ اللَّهِ وَابْنَ حُجَّتِهِ، السَّلاَمُ عَلَيْكَ يَا صَفِيَّ اللَّهِ وَابْنَ صَفِيِّهِ، أَشْهَدُ أَنَّكَ قَدْ أَقَمْتَ الصَّلاَةَ وَآتَيْتَ الزَّكَاةَ وَأَمَرْتَ بِالْمَعْرُوفِ وَنَهَيْتَ عَنِ الْمُنْكَرِ وَعَبَدْتَ اللَّهَ مُخْلِصاً حَتَّى أَتَاكَ الْيَقِينُ، فَنِعْمَ الْعَبْدُ الْمُخْلِصُ الَّذِي أَخْلَصَ فِي الْعُبُودِيَّةِ لِلَّهِ رَبِّ الْعَالَمِينَ",
+        "transliteration": "Assalamu 'alayka ya waliyyallahi wabna waliyyihi, assalamu 'alayka ya hujjatallahi wabna hujjatihi, assalamu 'alayka ya safiyyallahi wabna safiyyihi, ashhadu annaka qad aqamtas-salata wa ataytaz-zakata wa amarta bil-ma'rufi wa nahayta 'anil-munkari wa 'abadtallaha mukhlisan hatta atakal-yaqeen, fani'mal-'abdul-mukhlisul-ladhi akhlisa fil-'ubudiyyati lillahi rabbil-'alamin",
+        "urdu_translation": "سلام ہو تم پر اے اللہ کے ولی اور اس کے ولی کے بیٹے، سلام ہو تم پر اے اللہ کی حجت اور اس کی حجت کے بیٹے، سلام ہو تم پر اے اللہ کے برگزیدہ اور اس کے برگزیدہ کے بیٹے، میں گواہی دیتا ہوں کہ تم نے نماز قائم کی، زکوٰة دی، نیکی کا حکم دیا، برائی سے روکا، اور خالص ہو کر اللہ کی عبادت کی یہاں تک کہ تمہیں یقین (موت) آ گیا، پس کیا ہی اچھا خالص بندہ ہے جس نے تمام جہانوں کے رب اللہ کی بندگی میں خلوص کیا",
+        "english_translation": "Peace be upon you, O friend of Allah and son of His friend. Peace be upon you, O proof of Allah and son of His proof. Peace be upon you, O chosen one of Allah and son of His chosen one. I bear witness that you established prayer, gave zakat, enjoined good, forbade evil, and worshipped Allah with sincerity until certainty (death) came to you. So how excellent a sincere servant is he who was sincere in servitude to Allah, the Lord of the worlds",
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Ziyarat in Mashhad"
+      },
+      {
+        "id": 20,
+        "masum": "Imam Muhammad al-Jawad (as)",
+        "masum_number": 11,
+        "category": "General",
+        "title": "Dua of Imam al-Jawad (as)",
+        "title_urdu": "امام جواد (ع) کی دعا",
+        "arabic": "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِأَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلَّا أَنْتَ الْأَحَدُ الصَّمَدُ الَّذِي لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُنْ لَهُ كُفُواً أَحَدٌ، أَنْ تُصَلِّيَ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ، وَأَنْ تَغْفِرَ لِي ذُنُوبِي، وَتُوَسِّعَ عَلَيَّ مِنْ رِزْقِي، وَتُصْلِحَ لِي عَيْبِي، وَتَكْفِيَنِي مَا أَهَمَّنِي مِنْ أَمْرِ دُنْيَايَ وَآخِرَتِي",
+        "transliteration": "Allahumma inni as'aluka bi'annaka antallahu la ilaha illa antal-ahadus-samadul-ladhi lam yalid wa lam yoolad wa lam yakul-lahu kufuwan ahad, an tusalliya 'ala Muhammadin wa aali Muhammad, wa an taghfira li dhunubi, wa tuwassi'a 'alayya min rizqi, wa tusliha li 'aybi, wa takfiyani ma ahammni min amri dunyaya wa akhirati",
+        "urdu_translation": "اے اللہ! میں تجھ سے اس حقیقت کے ساتھ مانگتا ہوں کہ تو ہی اللہ ہے، تیرے سوا کوئی معبود نہیں، تو اکیلا ہے، بے نیاز ہے، جس نے نہ کسی کو جنا اور نہ وہ جنا گیا، اور نہ کوئی اس کا ہم سر ہے، کہ تو محمدؐ اور آلِ محمدؐ پر رحمت نازل فرما، میرے گناہ معاف فرما، میری روزی کشادہ فرما، میری عیوب درست فرما، اور مجھے میری دنیا اور آخرت کی فکروں سے کفایت فرما",
+        "english_translation": "O Allah, I ask You by the fact that You are Allah, there is no deity except You, the One, the Self-Sufficient, who neither begets nor is begotten, nor is there anyone equal to Him, that You send blessings upon Muhammad and the family of Muhammad, forgive my sins, expand my sustenance, rectify my faults, and suffice me in the concerns of my world and my Hereafter",
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Narrated from Imam Jawad (as)"
+      },
+      {
+        "id": 21,
+        "masum": "Imam Muhammad al-Jawad (as)",
+        "masum_number": 11,
+        "category": "Sustenance",
+        "title": "Dua for Sustenance",
+        "title_urdu": "روزی کی دعا",
+        "arabic": "اللَّهُمَّ ارْزُقْنِي رِزْقاً حَلَالًا طَيِّباً وَاسِعاً مِنْ حَيْثُ أَعْلَمُ وَمِنْ حَيْثُ لَا أَعْلَمُ، وَأَغْنِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَبِفَضْلِكَ عَمَّنْ سِوَاكَ، وَبِعِبَادَتِكَ عَنْ عِبَادَةِ غَيْرِكَ",
+        "transliteration": "Allahummar-zuqni rizqan halalan tayyiban wasi'an min haythu a'lamu wa min haythu la a'lamu, wa aghnini bihalalika 'an haramika, wa bifadlika 'amman siwaka, wa bi'ibadatik 'an 'ibadati ghayrik",
+        "urdu_translation": "اے اللہ! مجھے حلال، پاکیزہ اور کشادہ روزی عطا فرما جہاں سے میں جانتا ہوں اور جہاں سے نہیں جانتا، اور مجھے اپنی حلال روزی کے ذریعے تیری حرام روزی سے بے نیاز کر دے، اپنے فضل سے تیرے سوا ہر کسی سے بے نیاز کر دے، اور اپنی عبادت کے ذریعے تیرے سوا ہر چیز کی عبادت سے بے نیاز کر دے",
+        "english_translation": "O Allah, grant me lawful, pure, and abundant sustenance from where I know and from where I do not know, and enrich me through Your lawful sustenance from Your forbidden, through Your grace from all besides You, and through Your worship from the worship of other than You",
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Narrated from Imam Jawad (as)"
+      },
+      {
+        "id": 22,
+        "masum": "Imam Ali al-Hadi (as)",
+        "masum_number": 12,
+        "category": "General",
+        "title": "Dua of Imam al-Hadi (as)",
+        "title_urdu": "امام ہادی (ع) کی دعا",
+        "arabic": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ، وَأَسْبِغْ عَلَيَّ نِعَمَكَ، وَادْرَأْ عَنِّي نِقَمَكَ، وَاجْمَعْ لِي خَيْرَيِ الدُّنْيَا وَالْآخِرَةِ، وَاحْفَظْنِي فِي نَفْسِي وَأَهْلِي وَوَلَدِي وَمَالِي، وَأَدِّبْنِي بِمَحَارِمِكَ، وَلَا تُؤَدِّبْنِي بِعُقُوبَتِكَ، وَأَقِلْنِي عَثْرَتِي، وَاسْتُرْ عَوْرَتِي، وَآمِنْ رَوْعَتِي، وَاغْفِرْ لِي خَطِيئَتِي، وَاعْصِمْنِي فِي دِينِي، وَوَفِّقْنِي لِمَا يُرْضِيكَ عَنِّي",
+        "transliteration": "Allahumma salli 'ala Muhammadin wa aali Muhammad, wa asbigh 'alayya ni'amak, wadra' 'anni niqamak, wajma' li khayrayid-dunya wal-akhirah, wahfazni fi nafsi wa ahli wa waladi wa mali, wa addibni bimaharimik, wa la tu'adhibni bi'uqoobatik, wa aqilni 'athrati, wastur 'awrati, wa amin raw'ati, waghfir li khatee'ati, wa'simni fi deeni, wa waffiqni lima yurdika 'anni",
+        "urdu_translation": "اے اللہ! محمدؐ اور آلِ محمدؐ پر رحمت نازل فرما، اور مجھ پر اپنی نعمتیں مکمل فرما، مجھ سے اپنی نقمتیں دور کر، میرے لیے دنیا اور آخرت کی بھلائیاں جمع فرما، مجھے میری جان، گھر والوں، بچوں اور مال میں محفوظ رکھ، مجھے اپنی حرام کردہ چیزوں کے ذریعے ادب دے، اور مجھے اپنی سزا کے ذریعے ادب مت دے، میری لغزشوں سے درگزر کر، میری کمزوریوں کو چھپا، میرے خوف کو امن میں بدل، میری خطاؤں کو معاف کر، میرے دین میں میری حفاظت کر، اور مجھے اس چیز کی توفیق دے جو تو مجھ سے راضی ہو",
+        "english_translation": "O Allah, send blessings upon Muhammad and the family of Muhammad, pour Your blessings abundantly upon me, avert Your punishments from me, gather for me the goodness of this world and the Hereafter, protect me in myself, my family, my children, and my wealth, discipline me through Your prohibitions, do not discipline me with Your punishment, overlook my stumbles, conceal my faults, calm my fears, forgive my mistakes, preserve me in my religion, and grant me success in what pleases You from me",
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Narrated from Imam Hadi (as)"
+      },
+      {
+        "id": 23,
+        "masum": "Imam Ali al-Hadi (as)",
+        "masum_number": 12,
+        "category": "Ziyarat",
+        "title": "Ziyarat of Imam al-Hadi (as)",
+        "title_urdu": "امام ہادی (ع) کی زیارت",
+        "arabic": "السَّلاَمُ عَلَيْكَ يَا أَبَا الْحَسَنِ، السَّلاَمُ عَلَيْكَ يَا نَاصِرَ الدِّينِ، السَّلاَمُ عَلَيْكَ يَا خَازِنَ الْعِلْمِ، السَّلاَمُ عَلَيْكَ يَا وَارِثَ الْأَنْبِيَاءِ، السَّلاَمُ عَلَيْكَ يَا حُجَّةَ الْأَوْلِيَاءِ، أَشْهَدُ أَنَّكَ جَاهَدْتَ فِي اللَّهِ حَقَّ جِهَادِهِ، وَعَبَدْتَ اللَّهَ مُخْلِصاً حَتَّى أَتَاكَ الْيَقِينُ، فَلَعَنَ اللَّهُ مَنْ قَتَلَكَ، وَلَعَنَ اللَّهُ مَنْ ظَلَمَكَ، وَلَعَنَ اللَّهُ مَنِ انْتَحَلَ بِكَ غَيْرَ حَقِّكَ، وَجَحَدَ وِلاَيَتَكَ",
+        "transliteration": "Assalamu 'alayka ya Abal-Hasan, assalamu 'alayka ya nasir-ad-deen, assalamu 'alayka ya khazin-al-'ilm, assalamu 'alayka ya warithal-anbiya', assalamu 'alayka ya hujjatal-awliya', ashhadu annaka jahadta fillahi haqqa jihadi, wa 'abadtallaha mukhlisan hatta atakal-yaqeen, fala'anallahu man qatalak, wa la'anallahu man zalamak, wa la'anallahu man intahala bika ghayra haqqik, wa jahada wilayatak",
+        "urdu_translation": "سلام ہو تم پر اے ابوالحسن، سلام ہو تم پر اے دین کے مددگار، سلام ہو تم پر اے علم کے خزانے، سلام ہو تم پر اے انبیاء کے وارث، سلام ہو تم پر اے اولیاء کی حجت، میں گواہی دیتا ہوں کہ تم نے اللہ کی راہ میں جہاد کیا جیسا حق جہاد ہے، اور خالص ہو کر اللہ کی عبادت کی یہاں تک کہ تمہیں یقین (موت) آ گیا، پس اللہ کی لعنت ہو اس پر جس نے تمہیں قتل کیا، اور اللہ کی لعنت ہو اس پر جس نے تم پر ظلم کیا، اور اللہ کی لعنت ہو اس پر جس نے تمہارے ساتھ تمہارے علاوہ کسی اور کا انتساب کیا، اور تمہاری ولایت کا انکار کیا",
+        "english_translation": "Peace be upon you, O Abal-Hasan. Peace be upon you, O supporter of the religion. Peace be upon you, O treasurer of knowledge. Peace be upon you, O inheritor of the prophets. Peace be upon you, O proof of the friends of Allah. I bear witness that you strived in Allah with the right striving, and worshipped Allah with sincerity until certainty (death) came to you. So may Allah curse the one who killed you, may Allah curse the one who wronged you, may Allah curse the one who attributed to you other than your right, and denied your guardianship",
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Ziyarat in Samarra"
+      },
+      {
+        "id": 24,
+        "masum": "Imam Hasan al-Askari (as)",
+        "masum_number": 13,
+        "category": "General",
+        "title": "Dua of Imam al-Askari (as)",
+        "title_urdu": "امام عسکری (ع) کی دعا",
+        "arabic": "اللَّهُمَّ عَرِّفْنِي نَفْسَكَ فَإِنَّكَ إِنْ لَمْ تُعَرِّفْنِي نَفْسَكَ لَمْ أَعْرِفْ رَسُولَكَ، اللَّهُمَّ عَرِّفْنِي رَسُولَكَ فَإِنَّكَ إِنْ لَمْ تُعَرِّفْنِي رَسُولَكَ لَمْ أَعْرِفْ حُجَّتَكَ، اللَّهُمَّ عَرِّفْنِي حُجَّتَكَ فَإِنَّكَ إِنْ لَمْ تُعَرِّفْنِي حُجَّتَكَ ضَلَلْتُ عَنْ دِينِي",
+        "transliteration": "Allahumma 'ar-rafni nafsaka fa innaka in lam tu'ar-rafni nafsaka lam a'rif rasoolak. Allahumma 'ar-rafni rasoolaka fa innaka in lam tu'ar-rafni rasoolaka lam a'rif hujjatak. Allahumma 'ar-rafni hujjataka fa innaka in lam tu'ar-rafni hujjataka dalaltu 'an deeni",
+        "urdu_translation": "اے اللہ! مجھے اپنی ذات سے شناسا کر، کیونکہ اگر تو نے مجھے اپنی ذات سے شناسا نہ کیا تو میں تیرے رسول کو نہیں پہچانوں گا۔ اے اللہ! مجھے اپنے رسول سے شناسا کر، کیونکہ اگر تو نے مجھے اپنے رسول سے شناسا نہ کیا تو میں تیری حجت کو نہیں پہچانوں گا۔ اے اللہ! مجھے اپنی حجت سے شناسا کر، کیونکہ اگر تو نے مجھے اپنی حجت سے شناسا نہ کیا تو میں اپنے دین سے گمراہ ہو جاؤں گا",
+        "english_translation": "O Allah, introduce Yourself to me, for if You do not introduce Yourself to me, I will not recognize Your Messenger. O Allah, introduce Your Messenger to me, for if You do not introduce Your Messenger to me, I will not recognize Your Proof. O Allah, introduce Your Proof to me, for if You do not introduce Your Proof to me, I will stray from my religion",
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Dua for Recognition"
+      },
+      {
+        "id": 25,
+        "masum": "Imam Hasan al-Askari (as)",
+        "masum_number": 13,
+        "category": "Ziyarat",
+        "title": "Ziyarat of Imam al-Askari (as)",
+        "title_urdu": "امام عسکری (ع) کی زیارت",
+        "arabic": "السَّلاَمُ عَلَيْكَ يَا بْنَ رَسُولِ اللَّهِ، السَّلاَمُ عَلَيْكَ يَا بْنَ أَمِيرِ الْمُؤْمِنِينَ، السَّلاَمُ عَلَيْكَ يَا بْنَ فَاطِمَةَ الزَّهْرَاءِ، السَّلاَمُ عَلَيْكَ يَا بْنَ أَئِمَّةِ الْهُدَى، السَّلاَمُ عَلَيْكَ يَا بْنَ هَادِي الْمُؤْمِنِينَ، السَّلاَمُ عَلَيْكَ أَيُّهَا الْإِمَامُ الْهَادِي، السَّلاَمُ عَلَيْكَ أَيُّهَا الدَّاعِي إِلَى اللَّهِ، السَّلاَمُ عَلَيْكَ يَا حُجَّةَ اللَّهِ عَلَى الْخَلْقِ أَجْمَعِينَ، أَشْهَدُ أَنَّكَ مَضَيْتَ عَلَى مَا مَضَى عَلَيْهِ آبَاؤُكَ الطَّاهِرُونَ، لَمْ تُوَلِّهِمْ دُبُراً، وَلَمْ تَخْرُجْ عَنْ طَاعَةِ رَبِّكَ، وَجَاهَدْتَ فِي سَبِيلِ اللَّهِ حَقَّ جِهَادِهِ",
+        "transliteration": "Assalamu 'alayka yabna Rasulillah, assalamu 'alayka yabna Amiril-Mu'mineen, assalamu 'alayka yabna Fatimataz-Zahra', assalamu 'alayka yabna a'immatil-huda, assalamu 'alayka yabna hadil-mu'mineen, assalamu 'alayka ayyuhal-imamul-hadi, assalamu 'alayka ayyuhad-da'i ilallah, assalamu 'alayka ya hujjatallahi 'alal-khalqi ajma'een, ashhadu annaka madayta 'ala ma madayta 'alayhi aba'ukat-tahiroon, lam tuwallihim duburan, wa lam takhruj 'an ta'ati rabbik, wa jahadta fi sabeelillahi haqqa jihadi",
+        "urdu_translation": "سلام ہو تم پر اے رسول اللہؐ کے بیٹے، سلام ہو تم پر اے امیر المومنینؑ کے بیٹے، سلام ہو تم پر اے فاطمہ زہراؑ کے بیٹے، سلام ہو تم پر اے امامانِ ہدایت کے بیٹے، سلام ہو تم پر اے مؤمنین کے راہنما کے بیٹے، سلام ہو تم پر اے ہدایت والے امام، سلام ہو تم پر اے اللہ کی طرف بلانے والے، سلام ہو تم پر اے تمام مخلوق پر اللہ کی حجت، میں گواہی دیتا ہوں کہ تم اسی طریقے پر چلے جس پر تمہارے پاک باپ دادا چلے، تم ان سے منہ نہیں موڑا، اور اپنے رب کی اطاعت سے باہر نہیں نکلے، اور تم نے اللہ کی راہ میں جہاد کیا جیسا حق جہاد ہے",
+        "english_translation": "Peace be upon you, O son of the Messenger of Allah. Peace be upon you, O son of the Commander of the Faithful. Peace be upon you, O son of Fatimah az-Zahra. Peace be upon you, O son of the guiding Imams. Peace be upon you, O son of the guide of the believers. Peace be upon you, O guiding Imam. Peace be upon you, O caller to Allah. Peace be upon you, O proof of Allah over all creation. I bear witness that you proceeded upon what your pure forefathers proceeded upon, you did not turn your back to them, nor did you exit from the obedience of your Lord, and you strived in the way of Allah with the right striving",
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Ziyarat in Samarra"
+      },
+      {
+        "id": 26,
+        "masum": "Imam Muhammad al-Mahdi (as)",
+        "masum_number": 14,
+        "category": "Reappearance",
+        "title": "Dua al-Faraj",
+        "title_urdu": "دعائے فرج",
+        "arabic": "اللَّهُمَّ كُنْ لِوَلِيِّكَ الْحُجَّةِ بْنِ الْحَسَنِ صَلَوَاتُكَ عَلَيْهِ وَعَلَى آبَائِهِ فِي هَذِهِ السَّاعَةِ وَفِي كُلِّ سَاعَةٍ وَلِيًّا وَحَافِظًا وَقَائِدًا وَنَاصِرًا وَدَلِيلًا وَعَيْنًا حَتَّى تُسْكِنَهُ أَرْضَكَ طَوْعًا وَتُمَتِّعَهُ فِيهَا طَوِيلًا",
+        "transliteration": "Allahumma kun liwaliyyikal-hujjatibnil-Hasan salawatuka 'alayhi wa 'ala aba'ihi fi hadhihis-sa'ati wa fi kulli sa'atin waliyyan wa hafizan wa qa'idan wa nasiran wa dalilan wa 'aynan hatta tuskinahu ardaka taw'an wa tumatti'ahu fiha tawilan",
+        "urdu_translation": "اے اللہ! اپنے ولی، حجت بن الحسن (علیہ السلام) کے لیے - جن پر تیری رحمتیں ہوں اور ان کے باپ دادا پر - اس وقت اور ہر وقت ایک ولی، محافظ، رہنما، مددگار، راہنما اور نگہبان بن، یہاں تک کہ تو انہیں اپنی زمین میں خوشی سے بسا دے اور انہیں اس میں لمبا عرصہ فائدہ اٹھانے دے",
+        "english_translation": "O Allah, be for Your representative, the Proof, son of Hasan (peace be upon him and upon his forefathers) at this hour and at every hour a guardian, a protector, a leader, a helper, a guide, and an eye until You settle him in Your earth willingly and give him enjoyment in it for a long time",
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Dua for Imam al-Mahdi (as)"
+      },
+      {
+        "id": 27,
+        "masum": "Imam Muhammad al-Mahdi (as)",
+        "masum_number": 14,
+        "category": "Covenant",
+        "title": "Dua al-Ahd",
+        "title_urdu": "دعائے عہد",
+        "lines": [
+          {
+            "ar": "اللَّهُمَّ رَبَّ النُّورِ الْعَظِيمِ، وَرَبَّ الْكُرْسِيِّ الرَّفِيعِ، وَرَبَّ الْبَحْرِ الْمَسْجُورِ،",
+            "en": "O Allah! Lord of the Great Light, Lord of the elevated Throne, Lord of the tumultuous sea,",
+            "ur": "اے اللہ! اے عظیم نور کے رب، اور بلند کرسی کے رب، اور بھڑکے ہوئے سمندر کے رب،"
+          },
+          {
+            "ar": "وَمُنْزِلَ التَّوْرَاةِ وَالْإِنْجِيلِ وَالزَّبُورِ وَالْفُرْقَانِ الْعَظِيمِ،",
+            "en": "and the Revealer of the Torah, the Gospel, the Psalms, and the Great Criterion (the Quran),",
+            "ur": "اور تورات، انجیل، زبور اور عظیم فرقان (قرآن) کو نازل کرنے والے،"
+          },
+          {
+            "ar": "اللَّهُمَّ إِنِّي أُجَدِّدُ لَهُ فِي صَبِيحَةِ يَوْمِي هَذَا، وَمَا عِشْتُ مِنْ أَيَّامِي، عَهْداً وَعَقْدٍ وَبَيْعَةً لَهُ فِي عُنُقِي،",
+            "en": "O Allah! I renew for him in the morning of this day of mine, and for as long as I live of my days, a covenant, a pledge, and an allegiance on my neck,",
+            "ur": "اے اللہ! میں آج کی صبح کو، اور جب تک میں اپنے دنوں میں زندہ رہوں، اس کے ساتھ اپنی گردن میں ایک عہد، معاہدہ اور بیعت کی تجدید کرتا ہوں،"
+          },
+          {
+            "ar": "لَا أَحُولُ عَنْهَا وَلَا أَزُولُ أَبَداً،",
+            "en": "I shall not deviate from it nor ever turn away,",
+            "ur": "میں اس سے ہٹنے والا نہیں اور نہ کبھی پھرنے والا ہوں،"
+          },
+          {
+            "ar": "اللَّهُمَّ اجْعَلْنِي مِنْ أَنْصَارِهِ وَأَعْوَانِهِ وَالذَّابِّينَ عَنْهُ، وَالْمُسَارِعِينَ إِلَيْهِ فِي قَضَاءِ حَوَائِجِهِ،",
+            "en": "O Allah! Make me among his helpers, his assistants, those who defend him, and those who hasten to him in fulfilling his needs,",
+            "ur": "اے اللہ! مجھے اس کے مددگاروں، اس کے معاونوں، اس کی حفاظت کرنے والوں، اور اس کی ضروریات پوری کرنے میں اس کی طرف جلدی کرنے والوں میں بنا،"
+          },
+          {
+            "ar": "وَالْمُمْتَثِلِينَ لِأَوَامِرِهِ، وَالْمُحَامِينَ عَنْهُ، وَالسَّابِقِينَ إِلَى إِرَادَتِهِ، وَالْمُسْتَشْهَدِينَ بَيْنَ يَدَيْهِ.",
+            "en": "and among those who follow his commands, defend him, race to his will, and are martyred before him.",
+            "ur": "اور اس کے احکام کی پیروی کرنے والوں، اس کی حمایت کرنے والوں، اس کی مرضی کی طرف دوڑنے والوں، اور اس کے سامنے شہید ہونے والوں میں بنا۔"
+          }
+        ],
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Recommended morning covenant"
+      },
+      {
+        "id": 28,
+        "masum": "Imam Muhammad al-Mahdi (as)",
+        "masum_number": 14,
+        "category": "Safety",
+        "title": "Dua for Safety of Imam al-Mahdi",
+        "title_urdu": "امام مہدی (ع) کی سلامتی کی دعا",
+        "arabic": "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ، وَعَجِّلْ فَرَجَهُمْ، وَأَهْلِكْ عَدُوَّهُمْ مِنَ الْجِنِّ وَالْإِنْسِ، اللَّهُمَّ اكْفِهِمْ شَرَّ مَا تَخَافُونَ مِنْ بَقِيَّةِ السُّيُوفِ، وَأَصْلِحْ لَهُمْ مَا اعْوَجَّ مِنَ الْأُمُورِ، وَاجْعَلْ لَهُمْ فَرَجاً قَرِيباً، وَصَبْراً جَمِيلاً، وَاحْشُرْنَا فِي زُمْرَتِهِمْ، وَأَدْخِلْنَا مَعَهُمُ الْجَنَّةَ، يَا أَرْحَمَ الرَّاحِمِينَ",
+        "transliteration": "Allahumma salli 'ala Muhammadin wa aali Muhammad, wa 'ajjil farajahum, wa ahlik 'aduwwahum minal-jinni wal-ins. Allahummak-fihim sharra ma takhafoona min baqiyatis-suyuf, wa aslih lahum ma'wajja minal-umoor, waj'al lahum farajan qareeban, wa sabran jameelan, wahshurna fi zumratihim, wa adkhilna ma'ahumul-jannah, ya arhamar-rahimeen",
+        "urdu_translation": "اے اللہ! محمدؐ اور آلِ محمدؐ پر رحمت نازل فرما، ان کے فرج کو جلدی فرما، اور ان کے دشمنوں کو جنوں اور انسانوں میں سے ہلاک کر۔ اے اللہ! انہیں تلواروں کے بچے ہوئے شر سے کفایت فرما، اور ان کے لیے ٹیڑھے معاملات کو سیدھا کر دے، ان کے لیے جلد فرج عطا فرما، اور خوبصورت صبر عطا فرما، ہمیں ان کے گروہ میں شامل فرما، اور ہمیں ان کے ساتھ جنت میں داخل فرما، اے سب سے زیادہ رحم کرنے والے",
+        "english_translation": "O Allah, send blessings upon Muhammad and the family of Muhammad, hasten their deliverance, and destroy their enemies from the jinn and mankind. O Allah, suffice them against the evil of the remaining swords, rectify for them that which has become crooked in affairs, grant them a near relief and beautiful patience, gather us in their company, and enter us with them into Paradise, O Most Merciful of the merciful",
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Supplication for the 12th Imam"
+      },
+      {
+        "id": 29,
+        "masum": "Imam Muhammad al-Mahdi (as)",
+        "masum_number": 14,
+        "category": "Ziyarat",
+        "title": "Ziyarat of Imam al-Mahdi (as)",
+        "title_urdu": "امام مہدی (ع) کی زیارت",
+        "arabic": "السَّلاَمُ عَلَيْكَ يَا حُجَّةَ اللَّهِ، السَّلاَمُ عَلَيْكَ يَا وَلِيَّ اللَّهِ، السَّلاَمُ عَلَيْكَ يَا خَلِيفَةَ اللَّهِ، السَّلاَمُ عَلَيْكَ يَا صَاحِبَ الزَّمَانِ، السَّلاَمُ عَلَيْكَ يَا بَاقِيَ اللَّهِ فِي أَرْضِهِ، السَّلاَمُ عَلَيْكَ يَا قَائِمَ آلِ مُحَمَّدٍ، السَّلاَمُ عَلَيْكَ يَا مَنْ أَظْهَرَ اللَّهُ بِهِ الْإِيمَانَ، السَّلاَمُ عَلَيْكَ يَا مَنْ جَعَلَهُ اللَّهُ خَازِنَ الرَّحْمَةِ، أَشْهَدُ أَنَّكَ الْإِمَامُ الْمَهْدِيُّ، أَشْهَدُ أَنَّكَ الْقَائِمُ الْمُنْتَظَرُ، أَشْهَدُ أَنَّكَ الَّذِي تَمْلَأُ الْأَرْضَ قِسْطاً وَعَدْلاً كَمَا مُلِئَتْ ظُلْماً وَجَوْراً",
+        "transliteration": "Assalamu 'alayka ya hujjatallah, assalamu 'alayka ya waliyyallah, assalamu 'alayka ya khalifatallah, assalamu 'alayka ya sahibaz-zaman, assalamu 'alayka ya baqiyallahi fi ardih, assalamu 'alayka ya qa'ima aali Muhammad, assalamu 'alayka ya man azharallahu bihil-iman, assalamu 'alayka ya man ja'alahu allahu khazin-ar-rahmat, ashhadu annakal-imamul-mahdi, ashhadu annakal-qa'imul-muntadhar, ashhadu annakal-ladhi tamla'ul-arda qistan wa 'adlan kama muli'at zulman wa jawra",
+        "urdu_translation": "سلام ہو تم پر اے اللہ کی حجت، سلام ہو تم پر اے اللہ کے ولی، سلام ہو تم پر اے اللہ کے خلیفہ، سلام ہو تم پر اے صاحب الزمان، سلام ہو تم پر اے اللہ کی زمین میں باقی ماندہ، سلام ہو تم پر اے آلِ محمدؐ کے قائم، سلام ہو تم پر اے وہ جس کے ذریعے اللہ نے ایمان کو ظاہر کیا، سلام ہو تم پر اے وہ جسے اللہ نے رحمت کا خزانہ بنایا، میں گواہی دیتا ہوں کہ تم امام مہدی ہو، میں گواہی دیتا ہوں کہ تم وہی منتظر قائم ہو، میں گواہی دیتا ہوں کہ تم وہی ہو جو زمین کو انصاف اور عدل سے بھر دو گے جیسا کہ وہ ظلم اور زیادتی سے بھری ہوئی ہے",
+        "english_translation": "Peace be upon you, O Proof of Allah. Peace be upon you, O Friend of Allah. Peace be upon you, O Caliph of Allah. Peace be upon you, O Master of the Age. Peace be upon you, O remaining one of Allah on His earth. Peace be upon you, O risen one of the family of Muhammad. Peace be upon you, O he through whom Allah has manifested faith. Peace be upon you, O he whom Allah has made the treasurer of mercy. I bear witness that you are the Imam al-Mahdi. I bear witness that you are the awaited Riser. I bear witness that you are the one who will fill the earth with justice and equity just as it was filled with oppression and tyranny",
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Ziyarat of the Awaited Savior"
+      },
+      {
+        "id": 30,
+        "masum": "Imam Muhammad al-Mahdi (as)",
+        "masum_number": 14,
+        "category": "Meeting Request",
+        "title": "Dua for Meeting Imam al-Mahdi",
+        "title_urdu": "امام مہدی (ع) سے ملاقات کی دعا",
+        "arabic": "اللَّهُمَّ أَرِنِي الطَّلْعَةَ الرَّشِيدَةَ، وَالْغُرَّةَ الْحَمِيدَةَ، وَالْعَلَمَ النُّورَانِيَّ، وَالْهَالَ الْإِيمَانِيَّ، وَاشْرَحْ بِهِ صَدْرِي، وَأَطْلِقْ بِهِ لِسَانِي، وَقَوِّ بِهِ جَنَانِي، وَاجْعَلْنِي بِهِ وَفْقَ مَرَادِكَ فِي خَلْقِكَ، وَإِلَى الْقُرْبِ مِنْكَ وَالْوَفْرِ مِنْ نَوَافِلِكَ، يَا رَبَّ الْعَالَمِينَ",
+        "transliteration": "Allahumma arinit-tal'atar-rasheedah, wal-ghuratal-hameedah, wal-'alaman-nurani, wal-halal-imani, washrah bihi sadri, wa atliq bihi lisani, wa qawwi bihi janani, waj'alni bihi wafqa maradika fi khalqik, wa ilal-qurbi minka wal-wafri min nawafilik, ya rabbal-'alameen",
+        "urdu_translation": "اے اللہ! مجھے وہ ہدایت یافتہ چہرہ، وہ ستائیدہ جمال، وہ نورانی نشان، اور وہ ایمانی ہالہ دکھا، اس کے ذریعے میرا سینہ کھول دے، اس کے ذریعے میری زبان کو جاری کر دے، اس کے ذریعے میرے دل کو مضبوط فرما دے، مجھے اپنی مخلوق میں اپنی مرضی کے مطابق بنا، اور اپنے قرب اور اپنی نوافل کی کثرت کی طرف لے چل، اے تمام جہانوں کے رب",
+        "english_translation": "O Allah, show me the rightly guided countenance, the praiseworthy face, the luminous banner, and the halo of faith. Through him, expand my chest, free my tongue, strengthen my heart. Through him, make me according to Your will in Your creation, and towards nearness to You and abundance of Your supererogatory acts, O Lord of the worlds",
+        "authenticity_source": "Mafatih al-Jinan",
+        "reference": "Supplication for meeting Imam al-Mahdi (as)"
+      }
+    ]
+  }
+}
