@@ -1,3 +1,4 @@
+import 'package:quran_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -17,7 +18,7 @@ class FamousDuasScreen extends StatelessWidget {
         final isUrdu = settings.language == 'ur';
         final duas = duaProvider.otherDuas;
 
-        final hubTitle = isUrdu ? 'مشہور دعائیں' : 'Famous Duas';
+        final hubTitle = isUrdu ? 'مشہور دعائیں' : AppLocalizations.of(context).famousDuas;
 
         return Scaffold(
           backgroundColor: Appcolor.bg,

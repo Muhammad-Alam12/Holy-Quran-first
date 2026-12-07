@@ -1,3 +1,4 @@
+import 'package:quran_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -43,16 +44,16 @@ class TaqeebatNamazScreen extends StatelessWidget {
     return Consumer2<Dua2Provider, SettingsProvider>(
       builder: (context, duaProvider, settings, _) {
         final isUrdu = settings.language == 'ur';
-        final hubTitle = isUrdu ? 'تعقیبات نماز' : 'Taqeebat Namaz';
+        final hubTitle = isUrdu ? 'تعقیبات نماز' : AppLocalizations.of(context).taqeebatNamaz;
 
         Widget hubSliver() => buildDuaDaywiseHubSliverAppBar(
               context: context,
               isUrdu: isUrdu,
               settings: settings,
               titleText: hubTitle,
-              subtitleText: isUrdu ? 'نماز کے بعد کی دعائیں' : 'Post-Prayer Supplications',
+              subtitleText: isUrdu ? 'نماز کے بعد کی دعائیں' : AppLocalizations.of(context).postPrayerSupplicationsTitle,
               descriptionText:
-                  isUrdu ? 'ہر نماز کے بعد پڑھی جانے والی تعقیبات' : 'Adhkar and duas recited after each prayer',
+                  isUrdu ? 'ہر نماز کے بعد پڑھی جانے والی تعقیبات' : AppLocalizations.of(context).adhkarAfterPrayer,
               heroIcon: Icons.self_improvement,
             );
 

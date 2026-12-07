@@ -11,6 +11,20 @@ import '../models/prayer_time_model.dart';
 import '../models/manual_alarm.dart';
 import '../models/islamic_event.dart';
 import '../models/hijri_date.dart';
+import '../l10n/app_localizations.dart';
+import '../utils/l10n_helpers.dart';
+
+/// Localizations for texts built outside the widget tree (alarms,
+/// notifications): the saved app language, else the device language, else English.
+Future<AppLocalizations> _notificationL10n() async {
+  String code = '';
+  try {
+    code = (await SharedPreferences.getInstance()).getString('app_locale') ?? '';
+  } catch (_) {}
+  if (code.isEmpty) code = WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+  final supported = AppLocalizations.supportedLocales.map((l) => l.languageCode);
+  return lookupAppLocalizations(Locale(supported.contains(code) ? code : 'en'));
+}
 
 class NotificationAlarmService {
   /// Stable IDs for computed prayer azan alarms (do not use `stopAll()` — it clears manual alarms too).
@@ -60,6 +74,7 @@ class NotificationAlarmService {
   }
 
   Future<void> schedulePrayerAlarms(List<PrayerTime> prayers, {required bool isAzanEnabled}) async {
+    final l = await _notificationL10n();
     await stopPrayerAlarmsOnly();
     if (!isAzanEnabled) return;
 
@@ -91,9 +106,9 @@ class NotificationAlarmService {
         vibrate: true,
         volumeSettings: const VolumeSettings.fixed(),
         notificationSettings: NotificationSettings(
-          title: '${prayer.name} Azan',
-          body: 'It is time for ${prayer.name} prayer (${prayer.arabicName})',
-          stopButton: 'Stop',
+          title: l.azanNotificationTitle(prayerName(l, prayer.name)),
+          body: '${l.azanNotificationBody(prayerName(l, prayer.name))} (${prayer.arabicName})',
+          stopButton: l.stop,
           icon: 'notification',
         ),
       );
@@ -112,6 +127,7 @@ class NotificationAlarmService {
 
   /// Schedules or clears user-defined daily reminders (IDs [ManualAlarmIds.minId]–[ManualAlarmIds.maxId]).
   Future<void> syncManualAlarms(List<ManualAlarm> alarms) async {
+    final l = await _notificationL10n();
     final now = DateTime.now();
 
     for (final a in alarms) {
@@ -133,8 +149,8 @@ class NotificationAlarmService {
         volumeSettings: const VolumeSettings.fixed(),
         notificationSettings: NotificationSettings(
           title: a.label,
-          body: 'Reminder',
-          stopButton: 'Stop',
+          body: l.reminder,
+          stopButton: l.stop,
           icon: 'notification',
         ),
       );
@@ -167,6 +183,7 @@ class NotificationAlarmService {
     Future.microtask(() async {
       final prefs = await SharedPreferences.getInstance();
       final adjustment = prefs.getInt('hijriAdjustment') ?? 0;
+      final l = await _notificationL10n();
       
       for (var event in events) {
         try {
@@ -183,7 +200,7 @@ class NotificationAlarmService {
             if (scheduledTime.difference(now).inDays < 30) {
               await _scheduleNotification(
                 id: event.hashCode,
-                title: event.title,
+                title: eventTitle(l, event),
                 body: '${event.titleAr} - ${event.type.toUpperCase()}',
                 scheduledTime: scheduledTime,
               );

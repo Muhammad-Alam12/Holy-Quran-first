@@ -1,3 +1,4 @@
+import 'package:quran_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -66,7 +67,7 @@ class _DailyDuas101ScreenState extends State<DailyDuas101Screen> {
                   hasScrollBody: false,
                   child: Center(
                     child: Text(
-                      isUrdu ? 'دعائیں لوڈ نہیں ہوئیں' : 'Failed to load duas',
+                      isUrdu ? 'دعائیں لوڈ نہیں ہوئیں' : AppLocalizations.of(context).failedToLoadDuas,
                       style: GoogleFonts.lato(color: Appcolor.brown400),
                     ),
                   ),
@@ -103,7 +104,7 @@ class _DailyDuas101ScreenState extends State<DailyDuas101Screen> {
                   hasScrollBody: false,
                   child: Center(
                     child: Text(
-                      isUrdu ? 'کوئی دعا نہیں ملی' : 'No duas found',
+                      isUrdu ? 'کوئی دعا نہیں ملی' : AppLocalizations.of(context).noDuasFound,
                       style: GoogleFonts.lato(color: Appcolor.brown400),
                     ),
                   ),
@@ -132,7 +133,7 @@ class _DailyDuas101ScreenState extends State<DailyDuas101Screen> {
         textDirection: isUrdu ? TextDirection.rtl : TextDirection.ltr,
         onChanged: (v) => setState(() => _query = v),
         decoration: InputDecoration(
-          hintText: isUrdu ? 'دعا تلاش کریں...' : 'Search duas...',
+          hintText: isUrdu ? 'دعا تلاش کریں...' : AppLocalizations.of(context).searchDuas,
           hintTextDirection: isUrdu ? TextDirection.rtl : TextDirection.ltr,
           prefixIcon: const Icon(Icons.search, color: Appcolor.goldAccent),
           filled: true,
@@ -352,7 +353,7 @@ class DailyDuaDetailScreen extends StatelessWidget {
                           icon: Icons.star_outline,
                           iconColor: const Color(0xFFF9A825),
                           labelUr: 'اہمیت',
-                          labelEn: 'Importance',
+                          labelEn: AppLocalizations.of(context).importance,
                           textUrdu: item.importanceUrdu,
                           textEnglish: item.importanceEnglish,
                           isUrdu: isUrdu,
@@ -364,7 +365,7 @@ class DailyDuaDetailScreen extends StatelessWidget {
                           icon: Icons.info_outline,
                           iconColor: Appcolor.goldAccent,
                           labelUr: 'ہدایات',
-                          labelEn: 'Instructions',
+                          labelEn: AppLocalizations.of(context).instructions,
                           textUrdu: item.effectiveInstructionsUrdu,
                           textEnglish: item.effectiveInstructionsEnglish,
                           isUrdu: isUrdu,

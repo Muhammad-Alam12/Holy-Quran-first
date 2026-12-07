@@ -1,3 +1,4 @@
+import 'package:quran_app/l10n/app_localizations.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -85,7 +86,7 @@ class ZiyaratGridScreen extends StatelessWidget {
             backgroundColor: Appcolor.brown800,
             elevation: 0,
             leading: IconButton(icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white), onPressed: () => Navigator.pop(context)),
-            title: Text(isUrdu ? 'زیارات' : 'Ziyarat', style: GoogleFonts.playfairDisplay(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
+            title: Text(isUrdu ? 'زیارات' : AppLocalizations.of(context).ziyarat, style: GoogleFonts.playfairDisplay(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
             actions: [
               _buildLangToggle(isUrdu, settings),
               const SizedBox(width: 8),
@@ -231,7 +232,7 @@ class _ZiyaratDetailScreenState extends State<ZiyaratDetailScreen> {
             if (_isLoading)
               const SliverFillRemaining(child: Center(child: CircularProgressIndicator(color: Appcolor.goldAccent)))
             else if (_lines.isEmpty)
-              SliverFillRemaining(child: Center(child: Text(isUrdu ? 'کوئی ڈیٹا نہیں' : 'No data', style: GoogleFonts.lato(color: Appcolor.brown400))))
+              SliverFillRemaining(child: Center(child: Text(isUrdu ? 'کوئی ڈیٹا نہیں' : AppLocalizations.of(context).noData, style: GoogleFonts.lato(color: Appcolor.brown400))))
             else
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 80),
