@@ -16,6 +16,7 @@ import 'providers/manual_alarm_provider.dart';
 import 'package:quran_app/ad_manager/ads_remote_config.dart';
 import 'package:quran_app/ad_manager/banner_ads.dart';
 import 'package:quran_app/ad_manager/controller_ads.dart';
+import 'package:quran_app/ad_manager/ad_manager_class.dart';
 
 import 'services/notification_alarm_service.dart';
 import 'package:quran_app/models/islamic_event.dart';
