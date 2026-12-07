@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:quran_app/providers/settings_provider.dart';
@@ -121,12 +122,15 @@ class WeekHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    final loc = Localizations.localeOf(context).toString();
+    // 2023-01-01 was a Sunday: localized short weekday names in grid order.
+    String dayLabel(String d) => DateFormat.E(loc).format(DateTime(2023, 1, 1 + days.indexOf(d)));
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: days.map((d) => Expanded(
-          child: Text(d,
+          child: Text(dayLabel(d),
             textAlign: TextAlign.center,
             style: GoogleFonts.lato(
               color: d == 'Fri' ? calendarGoldAccent : calendarBrown600.withOpacity(0.6),

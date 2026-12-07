@@ -1,7 +1,6 @@
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart' hide Config;
 import 'package:quran_app/providers/qibala.dart';
@@ -10,56 +9,21 @@ import 'package:quran_app/providers/settings_provider.dart';
 import 'package:quran_app/providers/dua2_provider.dart';
 import 'package:quran_app/screens/splash.dart';
 
-import 'firebase_options.dart';
+import 'l10n/app_localizations.dart';
+import 'services/app_bootstrap.dart';
 import 'providers/jafari_prayer_time_controller.dart';
 import 'providers/manual_alarm_provider.dart';
-import 'package:quran_app/ad_manager/ads_remote_config.dart';
 import 'package:quran_app/ad_manager/banner_ads.dart';
 import 'package:quran_app/ad_manager/controller_ads.dart';
 import 'package:quran_app/ad_manager/ad_manager_class.dart';
 
-import 'services/notification_alarm_service.dart';
-import 'package:quran_app/models/islamic_event.dart';
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // ── 1. Firebase — guard against duplicate-app on hot reload ─────────────────
-  try {
-    if (Firebase.apps.isEmpty) {
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
-    }
-  } catch (e) {
-    debugPrint("Firebase init error (offline?): $e");
-  }
+  // v1.1.0: Firebase, Remote Config, AdMob and notifications start right
+  // after the first frame instead of blocking it (see AppBootstrap).
+  WidgetsBinding.instance.addPostFrameCallback((_) => AppBootstrap.start());
 
-  // ── 2. Remote Config — MUST be awaited before ads load ───────────────────
-  //    Without this, ad unit IDs are empty and AdMob returns HTTP 403.
-  try {
-    await Config.initConfig().timeout(const Duration(seconds: 10));
-  } catch (e) {
-    debugPrint("Remote config error (offline?): $e");
-  }
-
-  // ── 3. AdMob — safe offline, just won't load ads ───────────────────────────
-  try {
-    await MobileAds.instance.initialize();
-  } catch (e) {
-    debugPrint("AdMob init error: $e");
-  }
-
-  // ── 4. Notifications — local, no network needed ────────────────────────────
-  try {
-    final notificationService = NotificationAlarmService();
-    await notificationService.init();
-    notificationService.scheduleEventNotifications(islamicEvents);
-  } catch (e) {
-    debugPrint("Notification init error: $e");
-  }
-
-  // ── Always reach runApp ────────────────────────────────────────────────────
   runApp(const QuranApp());
 }
 
@@ -111,7 +75,7 @@ class _QuranAppState extends State<QuranApp> with WidgetsBindingObserver {
         ChangeNotifierProxyProvider<PrayerTimesProvider, QiblaProvider>(
           create: (_) => QiblaProvider(),
           update: (_, prayerTimes, qibla) {
-            if (!prayerTimes.isLoading) {
+            if (!prayerTimes.isLoading && prayerTimes.hasLocation) {
               qibla!.initQibla(
                   lat: prayerTimes.latitude, lng: prayerTimes.longitude);
             }
@@ -122,9 +86,26 @@ class _QuranAppState extends State<QuranApp> with WidgetsBindingObserver {
         ChangeNotifierProvider(create: (_) => InterAdController()),
         ChangeNotifierProvider(create: (_) => Dua2Provider()),
       ],
-      child: MaterialApp(
+      child: Consumer<SettingsProvider>(
+        builder: (context, settings, _) => MaterialApp(
         title: 'Quran App',
         debugShowCheckedModeBanner: false,
+        locale: settings.uiLocale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        localeResolutionCallback: (device, supported) {
+          if (device != null) {
+            for (final l in supported) {
+              if (l.languageCode == device.languageCode) return l;
+            }
+          }
+          return const Locale('en');
+        },
         theme: ThemeData(
           useMaterial3: true,
           colorScheme: ColorScheme.fromSeed(
@@ -134,6 +115,7 @@ class _QuranAppState extends State<QuranApp> with WidgetsBindingObserver {
           textTheme: GoogleFonts.amiriTextTheme(),
         ),
         home: SplashScreen(),
+        ),
       ),
     );
   }

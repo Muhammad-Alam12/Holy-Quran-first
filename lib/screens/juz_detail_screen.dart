@@ -5,6 +5,9 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:quran_app/models/quran_item.dart';
 import 'package:quran_app/providers/quran_provider.dart';
 import 'package:quran_app/providers/settings_provider.dart';
+import 'package:quran_app/data/quran_translations.dart';
+import 'package:quran_app/l10n/app_localizations.dart';
+import 'package:quran_app/widgets/quran_translation_sheet.dart';
 import 'package:quran_app/core/constants/juz_data.dart';
 import 'package:quran_app/ad_manager/controller_ads.dart';
 
@@ -26,30 +29,38 @@ class _JuzDetailScreenState extends State<JuzDetailScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final settings = Provider.of<SettingsProvider>(context, listen: false);
-      _lastLanguage = settings.language;
-      Provider.of<QuranProvider>(
-        context,
-        listen: false,
-      ).loadJuzDetail(widget.juzNumber, language: settings.language);
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reloadIfNeeded());
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final settings = Provider.of<SettingsProvider>(context, listen: false);
-    final currentLanguage = settings.language;
+  String _translationKey(SettingsProvider s) =>
+      '${s.quranTranslation.id}|${s.extraTranslationIds.join(',')}';
 
-    // Reload if language changed
-    if (_lastLanguage != null && _lastLanguage != currentLanguage) {
-      Provider.of<QuranProvider>(
-        context,
-        listen: false,
-      ).loadJuzDetail(widget.juzNumber, language: currentLanguage);
-      _lastLanguage = currentLanguage;
+  /// Loads the juz for the current translation selection; when the
+  /// translation changes the reader returns to the item that was on screen.
+  void _reloadIfNeeded() {
+    if (!mounted) return;
+    final settings = Provider.of<SettingsProvider>(context, listen: false);
+    final key = _translationKey(settings);
+    if (key == _lastLanguage) return;
+    int? keepIndex;
+    if (_lastLanguage != null) {
+      final visible = _itemPositionsListener.itemPositions.value
+          .where((p) => p.itemTrailingEdge > 0)
+          .map((p) => p.index);
+      if (visible.isNotEmpty) keepIndex = visible.reduce((a, b) => a < b ? a : b);
     }
+    _lastLanguage = key;
+    Provider.of<QuranProvider>(context, listen: false)
+        .loadJuzDetail(widget.juzNumber,
+            language: settings.quranTranslation.id,
+            extraTranslations: settings.extraTranslationIds)
+        .then((_) {
+      if (!mounted || keepIndex == null) return;
+      final idx = keepIndex;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _itemScrollController.isAttached) _itemScrollController.jumpTo(index: idx);
+      });
+    });
   }
 
   @override
@@ -112,10 +123,13 @@ class _JuzDetailScreenState extends State<JuzDetailScreen> {
                     child: CircularProgressIndicator(color: Colors.brown),
                   );
                 }
+                if (_lastLanguage != null && _lastLanguage != _translationKey(settings)) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) => _reloadIfNeeded());
+                }
                 final items = quran.currentJuzItems;
 
                 if (items.isEmpty) {
-                  return const Center(child: Text('No verses found.'));
+                  return Center(child: Text(AppLocalizations.of(context).noVersesFound));
                 }
 
                 return Column(
@@ -175,12 +189,15 @@ class _JuzDetailScreenState extends State<JuzDetailScreen> {
                               ),
                               Row(
                                 children: [
-                                  Text(
-                                    "(${settings.language.toUpperCase()})",
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 12,
+                                  InkWell(
+                                    onTap: () => showQuranTranslationSheet(context),
+                                    child: Text(
+                                      "(${[settings.quranTranslation.languageCode, ...settings.extraTranslationIds.map((e) => QuranTranslations.resolve(e).languageCode)].map((c) => c.toUpperCase()).join(' + ')})",
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12,
+                                      ),
                                     ),
                                   ),
                                   SizedBox(width: 8),
@@ -300,16 +317,37 @@ class _JuzDetailScreenState extends State<JuzDetailScreen> {
                                   SizedBox(height: 8),
                                   // Translation Box
                                   if (settings.showTranslation && ayah.translation != null)
-                                    Text(
-                                      ayah.translation!,
-                                      textAlign: TextAlign.center,
-                                      style: GoogleFonts.getFont(
-                                        settings.translationFont,
-                                        fontSize: settings.translationFontSize,
-                                        color: const Color(0xFF4E342E),
-                                        height: 1.6,
+                                    Directionality(
+                                      textDirection: settings.quranTranslation.rtl ? TextDirection.rtl : TextDirection.ltr,
+                                      child: Text(
+                                        ayah.translation!,
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.getFont(
+                                          settings.translationFont,
+                                          fontSize: settings.translationFontSize,
+                                          color: const Color(0xFF4E342E),
+                                          height: 1.6,
+                                        ),
                                       ),
                                     ),
+                                  if (settings.showTranslation)
+                                    for (final extra in ayah.extraTranslations)
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 6),
+                                        child: Directionality(
+                                          textDirection: extra.rtl ? TextDirection.rtl : TextDirection.ltr,
+                                          child: Text(
+                                            extra.text,
+                                            textAlign: TextAlign.center,
+                                            style: GoogleFonts.getFont(
+                                              settings.translationFont,
+                                              fontSize: settings.translationFontSize,
+                                              color: const Color(0xFF4E342E),
+                                              height: 1.6,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
                                 ],
                               ),
                             );

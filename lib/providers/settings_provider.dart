@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 
 import '../models/hijri_date.dart';
+import '../data/quran_translations.dart';
 
 class SettingsProvider with ChangeNotifier {
   bool _showTranslation = true;
@@ -21,6 +22,13 @@ class SettingsProvider with ChangeNotifier {
   int _hijriAdjustment = 0;
   int? _lastApiSyncDay;
 
+  // v1.1.0: app UI language ('' = follow the device), Qur'an translation(s).
+  static const supportedUiLanguages = ['en', 'ur', 'ar', 'fa', 'hi', 'bn', 'id', 'tr', 'fr', 'ml'];
+  String _appLocale = '';
+  String? _quranTranslationId;
+  List<String> _extraTranslationIds = [];
+  bool _loaded = false;
+
   bool get showTranslation => _showTranslation;
   bool get showTransliteration => _showTransliteration;
   String get language => _language;
@@ -31,6 +39,18 @@ class SettingsProvider with ChangeNotifier {
   bool get isAzanEnabled => _isAzanEnabled;
   bool get isEventNotificationEnabled => _isEventNotificationEnabled;
   int get hijriAdjustment => _hijriAdjustment;
+  bool get isLoaded => _loaded;
+
+  /// Saved UI language code, or '' to follow the device language.
+  String get appLocale => _appLocale;
+
+  /// Locale for MaterialApp; null = follow device (English fallback).
+  Locale? get uiLocale => _appLocale.isEmpty ? null : Locale(_appLocale);
+
+  /// Primary Qur'an translation (Tanzil id). Derived from the v1.0.x
+  /// `language` value when the user never chose one explicitly.
+  QuranTranslationInfo get quranTranslation => QuranTranslations.resolve(_quranTranslationId ?? _language);
+  List<String> get extraTranslationIds => List.unmodifiable(_extraTranslationIds);
 
   final List<String> arabicFonts = [
     'Amiri',
@@ -63,6 +83,11 @@ class SettingsProvider with ChangeNotifier {
     _isAzanEnabled = prefs.getBool('isAzanEnabled') ?? true;
     _isEventNotificationEnabled = prefs.getBool('isEventNotificationEnabled') ?? true;
     _hijriAdjustment = prefs.getInt('hijriAdjustment') ?? 0;
+    _appLocale = prefs.getString('app_locale') ?? '';
+    if (_appLocale.isNotEmpty && !supportedUiLanguages.contains(_appLocale)) _appLocale = '';
+    _quranTranslationId = prefs.getString('quran_translation_id');
+    _extraTranslationIds = prefs.getStringList('quran_extra_translations') ?? [];
+    _loaded = true;
     notifyListeners();
   }
 
@@ -80,10 +105,47 @@ class SettingsProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Content language toggle used by the Dua screens (ur/en) and the v1.0.x
+  /// translation dropdown. Keeps the Qur'an translation in the same language.
   Future<void> setLanguage(String lang) async {
     _language = lang;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('language', lang);
+    if (quranTranslation.languageCode != lang) {
+      _quranTranslationId = QuranTranslations.resolve(lang).id;
+      await prefs.setString('quran_translation_id', _quranTranslationId!);
+    }
+    notifyListeners();
+  }
+
+  Future<void> setQuranTranslation(String id) async {
+    final info = QuranTranslations.resolve(id);
+    _quranTranslationId = info.id;
+    _language = info.languageCode;
+    _extraTranslationIds.remove(info.id);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('quran_translation_id', info.id);
+    await prefs.setString('language', _language);
+    await prefs.setStringList('quran_extra_translations', _extraTranslationIds);
+    notifyListeners();
+  }
+
+  Future<void> toggleExtraTranslation(String id) async {
+    if (_extraTranslationIds.contains(id)) {
+      _extraTranslationIds.remove(id);
+    } else if (id != quranTranslation.id) {
+      _extraTranslationIds.add(id);
+    }
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('quran_extra_translations', _extraTranslationIds);
+    notifyListeners();
+  }
+
+  /// '' = follow device language.
+  Future<void> setAppLocale(String code) async {
+    _appLocale = supportedUiLanguages.contains(code) ? code : '';
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('app_locale', _appLocale);
     notifyListeners();
   }
 

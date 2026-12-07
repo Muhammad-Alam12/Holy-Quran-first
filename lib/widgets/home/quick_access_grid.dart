@@ -1,3 +1,4 @@
+import 'package:quran_app/l10n/app_localizations.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -34,7 +35,7 @@ class QuickAccessGrid extends StatelessWidget {
               Icon(Icons.hourglass_top_rounded, color: Appcolor.appbarbg, size: 48),
               const SizedBox(height: 20),
               Text(
-                'Coming Soon',
+                AppLocalizations.of(context).comingSoon,
                 style: GoogleFonts.playfairDisplay(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
@@ -43,7 +44,7 @@ class QuickAccessGrid extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'Please be patient,\nthis feature will arrive very soon.',
+                AppLocalizations.of(context).comingSoonBody,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(fontSize: 14, color: Colors.white70),
               ),
@@ -56,7 +57,7 @@ class QuickAccessGrid extends StatelessWidget {
                     backgroundColor: Appcolor.appbarbg,
                     foregroundColor: Colors.white,
                   ),
-                  child: const Text('OK'),
+                  child: Text(AppLocalizations.of(context).ok),
                 ),
               ),
             ],
@@ -74,7 +75,7 @@ class QuickAccessGrid extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Quick Access',
+            AppLocalizations.of(context).quickAccess,
             style: GoogleFonts.playfairDisplay(
               fontSize: 20,
               fontWeight: FontWeight.bold,
@@ -91,32 +92,32 @@ class QuickAccessGrid extends StatelessWidget {
             childAspectRatio: 0.9,
             children: [
               _ModernMenuCard(
-                title: 'Quran',
+                title: AppLocalizations.of(context).navQuran,
                 icon: 'assets/home/quran.png',
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QuranTabsScreen())),
               ),
               _ModernMenuCard(
-                title: 'Dua',
+                title: AppLocalizations.of(context).navDua,
                 icon: 'assets/home/dua.png',
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DuaScreen())),
               ),
               _ModernMenuCard(
-                title: 'Tasbih',
+                title: AppLocalizations.of(context).navTasbih,
                 icon: 'assets/home/tasbi.png',
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TasbiScreen())),
               ),
               _ModernMenuCard(
-                title: 'Qibla',
+                title: AppLocalizations.of(context).navQibla,
                 icon: 'assets/images/qibla.png',
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => QiblaScreen())),
               ),
               _ModernMenuCard(
-                title: 'Calendar',
+                title: AppLocalizations.of(context).navCalendar,
                 icon: 'assets/images/calnder.png',
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const JafariCalendarScreen())),
               ),
               _ModernMenuCard(
-                title: 'Settings',
+                title: AppLocalizations.of(context).navSettings,
                 iconData: Icons.settings,
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())),
               ),

@@ -7,6 +7,9 @@ import 'package:quran_app/models/surah.dart';
 import 'package:quran_app/providers/quran_provider.dart';
 
 import 'package:quran_app/providers/settings_provider.dart';
+import 'package:quran_app/data/quran_translations.dart';
+import 'package:quran_app/l10n/app_localizations.dart';
+import 'package:quran_app/widgets/quran_translation_sheet.dart';
 import 'package:quran_app/ad_manager/controller_ads.dart';
 
 class SurahDetailScreen extends StatefulWidget {
@@ -38,26 +41,48 @@ class _SurahDetailScreenState extends State<SurahDetailScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final settings = Provider.of<SettingsProvider>(context, listen: false);
-      final currentLanguage = settings.language;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reloadIfNeeded());
+  }
 
-      // Check if language has changed
-      final bool languageChanged = _lastLanguage != null && _lastLanguage != currentLanguage;
+  /// Translation key: primary Tanzil id + optional extra translations.
+  String _translationKey(SettingsProvider s) =>
+      '${s.quranTranslation.id}|${s.extraTranslationIds.join(',')}';
 
-      Provider.of<QuranProvider>(context, listen: false).loadSurahDetail(
-        widget.surah.id,
-        language: currentLanguage,
-        forceReload: languageChanged
-      ).then((_) {
+  /// (Re)loads the surah for the current translation selection. When only the
+  /// translation changes, the reader returns to the ayah that was on screen,
+  /// so changing translation never loses the reading position.
+  void _reloadIfNeeded() {
+    if (!mounted) return;
+    final settings = Provider.of<SettingsProvider>(context, listen: false);
+    final key = _translationKey(settings);
+    if (key == _lastLanguage) return;
+    final bool languageChanged = _lastLanguage != null;
+    int? keepIndex;
+    if (languageChanged) {
+      final visible = _itemPositionsListener.itemPositions.value
+          .where((p) => p.itemTrailingEdge > 0)
+          .map((p) => p.index);
+      if (visible.isNotEmpty) keepIndex = visible.reduce((a, b) => a < b ? a : b);
+    }
+    _lastLanguage = key;
+
+    Provider.of<QuranProvider>(context, listen: false).loadSurahDetail(
+      widget.surah.id,
+      language: settings.quranTranslation.id,
+      extraTranslations: settings.extraTranslationIds,
+      forceReload: languageChanged,
+    ).then((_) {
+      if (!mounted) return;
+      if (keepIndex != null) {
+        final idx = keepIndex;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _itemScrollController.isAttached) _itemScrollController.jumpTo(index: idx);
+        });
+      } else if (widget.initialAyah != null && !_hasScrolled) {
         // Scroll to initial ayah if needed
-        if (mounted && widget.initialAyah != null && !_hasScrolled) {
-           _scrollToAyah(widget.initialAyah!);
-           _hasScrolled = true;
-        }
-      });
-
-      _lastLanguage = currentLanguage;
+        _scrollToAyah(widget.initialAyah!);
+        _hasScrolled = true;
+      }
     });
   }
 
@@ -124,7 +149,7 @@ class _SurahDetailScreenState extends State<SurahDetailScreen> {
             _isPlaying = false;
           });
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error playing audio: $e')),
+            SnackBar(content: Text(AppLocalizations.of(context).errorPlayingAudio('$e'))),
           );
         }
       }
@@ -216,10 +241,13 @@ class _SurahDetailScreenState extends State<SurahDetailScreen> {
               if (quran.isLoading) {
                 return const Center(child: CircularProgressIndicator(color: Colors.brown));
               }
+              if (_lastLanguage != null && _lastLanguage != _translationKey(settings)) {
+                WidgetsBinding.instance.addPostFrameCallback((_) => _reloadIfNeeded());
+              }
               final ayahs = quran.currentSurahAyahs;
 
               if (ayahs.isEmpty) {
-                 return const Center(child: Text('No verses found.'));
+                 return Center(child: Text(AppLocalizations.of(context).noVersesFound));
               }
 
                // Check if we should show Bismillah
@@ -238,10 +266,17 @@ class _SurahDetailScreenState extends State<SurahDetailScreen> {
                       // Translation Toggle
                       Row(
                         children: [
-                          Text(
-                            "(${settings.language.toUpperCase()})",
-                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)
-                           ),
+                          // v1.1.0: tap the language code to choose translation(s).
+                          InkWell(
+                            onTap: () => showQuranTranslationSheet(context),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: Text(
+                                "(${[settings.quranTranslation.languageCode, ...settings.extraTranslationIds.map((e) => QuranTranslations.resolve(e).languageCode)].map((c) => c.toUpperCase()).join(' + ')})",
+                                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)
+                               ),
+                            ),
+                          ),
                           SizedBox(width: 8),
                           Switch(
                             value: settings.showTranslation,
@@ -339,16 +374,35 @@ class _SurahDetailScreenState extends State<SurahDetailScreen> {
                           if (settings.showTranslation && ayah.translation != null)
                             Column(
                               children: [
-                                Text(
-                                  ayah.translation!,
-                                  textAlign: TextAlign.center,
-                                  style: GoogleFonts.getFont(
-                                    settings.translationFont,
-                                    fontSize: settings.translationFontSize, // Dynamic size
-                                    color: const Color(0xFF4E342E),
-                                    height: 1.6,
+                                Directionality(
+                                  textDirection: settings.quranTranslation.rtl ? TextDirection.rtl : TextDirection.ltr,
+                                  child: Text(
+                                    ayah.translation!,
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.getFont(
+                                      settings.translationFont,
+                                      fontSize: settings.translationFontSize, // Dynamic size
+                                      color: const Color(0xFF4E342E),
+                                      height: 1.6,
+                                    ),
                                   ),
                                 ),
+                                for (final extra in ayah.extraTranslations) ...[
+                                  SizedBox(height: 6),
+                                  Directionality(
+                                    textDirection: extra.rtl ? TextDirection.rtl : TextDirection.ltr,
+                                    child: Text(
+                                      extra.text,
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.getFont(
+                                        settings.translationFont,
+                                        fontSize: settings.translationFontSize, // Dynamic size
+                                        color: const Color(0xFF4E342E),
+                                        height: 1.6,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                         ],

@@ -1,3 +1,6 @@
+import 'package:intl/intl.dart';
+import 'package:quran_app/utils/l10n_helpers.dart';
+import 'package:quran_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -22,12 +25,12 @@ class CalendarHeader extends StatelessWidget {
     this.adjustment = 0,
   });
 
-  String _gregorianRange(HijriDate hm) {
+  String _gregorianRange(HijriDate hm, String locale) {
     final first = HijriDate(year: hm.year, month: hm.month, day: 1).toGregorian(adjustment);
     final last  = HijriDate(year: hm.year, month: hm.month, day: hm.daysInThisMonth).toGregorian(adjustment);
-    const mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    if (first.month == last.month) return '${mo[first.month-1]} ${first.year}';
-    return '${mo[first.month-1]} – ${mo[last.month-1]} ${last.year}';
+    String mo(DateTime d) => DateFormat.MMM(locale).format(d);
+    if (first.month == last.month) return '${mo(first)} ${first.year}';
+    return '${mo(first)} – ${mo(last)} ${last.year}';
   }
 
   @override
@@ -58,7 +61,7 @@ class CalendarHeader extends StatelessWidget {
                   },
                 ),
                 Text(
-                  'Jafari Islamic Calendar',
+                  AppLocalizations.of(context).jafariCalendar,
                   style: GoogleFonts.playfairDisplay(
                     color: calendarBrown800,
                     fontSize: 18,
@@ -102,7 +105,7 @@ class CalendarHeader extends StatelessWidget {
                           textAlign: TextAlign.center,
                         ),
                         Text(
-                          '${viewMonth.monthName} ${viewMonth.year} AH',
+                          '${hijriMonthName(AppLocalizations.of(context), viewMonth.month)} ${AppLocalizations.of(context).yearAH(viewMonth.year)}',
                           style: GoogleFonts.lato(
                             color: calendarBrown800,
                             fontSize: 16,
@@ -111,7 +114,7 @@ class CalendarHeader extends StatelessWidget {
                           textAlign: TextAlign.center,
                         ),
                         Text(
-                          _gregorianRange(viewMonth),
+                          _gregorianRange(viewMonth, Localizations.localeOf(context).toString()),
                           style: GoogleFonts.lato(
                             color: calendarBrown600.withOpacity(0.7),
                             fontSize: 13,

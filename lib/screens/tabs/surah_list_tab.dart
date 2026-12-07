@@ -1,3 +1,4 @@
+import 'package:quran_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -16,7 +17,7 @@ class SurahListTab extends StatelessWidget {
         }
 
         if (provider.surahs.isEmpty) {
-          return const Center(child: Text('No Surahs found.'));
+          return Center(child: Text(AppLocalizations.of(context).noSurahsFound));
         }
 
         return ListView.separated(
@@ -155,7 +156,7 @@ class SurahListTab extends StatelessWidget {
 //         }
 //
 //         if (provider.surahs.isEmpty) {
-//            return const Center(child: Text('No Surahs found.'));
+//            return Center(child: Text(AppLocalizations.of(context).noSurahsFound));
 //         }
 //
 //         return ListView.builder(

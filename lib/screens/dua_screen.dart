@@ -1,3 +1,5 @@
+import 'package:quran_app/screens/dua_library_screen.dart';
+import 'package:quran_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -193,7 +195,7 @@ class _DuaScreenState extends State<DuaScreen> with SingleTickerProviderStateMix
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              isUrdu ? 'مقدس دعائیں' : 'Holy Duas',
+                              isUrdu ? 'مقدس دعائیں' : AppLocalizations.of(context).holyDuas,
                               style: GoogleFonts.playfairDisplay(
                                 color: _DuaColors.goldGlow,
                                 fontSize: 26,
@@ -202,7 +204,7 @@ class _DuaScreenState extends State<DuaScreen> with SingleTickerProviderStateMix
                               ),
                             ),
                             Text(
-                              isUrdu ? 'مجموعے اور کلاسک دعائیں' : 'Collections & Classic Supplications',
+                              isUrdu ? 'مجموعے اور کلاسک دعائیں' : AppLocalizations.of(context).duasSubtitle,
                               style: GoogleFonts.lato(
                                 color: _DuaColors.brown200.withOpacity(0.8),
                                 fontSize: 12,
@@ -243,7 +245,7 @@ class _DuaScreenState extends State<DuaScreen> with SingleTickerProviderStateMix
               ? GoogleFonts.notoNastaliqUrdu(fontSize: 16, color: _DuaColors.brown900, height: 2.0)
               : GoogleFonts.lato(fontSize: 15, color: _DuaColors.brown900),
           decoration: InputDecoration(
-            hintText: isUrdu ? '🔍  دعا تلاش کریں...' : 'Search duas, titles...',
+            hintText: isUrdu ? '🔍  دعا تلاش کریں...' : AppLocalizations.of(context).searchDuasTitles,
             hintTextDirection: isUrdu ? TextDirection.rtl : TextDirection.ltr,
             hintStyle: GoogleFonts.lato(color: _DuaColors.brown400, fontSize: 14),
             prefixIcon: const Padding(
@@ -280,7 +282,7 @@ class _DuaScreenState extends State<DuaScreen> with SingleTickerProviderStateMix
             Icon(Icons.search_off_rounded, size: 56, color: _DuaColors.brown200),
             const SizedBox(height: 16),
             Text(
-              isUrdu ? 'کوئی دعا نہیں ملی' : 'No duas found',
+              isUrdu ? 'کوئی دعا نہیں ملی' : AppLocalizations.of(context).noDuasFound,
               style: GoogleFonts.lato(color: _DuaColors.brown400, fontSize: 16),
             ),
           ],
@@ -308,7 +310,7 @@ class _DuaScreenState extends State<DuaScreen> with SingleTickerProviderStateMix
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 48),
       sliver: SliverList(
         delegate: SliverChildListDelegate([
-          _SectionLabel(text: isUrdu ? 'مجموعہ دعائیں' : 'Dua Collections'),
+          _SectionLabel(text: isUrdu ? 'مجموعہ دعائیں' : AppLocalizations.of(ctx).duaCollections),
           const SizedBox(height: 12),
 
           // Featured collection cards
@@ -318,9 +320,9 @@ class _DuaScreenState extends State<DuaScreen> with SingleTickerProviderStateMix
               colors: [Color(0xFF6A1B9A), Color(0xFF4A148C)],
               begin: Alignment.topLeft, end: Alignment.bottomRight,
             ),
-            titleEn: 'Supplications',
+            titleEn: AppLocalizations.of(ctx).supplications,
             titleUr: 'متفرق دعائیں (۱۰۳)',
-            subtitleEn: 'Duas for every occasion',
+            subtitleEn: AppLocalizations.of(ctx).duasForEveryOccasion,
             subtitleUr: 'مختلف مواقع کے لئے دعائیں',
             badge: '${dua2.dailyDuas?.sections.length ?? 0}',
             isUrdu: isUrdu,
@@ -333,9 +335,9 @@ class _DuaScreenState extends State<DuaScreen> with SingleTickerProviderStateMix
               colors: [Color(0xFF0D47A1), Color(0xFF1565C0)],
               begin: Alignment.topLeft, end: Alignment.bottomRight,
             ),
-            titleEn: 'Taqeebat Namaz',
+            titleEn: AppLocalizations.of(ctx).taqeebatNamaz,
             titleUr: 'تعقیبات نماز',
-            subtitleEn: 'Post-prayer supplications',
+            subtitleEn: AppLocalizations.of(ctx).postPrayerSupplications,
             subtitleUr: 'نمازوں کے بعد کی دعائیں',
             badge: '${dua2.taqeebatList.length}',
             isUrdu: isUrdu,
@@ -349,9 +351,9 @@ class _DuaScreenState extends State<DuaScreen> with SingleTickerProviderStateMix
                 colors: [Color(0xFFBF360C), Color(0xFFE64A19)],
                 begin: Alignment.topLeft, end: Alignment.bottomRight,
               ),
-              titleEn: 'Day-wise Duas',
+              titleEn: AppLocalizations.of(ctx).daywiseDuas,
               titleUr: 'ہفتے کے دنوں کی دعائیں',
-              subtitleEn: 'Weekly supplications',
+              subtitleEn: AppLocalizations.of(ctx).weeklySupplications,
               subtitleUr: 'ہر دن کے لیے مخصوص دعائیں',
               badge: '7',
               isUrdu: isUrdu,
@@ -364,17 +366,33 @@ class _DuaScreenState extends State<DuaScreen> with SingleTickerProviderStateMix
               colors: [Color(0xFF004D40), Color(0xFF00695C)],
               begin: Alignment.topLeft, end: Alignment.bottomRight,
             ),
-            titleEn: 'Famous Duas',
+            titleEn: AppLocalizations.of(ctx).famousDuas,
             titleUr: 'مشہور دعائیں',
-            subtitleEn: 'Kumayl, Nudba, Jawshan & more',
+            subtitleEn: AppLocalizations.of(ctx).famousDuasSubtitle,
             subtitleUr: 'کمیل، ندبہ، جوشن اور دیگر',
             badge: '${dua2.otherDuas.length}',
             isUrdu: isUrdu,
             onTap: () => Navigator.push(ctx, MaterialPageRoute(builder: (_) => const FamousDuasScreen())),
           ),
 
+          // v1.1.0: Duas, Ziyarat & Sahifa library imported from the reference app.
+          _FeaturedCard(
+            icon: Icons.local_library_rounded,
+            gradient: const LinearGradient(
+              colors: [Color(0xFF5D4037), Color(0xFF3E2723)],
+              begin: Alignment.topLeft, end: Alignment.bottomRight,
+            ),
+            titleEn: AppLocalizations.of(ctx).duaLibrary,
+            titleUr: 'مفاتیح لائبریری',
+            subtitleEn: AppLocalizations.of(ctx).duaLibrarySubtitle,
+            subtitleUr: 'دعائیں، زیارات اور صحیفہ – عربی، اردو، انگریزی',
+            badge: '418',
+            isUrdu: isUrdu,
+            onTap: () => Navigator.push(ctx, MaterialPageRoute(builder: (_) => const DuaLibraryScreen())),
+          ),
+
           const SizedBox(height: 8),
-          _SectionLabel(text: isUrdu ? 'دیگر دعائیں' : 'Other Duas'),
+          _SectionLabel(text: isUrdu ? 'دیگر دعائیں' : AppLocalizations.of(ctx).otherDuas),
           const SizedBox(height: 12),
 
           // Horizontal quick-access row
@@ -383,7 +401,7 @@ class _DuaScreenState extends State<DuaScreen> with SingleTickerProviderStateMix
               _QuickItem(
                 icon: Icons.favorite_rounded,
                 color: const Color(0xFFE53935),
-                labelEn: 'Favorites',
+                labelEn: AppLocalizations.of(ctx).favorites,
                 labelUr: 'پسندیدہ',
                 count: provider.favoriteDuaSlugs.length,
                 onTap: () => Navigator.push(ctx, MaterialPageRoute(
@@ -410,7 +428,7 @@ class _DuaScreenState extends State<DuaScreen> with SingleTickerProviderStateMix
           _ClassicListCard(
             icon: Icons.auto_awesome,
             color: _DuaColors.gold,
-            labelEn: 'Dua Nabi',
+            labelEn: AppLocalizations.of(ctx).duaNabi,
             labelUr: 'دعائے نبی',
             count: provider.duas.where((d) => d.tags.contains('Dua Nabi')).length,
             isUrdu: isUrdu,
@@ -421,7 +439,7 @@ class _DuaScreenState extends State<DuaScreen> with SingleTickerProviderStateMix
           _ClassicListCard(
             icon: Icons.place_rounded,
             color: const Color(0xFF2E7D32),
-            labelEn: 'Ziyarat',
+            labelEn: AppLocalizations.of(ctx).ziyarat,
             labelUr: 'زیارتیں',
             count: provider.duas.where((d) => d.tags.contains('Ziyarat')).length,
             isUrdu: isUrdu,
@@ -432,7 +450,7 @@ class _DuaScreenState extends State<DuaScreen> with SingleTickerProviderStateMix
           _ClassicListCard(
             icon: Icons.menu_book_rounded,
             color: const Color(0xFF4E342E),
-            labelEn: 'Other Important',
+            labelEn: AppLocalizations.of(ctx).otherImportant,
             labelUr: 'دیگر اہم دعائیں',
             count: provider.duas.where((d) => d.tags.contains('Other Important Duas')).length,
             isUrdu: isUrdu,
@@ -1019,8 +1037,8 @@ class DuaListScreen extends StatelessWidget {
                         const SizedBox(height: 16),
                         Text(
                           isFavoriteView
-                              ? (isUrdu ? 'ابھی کوئی پسندیدہ دعا نہیں' : 'No favorites yet')
-                              : (isUrdu ? 'اس زمرے میں کوئی دعا نہیں' : 'No duas in this category'),
+                              ? (isUrdu ? 'ابھی کوئی پسندیدہ دعا نہیں' : AppLocalizations.of(context).noFavoritesYet)
+                              : (isUrdu ? 'اس زمرے میں کوئی دعا نہیں' : AppLocalizations.of(context).noDuasInCategory),
                           style: GoogleFonts.lato(color: _DuaColors.brown400, fontSize: 15),
                         ),
                       ],
@@ -1264,14 +1282,14 @@ class _DuaDetailScreenState extends State<DuaDetailScreen> {
         children: [
           _ToggleChip(
             icon: Icons.translate_rounded,
-            label: isUrdu ? 'ترجمہ' : 'Translation',
+            label: isUrdu ? 'ترجمہ' : AppLocalizations.of(context).translation,
             value: settings.showTranslation,
             onChanged: settings.toggleTranslation,
           ),
           Container(width: 1, height: 24, color: _DuaColors.brown200),
           _ToggleChip(
             icon: Icons.abc_rounded,
-            label: isUrdu ? 'تلفظ' : 'Transliteration',
+            label: isUrdu ? 'تلفظ' : AppLocalizations.of(context).transliteration,
             value: settings.showTransliteration,
             onChanged: settings.toggleTransliteration,
           ),
@@ -1488,7 +1506,7 @@ class _DuaLineCard extends StatelessWidget {
               )
             else if (!isUrdu && (line.en?.isNotEmpty ?? false))
               _TranslationBlock(
-                label: 'English Translation',
+                label: AppLocalizations.of(context).englishTranslation,
                 text: line.en!,
                 isUrdu: false,
                 fontSize: settings.translationFontSize,

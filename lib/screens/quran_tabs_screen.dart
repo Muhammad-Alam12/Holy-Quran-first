@@ -1,3 +1,4 @@
+import 'package:quran_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:quran_app/screens/settings_screen.dart';
 import 'package:quran_app/screens/tabs/surah_list_tab.dart';
@@ -16,7 +17,7 @@ class QuranTabsScreen extends StatelessWidget {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: Text('The Holy Quran', style: TextStyle(fontSize: 20)),
+          title: Text(AppLocalizations.of(context).holyQuran, style: TextStyle(fontSize: 20)),
           centerTitle: true,
           backgroundColor: Appcolor.appbarbg,
           leading: IconButton(
@@ -43,9 +44,9 @@ class QuranTabsScreen extends StatelessWidget {
             unselectedLabelColor: Colors.black87,
             labelStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             unselectedLabelStyle: TextStyle(fontSize: 14),
-            tabs: const [
-              Tab(text: 'Surah'),
-              Tab(text: 'Parah'),
+            tabs: [
+              Tab(text: AppLocalizations.of(context).tabSurah),
+              Tab(text: AppLocalizations.of(context).tabParah),
             ],
           ),
         ),

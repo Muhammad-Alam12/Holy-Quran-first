@@ -1,3 +1,4 @@
+import 'package:quran_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hijri/hijri_calendar.dart';
@@ -34,7 +35,7 @@ class HijriCalendarCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                "Islamic Date (Hijri)",
+                AppLocalizations.of(context).hijriDateTitle,
                 style: GoogleFonts.lato(
                   color: Colors.brown[400],
                   fontSize: 12,

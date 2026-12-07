@@ -1,3 +1,4 @@
+import 'package:quran_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -83,7 +84,7 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Center(
         child:Text(
-          'Shia Quran and Dua App',
+          AppLocalizations.of(context).appTitle,
           style: GoogleFonts.playfairDisplay(
             fontSize: 28,
             fontWeight: FontWeight.bold,
@@ -151,7 +152,7 @@ class _HomeScreenState extends State<HomeScreen> {
                    Row(
                     children: [
                       Text(
-                        'UPCOMING EVENT',
+                        AppLocalizations.of(context).upcomingEvent,
                         style: GoogleFonts.lato(
                           fontSize: 8,
                           fontWeight: FontWeight.w900,

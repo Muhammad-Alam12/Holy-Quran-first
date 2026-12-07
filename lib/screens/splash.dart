@@ -8,6 +8,8 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../ad_manager/ad_manager_class.dart';
 import '../ad_manager/ad_unit_ids.dart';
+import '../l10n/app_localizations.dart';
+import '../services/app_bootstrap.dart';
 import 'home_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -27,10 +29,15 @@ class _SplashScreenState extends State<SplashScreen> {
     super.initState();
 
     _startTimeout();
-    _loadAppOpenAd();
+    // v1.1.0: ad ids come from Remote Config, which now initialises after the
+    // first frame (see AppBootstrap); load the ads once it is ready.
+    AppBootstrap.ready.then((_) {
+      if (!mounted || _hasNavigated) return;
+      _loadAppOpenAd();
 
-    // 🔹 Preload other ads as well
-    AdManager.initializeAds(context);
+      // 🔹 Preload other ads as well
+      AdManager.initializeAds(context);
+    });
   }
 
   /// ⏱ If ad not shown in 5 seconds → navigate
@@ -114,6 +121,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: const Color(0xFF1B4332),
       body: Center(
@@ -128,7 +136,7 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
             SizedBox(height: 20),
             Text(
-              'Shia Quran and Dua App',
+              l.appTitle,
               style: GoogleFonts.playfairDisplay(
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
@@ -137,7 +145,7 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
             SizedBox(height: 10),
             Text(
-              'Quran, Duas & Prayer Times',
+              l.splashSubtitle,
               style: GoogleFonts.poppins(fontSize: 16, color: Colors.white70),
             ),
           ],

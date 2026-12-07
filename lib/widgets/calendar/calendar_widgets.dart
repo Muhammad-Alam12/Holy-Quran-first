@@ -1,3 +1,5 @@
+import 'package:quran_app/utils/l10n_helpers.dart';
+import 'package:quran_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -57,11 +59,11 @@ class CalendarLegend extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          _leg('Eid', const Color(0xFF2E7D32)),
-          _leg('Martyrdom', const Color(0xFFC62828)),
-          _leg('Birth', const Color(0xFFF9A825)),
-          _leg('Fasting', const Color(0xFF1565C0)),
-          _leg('Special', const Color(0xFF4E342E)),
+          _leg(AppLocalizations.of(context).typeEid, const Color(0xFF2E7D32)),
+          _leg(AppLocalizations.of(context).typeMartyrdom, const Color(0xFFC62828)),
+          _leg(AppLocalizations.of(context).typeBirth, const Color(0xFFF9A825)),
+          _leg(AppLocalizations.of(context).typeFasting, const Color(0xFF1565C0)),
+          _leg(AppLocalizations.of(context).typeSpecial, const Color(0xFF4E342E)),
         ],
       ),
     );
@@ -108,7 +110,7 @@ class DayPanel extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '$monthName ${hd.year} AH  —  Events',
+                  AppLocalizations.of(context).monthEventsTitle(hijriMonthName(AppLocalizations.of(context), hd.month), hd.year),
                   style: GoogleFonts.playfairDisplay(
                     color: calendarBrown800,
                     fontSize: 18,
@@ -124,7 +126,7 @@ class DayPanel extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    '${events.length} event${events.length > 1 ? 's' : ''}',
+                    AppLocalizations.of(context).eventsCount(events.length),
                     style: GoogleFonts.lato(color: calendarBrown800, fontSize: 12, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -135,7 +137,7 @@ class DayPanel extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(20),
             child: Text(
-              'No events on this day',
+              AppLocalizations.of(context).noEventsDay,
               style: GoogleFonts.lato(color: calendarBrown600, fontSize: 14),
             ),
           )
@@ -188,7 +190,7 @@ class UpcomingEventsPanel extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '${viewMonth.monthName} ${viewMonth.year} AH  —  Events',
+                  AppLocalizations.of(context).monthEventsTitle(hijriMonthName(AppLocalizations.of(context), viewMonth.month), viewMonth.year),
                   style: GoogleFonts.playfairDisplay(
                     color: calendarBrown800,
                     fontSize: 18,
@@ -204,7 +206,7 @@ class UpcomingEventsPanel extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    '${monthEvents.length} event${monthEvents.length > 1 ? 's' : ''}',
+                    AppLocalizations.of(context).eventsCount(monthEvents.length),
                     style: GoogleFonts.lato(color: calendarBrown800, fontSize: 12, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -215,7 +217,7 @@ class UpcomingEventsPanel extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(20),
             child: Text(
-              'No events this month',
+              AppLocalizations.of(context).noEventsMonth,
               style: GoogleFonts.lato(color: calendarBrown600, fontSize: 14),
             ),
           )
@@ -289,7 +291,7 @@ class _EventCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${hijri.day} ${hijri.monthName} ${hijri.year} AH',
+                          '${hijri.day} ${hijriMonthName(AppLocalizations.of(context), hijri.month)} ${AppLocalizations.of(context).yearAH(hijri.year)}',
                           style: GoogleFonts.lato(
                             color: color,
                             fontSize: 12,
@@ -297,7 +299,7 @@ class _EventCard extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          event.title,
+                          eventTitle(AppLocalizations.of(context), event),
                           style: GoogleFonts.lato(
                             color: calendarBrown800,
                             fontSize: 16,
@@ -326,7 +328,7 @@ class _EventCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 child: Text(
-                  eventDescription(event),
+                  eventDescription(AppLocalizations.of(context), event),
                   style: GoogleFonts.lato(
                     color: calendarBrown600,
                     fontSize: 13,
@@ -341,19 +343,19 @@ class _EventCard extends StatelessWidget {
   }
 }
 
-String eventDescription(IslamicEvent e) {
+String eventDescription(AppLocalizations l, IslamicEvent e) {
   switch ('${e.month}_${e.day}') {
-    case '1_1':   return 'The first day of the Islamic lunar year marks the beginning of Muharram, the sacred month of mourning and remembrance.';
-    case '1_10':  return 'The Day of Ashura. The beloved grandson of the Prophet, Imam Husayn ibn Ali (AS), was martyred in Karbala for truth and justice.';
-    case '3_17':  return 'The birth anniversary of the Holy Prophet Muhammad (PBUH) and Imam Jafar al-Sadiq (AS).';
-    case '10_1':  return 'Eid al-Fitr is the festival of breaking the fast after the blessed month of Ramadan.';
-    case '12_10': return 'Eid al-Adha commemorates Prophet Ibrahim\'s willingness to sacrifice his son Ismail as an act of obedience to Allah.';
-    case '12_18': return 'Eid al-Ghadir celebrates the declaration of Imam Ali (AS) as the successor of Prophet Muhammad (PBUH).';
+    case '1_1':   return l.desc_1_1;
+    case '1_10':  return l.desc_1_10;
+    case '3_17':  return l.desc_3_17;
+    case '10_1':  return l.desc_10_1;
+    case '12_10': return l.desc_12_10;
+    case '12_18': return l.desc_12_18;
     default:
-      if (e.type == 'martyrdom') return 'A day of mourning and remembrance for one of the holy personalities of Ahlul Bayt (AS).';
-      if (e.type == 'birth')     return 'A day of celebration marking the blessed birth of one of the holy personalities of the Prophet\'s household (AS).';
-      if (e.type == 'eid')       return 'A blessed celebration in the Islamic calendar observed with prayer and gratitude.';
-      return 'A special occasion in the Islamic calendar observed with prayer and remembrance.';
+      if (e.type == 'martyrdom') return l.descMartyrdom;
+      if (e.type == 'birth')     return l.descBirth;
+      if (e.type == 'eid')       return l.descEid;
+      return l.descSpecial;
   }
 }
 

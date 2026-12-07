@@ -75,10 +75,10 @@ class PrayerTime {
   });
 
   // ── CopyWith ─────────────────────────────────────────────
-  PrayerTime copyWith({bool? isNext, bool? isPast, bool? isAlarmEnabled}) => PrayerTime(
+  PrayerTime copyWith({bool? isNext, bool? isPast, bool? isAlarmEnabled, String? time}) => PrayerTime(
     name: name,
     arabicName: arabicName,
-    time: time,
+    time: time ?? this.time,
     icon: icon,
     color: color,
     isNext: isNext ?? this.isNext,

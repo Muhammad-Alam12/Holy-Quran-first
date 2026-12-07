@@ -7,6 +7,10 @@ import 'package:quran_app/ad_manager/banner_ui.dart';
 import 'package:quran_app/ad_manager/controller_ads.dart';
 import 'package:quran_app/ad_manager/ads_remote_config.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:quran_app/data/quran_translations.dart';
+import 'package:quran_app/l10n/app_localizations.dart';
+import 'package:quran_app/widgets/location_picker_sheet.dart';
+import 'package:quran_app/widgets/quran_translation_sheet.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -16,17 +20,18 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  final Map<String, String> languages = const {
+  /// UI languages, each shown in its own script.
+  static const Map<String, String> uiLanguages = {
     'en': 'English',
-    'bn': 'Bengali',
-    'es': 'Spanish',
-    'fr': 'French',
-    'id': 'Indonesian',
-    'ru': 'Russian',
-    'sv': 'Swedish',
-    'tr': 'Turkish',
-    'ur': 'Urdu',
-    'zh': 'Chinese',
+    'ur': 'اردو',
+    'ar': 'العربية',
+    'fa': 'فارسی',
+    'hi': 'हिन्दी',
+    'bn': 'বাংলা',
+    'id': 'Bahasa Indonesia',
+    'tr': 'Türkçe',
+    'fr': 'Français',
+    'ml': 'മലയാളം',
   };
 
   late BannerAdManager _bannerManager;
@@ -56,10 +61,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final interAdController = Provider.of<InterAdController>(context, listen: false);
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Settings', style: TextStyle(fontSize: 20)),
+        title: Text(l.settings, style: TextStyle(fontSize: 20)),
         backgroundColor: const Color(0xFFFDF6E3),
         leading: IconButton(
           icon: Icon(Icons.arrow_back, size: 24),
@@ -77,7 +83,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: ListView(
                   children: [
                     SwitchListTile(
-                      title: Text('Show Translation', style: TextStyle(fontSize: 16)),
+                      title: Text(l.showTranslation, style: TextStyle(fontSize: 16)),
                       value: settings.showTranslation,
                       onChanged: (value) {
                         settings.toggleTranslation(value);
@@ -87,7 +93,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                     Divider(height: 1),
                     ListTile(
-                      title: Text('Arabic Font', style: TextStyle(fontSize: 16)),
+                      title: Text(l.arabicFont, style: TextStyle(fontSize: 16)),
                       subtitle: Text(settings.arabicFont, style: TextStyle(fontSize: 14)),
                       trailing: DropdownButton<String>(
                         value: settings.arabicFonts.contains(settings.arabicFont) ? settings.arabicFont : 'Amiri',
@@ -108,7 +114,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     Divider(height: 1),
                     ListTile(
-                      title: Text('Translation Font', style: TextStyle(fontSize: 16)),
+                      title: Text(l.translationFont, style: TextStyle(fontSize: 16)),
                       subtitle: Text(settings.translationFont, style: TextStyle(fontSize: 14)),
                       trailing: DropdownButton<String>(
                         value: settings.translationFonts.contains(settings.translationFont) ? settings.translationFont : 'Gentium Plus',
@@ -129,29 +135,59 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     Divider(height: 1),
                     ListTile(
-                      title: Text('Translation Language', style: TextStyle(fontSize: 16)),
-                      subtitle: Text(languages[settings.language] ?? settings.language, style: TextStyle(fontSize: 14)),
+                      title: Text(l.translationLanguage, style: TextStyle(fontSize: 16)),
+                      subtitle: Text(
+                        [settings.quranTranslation, ...settings.extraTranslationIds.map(QuranTranslations.resolve)]
+                            .map((t) => '${t.languageName} – ${t.translator}')
+                            .join('\n'),
+                        style: TextStyle(fontSize: 14),
+                      ),
+                      trailing: Icon(Icons.arrow_drop_down),
+                      onTap: () {
+                        showQuranTranslationSheet(context);
+                        interAdController.onTapped();
+                      },
+                    ),
+                    Divider(height: 1),
+                    ListTile(
+                      title: Text(l.appLanguage, style: TextStyle(fontSize: 16)),
+                      subtitle: Text(uiLanguages[settings.appLocale] ?? l.systemDefault, style: TextStyle(fontSize: 14)),
                       trailing: DropdownButton<String>(
-                        value: languages.containsKey(settings.language) ? settings.language : 'en',
+                        value: uiLanguages.containsKey(settings.appLocale) ? settings.appLocale : '',
                         style: TextStyle(fontSize: 14, color: Colors.black),
                         onChanged: (String? newValue) {
                           if (newValue != null) {
-                            settings.setLanguage(newValue);
+                            settings.setAppLocale(newValue);
                             interAdController.onTapped();
                           }
                         },
-                        items: languages.entries.map<DropdownMenuItem<String>>((entry) {
-                          return DropdownMenuItem<String>(
-                            value: entry.key,
-                            child: Text(entry.value),
-                          );
-                        }).toList(),
+                        items: [
+                          DropdownMenuItem<String>(value: '', child: Text(l.systemDefault)),
+                          ...uiLanguages.entries.map<DropdownMenuItem<String>>((entry) {
+                            return DropdownMenuItem<String>(
+                              value: entry.key,
+                              child: Text(entry.value),
+                            );
+                          }),
+                        ],
+                      ),
+                    ),
+                    Divider(height: 1),
+                    Consumer<PrayerTimesProvider>(
+                      builder: (context, prayer, _) => ListTile(
+                        title: Text(l.location, style: TextStyle(fontSize: 16)),
+                        subtitle: Text(prayer.hasLocation ? prayer.locationLabel : l.locationNotSet, style: TextStyle(fontSize: 14)),
+                        trailing: Icon(Icons.location_on_outlined),
+                        onTap: () {
+                          showLocationPicker(context);
+                          interAdController.onTapped();
+                        },
                       ),
                     ),
                     const Divider(height: 1),
                     SwitchListTile(
-                      title: const Text('Enable Azan (Prayer Alarm)', style: TextStyle(fontSize: 16)),
-                      subtitle: const Text('Auto-play Azan at prayer times', style: TextStyle(fontSize: 12)),
+                      title: Text(l.enableAzan, style: TextStyle(fontSize: 16)),
+                      subtitle: Text(l.enableAzanSubtitle, style: TextStyle(fontSize: 12)),
                       value: settings.isAzanEnabled,
                       onChanged: (value) {
                         settings.toggleAzan(value);
@@ -161,8 +197,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
 
                     SwitchListTile(
-                      title: const Text('Islamic Event Notifications', style: TextStyle(fontSize: 16)),
-                      subtitle: const Text('Get notified of upcoming events', style: TextStyle(fontSize: 12)),
+                      title: Text(l.eventNotifications, style: TextStyle(fontSize: 16)),
+                      subtitle: Text(l.eventNotificationsSubtitle, style: TextStyle(fontSize: 12)),
                       value: settings.isEventNotificationEnabled,
                       onChanged: (value) {
                         settings.toggleEventNotifications(value);
@@ -172,14 +208,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Divider(height: 1),
                     ListTile(
                       leading: Icon(Icons.description, size: 24),
-                      title: Text('Terms and Conditions', style: TextStyle(fontSize: 16)),
+                      title: Text(l.termsAndConditions, style: TextStyle(fontSize: 16)),
                       onTap: () {
                         _launchUrl(Config.trem);
                       },
                     ),
                     ListTile(
                       leading: Icon(Icons.privacy_tip, size: 24),
-                      title: Text('Privacy Policy', style: TextStyle(fontSize: 16)),
+                      title: Text(l.privacyPolicy, style: TextStyle(fontSize: 16)),
                       onTap: () {
                         _launchUrl(Config.privacyUrl);
                       },

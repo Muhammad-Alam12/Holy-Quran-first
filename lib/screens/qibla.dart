@@ -1,3 +1,4 @@
+import 'package:quran_app/l10n/app_localizations.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -33,7 +34,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
           return Scaffold(
             backgroundColor: Appcolor.bg,
             appBar: AppBar(
-              title: Text('Qibla Compass', style: TextStyle(fontSize: 20)),
+              title: Text(AppLocalizations.of(context).qiblaCompass, style: TextStyle(fontSize: 20)),
               backgroundColor: Appcolor.appbarbg,
               leading: IconButton(
                 icon: Icon(Icons.arrow_back, size: 24),
@@ -53,7 +54,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
           return Scaffold(
             backgroundColor: Appcolor.bg,
             appBar: AppBar(
-              title: Text('Qibla Compass', style: TextStyle(fontSize: 20)),
+              title: Text(AppLocalizations.of(context).qiblaCompass, style: TextStyle(fontSize: 20)),
               backgroundColor: Appcolor.appbarbg,
               leading: IconButton(
                 icon: Icon(Icons.arrow_back, size: 24),
@@ -73,10 +74,10 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     SizedBox(height: 16),
                     Text(
                       provider.errorType == 'location_disabled'
-                          ? 'Location Services Disabled'
+                          ? AppLocalizations.of(context).locationServicesDisabledTitle
                           : provider.errorType == 'permission_denied'
-                              ? 'Location Permission Denied'
-                              : 'Connection Error',
+                              ? AppLocalizations.of(context).locationPermissionDeniedTitle
+                              : AppLocalizations.of(context).connectionError,
                       style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                     ),
                     SizedBox(height: 10),
@@ -89,7 +90,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     ElevatedButton.icon(
                       onPressed: () => provider.retry(),
                       icon: Icon(Icons.refresh, size: 20),
-                      label: const Text('Retry'),
+                      label: Text(AppLocalizations.of(context).retry),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.green,
                         foregroundColor: Colors.white,
@@ -108,7 +109,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                           }
                         },
                         icon: Icon(Icons.settings, size: 18),
-                        label: Text(provider.errorType == 'location_disabled' ? 'Open Location Settings' : 'Open App Settings'),
+                        label: Text(provider.errorType == 'location_disabled' ? AppLocalizations.of(context).openLocationSettings : AppLocalizations.of(context).openAppSettings),
                         style: TextButton.styleFrom(
                           foregroundColor: Colors.green,
                           textStyle: TextStyle(fontSize: 14),
@@ -136,7 +137,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
         return Scaffold(
           backgroundColor: Appcolor.bg,
           appBar: AppBar(
-            title: Text('Qibla Compass', style: TextStyle(fontSize: 20)),
+            title: Text(AppLocalizations.of(context).qiblaCompass, style: TextStyle(fontSize: 20)),
             backgroundColor: Appcolor.appbarbg,
             leading: IconButton(
               icon: Icon(Icons.arrow_back, size: 24),
@@ -174,7 +175,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                         ),
                         child: Center(
                           child: Text(
-                            "Compass Image Missing",
+                            AppLocalizations.of(context).compassImageMissing,
                             textAlign: TextAlign.center,
                             style: TextStyle(color: Colors.white, fontSize: 16),
                           ),
@@ -199,8 +200,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        _buildInfoItem('Qibla', qibla),
-                        _buildInfoItem('Heading', heading),
+                        _buildInfoItem(AppLocalizations.of(context).qibla, qibla, isQibla: true),
+                        _buildInfoItem(AppLocalizations.of(context).heading, heading),
                       ],
                     ),
                     Divider(height: 24, color: Colors.grey),
@@ -217,10 +218,10 @@ class _QiblaScreenState extends State<QiblaScreen> {
   }
 
 // Helper for info items
-  Widget _buildInfoItem(String label, double value) {
+  Widget _buildInfoItem(String label, double value, {bool isQibla = false}) {
     return Column(
       children: [
-        Icon(label == 'Qibla' ? Icons.north : Icons.explore, color: Colors.green, size: 20),
+        Icon(isQibla ? Icons.north : Icons.explore, color: Colors.green, size: 20),
         SizedBox(height: 2),
         Text(label, style: TextStyle(color: Colors.black87, fontSize: 12)),
         SizedBox(height: 2),

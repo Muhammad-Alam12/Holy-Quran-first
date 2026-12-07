@@ -4,6 +4,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:quran_app/rescoures/appcolor.dart';
 import 'package:provider/provider.dart';
 import 'package:quran_app/ad_manager/controller_ads.dart';
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:quran_app/l10n/app_localizations.dart';
+import 'package:quran_app/models/dhikr_preset.dart';
 
 // ─── Color Palette ────────────────────────────────────────────────────────────
 const _brown800   = Color(0xFF4E342E);
@@ -25,14 +29,75 @@ class _TasbiScreenState extends State<TasbiScreen> with TickerProviderStateMixin
   final List<int>    _targets     = [34, 33, 33];
   final List<String> _arabic      = ['اللَّهُ أَكْبَرُ', 'الْحَمْدُ لِلَّهِ', 'سُبْحَانَ اللَّهِ'];
   final List<String> _translit    = ['Allahu Akbar', 'Alhamdulillah', 'SubhanAllah'];
-  final List<String> _translation = ['Allah is the Greatest', 'All praise be to Allah', 'Glory be to Allah'];
+  List<String> _translation(AppLocalizations l) => [l.meaningAllahuAkbar, l.meaningAlhamdulillah, l.meaningSubhanAllah];
   List<int> _counts               = [0, 0, 0];
   int  _step                      = 0;
   bool _complete                  = false;
   bool _stepJustDone              = false;
 
-  // ── Unlimited ─────────────────────────────────────────────────
+  // ── Dhikr (v1.1.0: presets, targets, custom dhikr, saved progress) ──
   int _unlimitedCount = 0;
+  String _dhikrId = DhikrPreset.free.id;
+  int? _targetOverride;
+  Map<String, int> _dhikrCounts = {};
+  List<DhikrPreset> _custom = [];
+
+  static const _kFatima = 'tasbih_fatima_progress';
+  static const _kDhikrId = 'tasbih_dhikr_id';
+  static const _kTarget = 'tasbih_dhikr_target';
+  static const _kCounts = 'tasbih_dhikr_counts';
+  static const _kCustom = 'tasbih_custom_dhikr';
+
+  List<DhikrPreset> get _allDhikr => [...DhikrPreset.builtIn, ..._custom];
+  DhikrPreset get _dhikr =>
+      _allDhikr.firstWhere((d) => d.id == _dhikrId, orElse: () => DhikrPreset.free);
+  int get _dhikrTarget => _targetOverride ?? _dhikr.defaultTarget;
+
+  Future<void> _loadProgress() async {
+    final p = await SharedPreferences.getInstance();
+    try {
+      final f = p.getString(_kFatima);
+      if (f != null) {
+        final j = json.decode(f) as Map<String, dynamic>;
+        _counts = (j['c'] as List).map((e) => e as int).toList();
+        _step = j['s'] as int;
+        _complete = j['done'] as bool? ?? false;
+      }
+      final c = p.getString(_kCustom);
+      if (c != null) {
+        _custom = (json.decode(c) as List).map((e) => DhikrPreset.fromJson(e as Map<String, dynamic>)).toList();
+      }
+      final counts = p.getString(_kCounts);
+      if (counts != null) {
+        _dhikrCounts = (json.decode(counts) as Map<String, dynamic>).map((k, v) => MapEntry(k, v as int));
+      }
+    } catch (_) {}
+    _dhikrId = p.getString(_kDhikrId) ?? DhikrPreset.free.id;
+    _targetOverride = p.getInt(_kTarget);
+    _unlimitedCount = _dhikrCounts[_dhikrId] ?? 0;
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _saveProgress() async {
+    final p = await SharedPreferences.getInstance();
+    _dhikrCounts[_dhikrId] = _unlimitedCount;
+    await p.setString(_kFatima, json.encode({'c': _counts, 's': _step, 'done': _complete}));
+    await p.setString(_kCounts, json.encode(_dhikrCounts));
+    await p.setString(_kDhikrId, _dhikrId);
+    final t = _targetOverride;
+    t == null ? await p.remove(_kTarget) : await p.setInt(_kTarget, t);
+    await p.setString(_kCustom, json.encode(_custom.map((e) => e.toJson()).toList()));
+  }
+
+  void _selectDhikr(DhikrPreset d) {
+    setState(() {
+      _dhikrCounts[_dhikrId] = _unlimitedCount;
+      _dhikrId = d.id;
+      _targetOverride = null;
+      _unlimitedCount = _dhikrCounts[d.id] ?? 0;
+    });
+    _saveProgress();
+  }
 
   // ── Animations ────────────────────────────────────────────────
   AnimationController? _bounceCtrl;
@@ -50,6 +115,7 @@ class _TasbiScreenState extends State<TasbiScreen> with TickerProviderStateMixin
         .animate(CurvedAnimation(parent: _bounceCtrl!, curve: Curves.easeInOut));
     _completeAnim = CurvedAnimation(parent: _completeCtrl!, curve: Curves.elasticOut);
     _initialized  = true;
+    _loadProgress();
   }
 
   @override
@@ -81,11 +147,13 @@ class _TasbiScreenState extends State<TasbiScreen> with TickerProviderStateMixin
             _stepJustDone = true;
             Future.delayed(const Duration(milliseconds: 600), () {
               if (mounted) setState(() { _step++; _stepJustDone = false; });
+              _saveProgress();
             });
           }
         }
       }
     });
+    _saveProgress();
   }
 
   void _resetFatima() {
@@ -97,17 +165,23 @@ class _TasbiScreenState extends State<TasbiScreen> with TickerProviderStateMixin
       _stepJustDone = false;
       _completeCtrl?.reset();
     });
+    _saveProgress();
   }
 
   void _onUnlimitedTap() {
     HapticFeedback.lightImpact();
     _bounce();
+    final t = _dhikrTarget;
+    if (t > 0 && _unlimitedCount >= t) return;
     setState(() => _unlimitedCount++);
+    if (t > 0 && _unlimitedCount == t) HapticFeedback.heavyImpact();
+    _saveProgress();
   }
 
   void _resetUnlimited() {
     HapticFeedback.mediumImpact();
     setState(() => _unlimitedCount = 0);
+    _saveProgress();
   }
 
   @override
@@ -158,7 +232,7 @@ class _TasbiScreenState extends State<TasbiScreen> with TickerProviderStateMixin
               ),
               Expanded(
                 child: Text(
-                  'تسبيح  ·  Tasbi',
+                  'تسبيح  ·  ${AppLocalizations.of(context).tasbihTitle}',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.amiri(
                       color: _brown800, fontSize: 20, fontWeight: FontWeight.bold),
@@ -192,7 +266,7 @@ class _TasbiScreenState extends State<TasbiScreen> with TickerProviderStateMixin
         child: Row(
           children: [
             _tab(0, 'تسبيح الزهراء', '34+33+33'),
-            _tab(1, 'ذِكْر', 'Unlimited'),
+            _tab(1, 'ذِكْر', AppLocalizations.of(context).unlimited),
           ],
         ),
       ),
@@ -343,7 +417,7 @@ class _TasbiScreenState extends State<TasbiScreen> with TickerProviderStateMixin
                   Text(_translit[_step],
                       style: GoogleFonts.lato(
                           color: _goldAccent, fontSize: 13, fontWeight: FontWeight.w600)),
-                  Text(_translation[_step],
+                  Text(_translation(AppLocalizations.of(context))[_step],
                       style: GoogleFonts.lato(color: _brown400, fontSize: 12)),
                 ],
               ),
@@ -396,7 +470,7 @@ class _TasbiScreenState extends State<TasbiScreen> with TickerProviderStateMixin
                               fontWeight: FontWeight.w300, height: 1,
                             )),
                       ),
-                      Text('of $target',
+                      Text(AppLocalizations.of(context).ofTarget('$target'),
                           style: GoogleFonts.lato(color: _brown400, fontSize: 14)),
                     ],
                   ),
@@ -437,7 +511,7 @@ class _TasbiScreenState extends State<TasbiScreen> with TickerProviderStateMixin
             children: [
               Icon(Icons.check_circle_rounded, color: _goldAccent, size: 16),
               SizedBox(width: 6),
-              Text('Completed!  اللّٰه أكبر',
+              Text('${AppLocalizations.of(context).completed}  اللّٰه أكبر',
                   style: GoogleFonts.lato(
                       color: _brown800, fontWeight: FontWeight.w700, fontSize: 13)),
             ],
@@ -454,7 +528,7 @@ class _TasbiScreenState extends State<TasbiScreen> with TickerProviderStateMixin
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: _goldAccent.withOpacity(0.35)),
         ),
-        child: Text('Next: ${_translit[_step + 1]}  ×${_targets[_step + 1]}',
+        child: Text(AppLocalizations.of(context).nextDhikr(_targets[_step + 1], _translit[_step + 1]),
             style: GoogleFonts.lato(
                 color: _brown800, fontSize: 12, fontWeight: FontWeight.w600)),
       );
@@ -462,7 +536,7 @@ class _TasbiScreenState extends State<TasbiScreen> with TickerProviderStateMixin
     final rem = _targets[_step] - _counts[_step];
     return Text(
       key: const ValueKey('rem'),
-      _counts[_step] == 0 ? 'Tap to begin' : '$rem remaining',
+      _counts[_step] == 0 ? AppLocalizations.of(context).tapToBegin : AppLocalizations.of(context).remainingCount(rem),
       style: GoogleFonts.lato(color: _brown400, fontSize: 12),
     );
   }
@@ -472,11 +546,13 @@ class _TasbiScreenState extends State<TasbiScreen> with TickerProviderStateMixin
     return Column(
       key: key,
       children: [
-        // Label
+        // Label (v1.1.0: tap to choose dhikr)
         SizedBox(height: 20),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Container(
+          child: GestureDetector(
+            onTap: _showDhikrPicker,
+            child: Container(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
               color: _goldAccent.withOpacity(0.06),
@@ -494,20 +570,33 @@ class _TasbiScreenState extends State<TasbiScreen> with TickerProviderStateMixin
                   child: Icon(Icons.all_inclusive, color: _goldAccent, size: 17),
                 ),
                 SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('ذِكْرُ اللَّهِ',
-                        style: GoogleFonts.amiri(
-                            color: _brown800, fontSize: 20, fontWeight: FontWeight.bold)),
-                    Text('Dhikrullah · No limit',
-                        style: GoogleFonts.lato(color: _brown400, fontSize: 11)),
-                  ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(_dhikr.arabic.isEmpty ? _dhikr.transliteration : _dhikr.arabic,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.amiri(
+                              color: _brown800, fontSize: 20, fontWeight: FontWeight.bold)),
+                      Text(
+                          _dhikr.id == DhikrPreset.free.id && _dhikrTarget == 0
+                              ? AppLocalizations.of(context).dhikrNoLimit
+                              : '${_dhikr.transliteration} · ${_dhikrTarget == 0 ? AppLocalizations.of(context).noLimit : '×$_dhikrTarget'}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.lato(color: _brown400, fontSize: 11)),
+                    ],
+                  ),
                 ),
+                Icon(Icons.expand_more_rounded, color: _brown600, size: 20),
               ],
             ),
           ),
+          ),
         ),
+        SizedBox(height: 10),
+        _targetRow(),
 
         const Spacer(),
 
@@ -546,7 +635,8 @@ class _TasbiScreenState extends State<TasbiScreen> with TickerProviderStateMixin
                         )),
                   ),
                   SizedBox(height: 4),
-                  Text('∞', style: GoogleFonts.lato(color: _goldAccent, fontSize: 18)),
+                  Text(_dhikrTarget == 0 ? '∞' : AppLocalizations.of(context).ofTarget('$_dhikrTarget'),
+                      style: GoogleFonts.lato(color: _goldAccent, fontSize: _dhikrTarget == 0 ? 18 : 13)),
                 ],
               ),
             ),
@@ -554,11 +644,152 @@ class _TasbiScreenState extends State<TasbiScreen> with TickerProviderStateMixin
         ),
 
         SizedBox(height: 10),
-        Text('Tap to count',
+        Text(_dhikrTarget > 0 && _unlimitedCount >= _dhikrTarget ? AppLocalizations.of(context).targetReached : AppLocalizations.of(context).tapToCount,
             style: GoogleFonts.lato(color: _brown400, fontSize: 12)),
 
         const Spacer(),
       ],
     );
+  }
+
+  // ── Target chips (33 / 34 / 100 / 1000 / ∞) ─────────────────────
+  Widget _targetRow() {
+    final l = AppLocalizations.of(context);
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          for (final t in DhikrPreset.targets)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: ChoiceChip(
+                label: Text(t == 0 ? '∞' : '$t'),
+                selected: _dhikrTarget == t,
+                selectedColor: _goldAccent.withOpacity(0.25),
+                backgroundColor: Appcolor.bg,
+                side: BorderSide(color: _goldAccent.withOpacity(0.3)),
+                labelStyle: GoogleFonts.lato(color: _brown800, fontWeight: FontWeight.w600, fontSize: 12),
+                tooltip: t == 0 ? l.noLimit : l.target,
+                onSelected: (_) {
+                  setState(() => _targetOverride = t == _dhikr.defaultTarget ? null : t);
+                  _saveProgress();
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _showDhikrPicker() {
+    final l = AppLocalizations.of(context);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Appcolor.bg,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.7,
+          maxChildSize: 0.95,
+          builder: (ctx, ctrl) => ListView(
+            controller: ctrl,
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            children: [
+              Text(l.chooseDhikr,
+                  style: GoogleFonts.amiri(color: _brown800, fontSize: 20, fontWeight: FontWeight.bold)),
+              for (final d in _allDhikr)
+                ListTile(
+                  selected: d.id == _dhikrId,
+                  selectedColor: _brown800,
+                  title: Text(d.arabic.isEmpty ? d.transliteration : d.arabic,
+                      style: GoogleFonts.amiri(color: _brown800, fontSize: 18)),
+                  subtitle: Text(
+                    [d.transliteration, d.meaning(l), if (d.defaultTarget > 0) '×${d.defaultTarget}']
+                        .where((e) => e.isNotEmpty)
+                        .join(' · '),
+                    style: GoogleFonts.lato(color: _brown400, fontSize: 12),
+                  ),
+                  trailing: d.custom
+                      ? IconButton(
+                          tooltip: l.delete,
+                          icon: Icon(Icons.delete_outline, color: _brown600),
+                          onPressed: () {
+                            setState(() {
+                              _custom.removeWhere((c) => c.id == d.id);
+                              _dhikrCounts.remove(d.id);
+                              if (_dhikrId == d.id) {
+                                _dhikrId = DhikrPreset.free.id;
+                                _targetOverride = null;
+                                _unlimitedCount = _dhikrCounts[_dhikrId] ?? 0;
+                              }
+                            });
+                            setSheet(() {});
+                            _saveProgress();
+                          },
+                        )
+                      : null,
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _selectDhikr(d);
+                  },
+                ),
+              const Divider(),
+              ListTile(
+                leading: Icon(Icons.add_circle_outline, color: _goldAccent),
+                title: Text(l.addCustomDhikr, style: GoogleFonts.lato(color: _brown800, fontWeight: FontWeight.w600)),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _addCustomDhikr();
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _addCustomDhikr() async {
+    final l = AppLocalizations.of(context);
+    final textCtrl = TextEditingController();
+    final targetCtrl = TextEditingController(text: '100');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Appcolor.bg,
+        title: Text(l.customDhikr, style: GoogleFonts.lato(color: _brown800, fontWeight: FontWeight.bold)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(controller: textCtrl, decoration: InputDecoration(labelText: l.dhikrText)),
+            TextField(
+              controller: targetCtrl,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: l.target, helperText: '0 = ${l.noLimit}'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l.save)),
+        ],
+      ),
+    );
+    final text = textCtrl.text.trim();
+    if (ok != true || text.isEmpty) return;
+    final target = (int.tryParse(targetCtrl.text.trim()) ?? 0).clamp(0, 100000);
+    final isArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(text);
+    final d = DhikrPreset(
+      id: 'custom_${DateTime.now().millisecondsSinceEpoch}',
+      arabic: isArabic ? text : '',
+      transliteration: isArabic ? '' : text,
+      defaultTarget: target,
+      custom: true,
+    );
+    setState(() => _custom.add(d));
+    _selectDhikr(d);
   }
 }

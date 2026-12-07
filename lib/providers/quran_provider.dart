@@ -8,6 +8,8 @@ import 'package:quran_app/models/surah.dart';
 import 'package:quran_app/models/dua.dart';
 import 'package:quran_app/models/quran_item.dart';
 import 'package:quran_app/core/constants/juz_data.dart';
+import 'package:quran_app/data/quran_translations.dart';
+import 'package:quran_app/services/quran_text_service.dart';
 
 class QuranProvider with ChangeNotifier {
   List<Surah> _surahs = [];
@@ -214,49 +216,55 @@ class QuranProvider with ChangeNotifier {
   int? _lastLoadedSurahId;
   String? _lastLoadedLanguage;
 
-  Future<void> loadSurahDetail(int surahId, {String language = 'en', bool forceReload = false}) async {
-    if (!forceReload && _lastLoadedSurahId == surahId && _lastLoadedLanguage == language && _currentSurahAyahs.isNotEmpty) {
+  /// Builds the ayahs of one surah from the shared Arabic text plus the
+  /// requested translations (loaded lazily, decoded in an isolate).
+  /// [language] accepts a Tanzil translation id (`ur.najafi`) or a v1.0.x
+  /// language code (`ur`). Arabic is never replaced by a translation.
+  Future<List<Ayah>> _buildAyahs(int surahId, String language, List<String> extras) async {
+    final svc = QuranTextService.instance;
+    final primary = QuranTranslations.resolve(language);
+    final extraInfos = extras.map(QuranTranslations.resolve).where((t) => t.id != primary.id).toList();
+    svc.trimTranslations([primary.id, ...extraInfos.map((e) => e.id)]);
+    final results = await Future.wait([
+      svc.arabic(),
+      svc.transliteration(),
+      svc.translation(primary.id),
+      ...extraInfos.map((e) => svc.translation(e.id)),
+    ]);
+    final ar = results[0][surahId - 1];
+    final tl = results[1][surahId - 1];
+    final tr = results[2][surahId - 1];
+    return List<Ayah>.generate(ar.length, (i) => Ayah(
+      number: i + 1,
+      text: ar[i],
+      transliteration: i < tl.length ? tl[i] : null,
+      translation: i < tr.length ? tr[i] : null,
+      extraTranslations: [
+        for (int k = 0; k < extraInfos.length; k++)
+          if (i < results[3 + k][surahId - 1].length)
+            AyahTranslation(translationId: extraInfos[k].id, text: results[3 + k][surahId - 1][i], rtl: extraInfos[k].rtl),
+      ],
+    ));
+  }
+
+  Future<void> loadSurahDetail(int surahId, {String language = 'en', List<String> extraTranslations = const [], bool forceReload = false}) async {
+    final langKey = '$language|${extraTranslations.join(',')}';
+    if (!forceReload && _lastLoadedSurahId == surahId && _lastLoadedLanguage == langKey && _currentSurahAyahs.isNotEmpty) {
         return;
     }
 
-    if (_surahLoading == surahId && _lastLoadedLanguage == language) return;
+    if (_surahLoading == surahId && _lastLoadedLanguage == langKey) return;
     _surahLoading = surahId;
 
     _isLoading = true;
     notifyListeners();
 
     try {
-      String path;
-      if (language == 'en') {
-         path = 'assets/quran_data/chapters/en/$surahId.json';
-      } else {
-         path = 'assets/quran_data/chapters/$language/$surahId.json';
-      }
-      
-      final String response = await rootBundle.loadString(path);
-      _currentSurahAyahs = await compute(_parseAyahs, response);
-      
+      _currentSurahAyahs = await _buildAyahs(surahId, language, extraTranslations);
       _lastLoadedSurahId = surahId;
-      _lastLoadedLanguage = language;
-
+      _lastLoadedLanguage = langKey;
     } catch (e) {
       debugPrint("Error loading surah $surahId with language $language: $e");
-      // Fallback for English if files are in root instead of /en/
-      if (language == 'en') {
-        try {
-           String fallbackPath = 'assets/quran_data/chapters/$surahId.json';
-           final String response = await rootBundle.loadString(fallbackPath);
-           _currentSurahAyahs = await compute(_parseAyahs, response);
-           _lastLoadedSurahId = surahId;
-           _lastLoadedLanguage = language;
-        } catch (e2) {
-           debugPrint("Full fallback failed for surah $surahId: $e2");
-        }
-      } else {
-         debugPrint("Falling back to default (en)");
-         await loadSurahDetail(surahId, language: 'en', forceReload: forceReload);
-         return;
-      }
     } finally {
       _surahLoading = null;
       _isLoading = false;
@@ -264,13 +272,14 @@ class QuranProvider with ChangeNotifier {
     }
   }
 
-  Future<void> loadJuzDetail(int juzNumber, {String language = 'en'}) async {
+  Future<void> loadJuzDetail(int juzNumber, {String language = 'en', List<String> extraTranslations = const []}) async {
     // Ensure metadata is available
     if (_surahs.isEmpty) {
         await loadSurahList();
     }
+    final langKey = '$language|${extraTranslations.join(',')}';
   
-    if (_juzLoading == juzNumber && _lastLoadedLanguage == language && _currentJuzItems.isNotEmpty) return;
+    if (_juzLoading == juzNumber && _lastLoadedLanguage == langKey && _currentJuzItems.isNotEmpty) return;
     _juzLoading = juzNumber;
 
     _isLoading = true;
@@ -308,85 +317,34 @@ class QuranProvider with ChangeNotifier {
         }
       }
 
-      // ── OPTIMIZATION: Load all Surahs in parallel ────────────────
-      final List<Future<List<QuranItem>>> tasks = [];
       for (int i = startJuz.surahId; i <= endSurahId; i++) {
-        tasks.add(_loadSurahPartForJuz(
-          surahId: i,
-          juzNumber: juzNumber,
-          startV: (i == startJuz.surahId) ? startJuz.verseNumber : 1,
-          endV: (i == endSurahId) ? endVerse : null, // null means use surah total ayahs
-          language: language,
-        ));
-      }
-
-      final results = await Future.wait(tasks);
-      for (var list in results) {
-        _currentJuzItems.addAll(list);
+        final surahObj = _surahs.firstWhere((s) => s.id == i, orElse: () => _surahs.first);
+        final startV = (i == startJuz.surahId) ? startJuz.verseNumber : 1;
+        final endV = (i == endSurahId) ? endVerse : surahObj.numberOfAyahs;
+        final ayahs = (await _buildAyahs(i, language, extraTranslations))
+            .where((a) => a.number >= startV && a.number <= endV)
+            .toList();
+        if (ayahs.isEmpty) continue;
+        if (startV == 1) {
+          bool showBismillah = (i != 9 && i != 1);
+          _currentJuzItems.add(SurahHeaderItem(
+            surahId: i,
+            surahName: surahObj.name,
+            bismillah: showBismillah ? "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ" : "",
+          ));
+        }
+        for (var ayah in ayahs) {
+          _currentJuzItems.add(AyahItem(ayah: ayah, surahId: i));
+        }
       }
     } catch (e) {
       debugPrint("Global Error loading Juz $juzNumber: $e");
     } finally {
       _juzLoading = null;
-      _lastLoadedLanguage = language;
+      _lastLoadedLanguage = langKey;
       _isLoading = false;
       notifyListeners();
     }
   }
 
-  /// Helper to load a specific part of a Surah for a Juz (Parallelizable)
-  Future<List<QuranItem>> _loadSurahPartForJuz({
-    required int surahId,
-    required int juzNumber,
-    required int startV,
-    int? endV,
-    required String language,
-  }) async {
-    final List<QuranItem> items = [];
-    try {
-      final surahObj = _surahs.firstWhere((s) => s.id == surahId, orElse: () => _surahs.first);
-      int actualEndV = endV ?? surahObj.numberOfAyahs;
-
-      String path = 'assets/quran_data/chapters/$language/$surahId.json';
-      if (language == 'en') {
-        try {
-          // Check if file exists in /en/ or root
-          await rootBundle.loadString(path);
-        } catch (_) {
-          path = 'assets/quran_data/chapters/$surahId.json';
-        }
-      }
-
-      final String response = await rootBundle.loadString(path);
-      // OPTIMIZATION: Consider using compute() for very large JSON if needed
-      final Map<String, dynamic> data = json.decode(response);
-      final List<dynamic> versesJson = data['verses'];
-      
-      final List<Ayah> surahAyahs = versesJson.map((json) => Ayah.fromJson(json)).toList();
-      final List<Ayah> relevantAyahs = surahAyahs.where((a) => a.number >= startV && a.number <= actualEndV).toList();
-
-      if (relevantAyahs.isNotEmpty) {
-        if (startV == 1) {
-          bool showBismillah = (surahId != 9 && surahId != 1);
-          items.add(SurahHeaderItem(
-            surahId: surahId,
-            surahName: surahObj.name,
-            bismillah: showBismillah ? "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ" : "",
-          ));
-        }
-        for (var ayah in relevantAyahs) {
-          items.add(AyahItem(ayah: ayah, surahId: surahId));
-        }
-      }
-    } catch (e) {
-      debugPrint("Error loading surah $surahId for juz: $e");
-    }
-    return items;
-  }
-
-  static List<Ayah> _parseAyahs(String response) {
-    final Map<String, dynamic> data = json.decode(response);
-    final List<dynamic> verses = data['verses'];
-    return verses.map((json) => Ayah.fromJson(json)).toList();
-  }
 }

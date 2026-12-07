@@ -1,3 +1,5 @@
+import 'package:quran_app/utils/l10n_helpers.dart';
+import 'package:quran_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -102,9 +104,9 @@ class _PrayerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final now        = DateTime.now();
-    final dayName    = DateFormat('EEEE').format(now);
+    final dayName    = DateFormat('EEEE', Localizations.localeOf(context).toString()).format(now);
     final dayNum     = DateFormat('d').format(now);
-    final monthShort = DateFormat('MMM').format(now);
+    final monthShort = DateFormat('MMM', Localizations.localeOf(context).toString()).format(now);
 
     return InkWell(
       onTap: () => Navigator.push(
@@ -142,7 +144,7 @@ class _PrayerCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Next Prayer',
+                  AppLocalizations.of(context).nextPrayer,
                   style: GoogleFonts.lato(
                     color: Colors.white.withOpacity(0.9),
                     fontSize: (w * 0.08).clamp(16.0, 22.0),
@@ -220,7 +222,7 @@ class _PrayerCard extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            prayer.name,
+                            prayer.name == 'Next Prayer' ? AppLocalizations.of(context).nextPrayer : prayerName(AppLocalizations.of(context), prayer.name),
                             style: GoogleFonts.lato(
                               color: Colors.white.withOpacity(0.9),
                               fontSize: (w * 0.06).clamp(14.0, 18.0),
@@ -331,7 +333,7 @@ class _IslamicDateCard extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Today\'s Date',
+                                AppLocalizations.of(context).today,
                                 style: GoogleFonts.lato(
                                   color: Appcolor.brown800.withOpacity(0.6),
                                   fontSize: 12,
@@ -419,7 +421,7 @@ class _IslamicDateCard extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            DateFormat('EEEE, d MMM yyyy').format(now),
+                            DateFormat('EEEE, d MMM yyyy', Localizations.localeOf(context).toString()).format(now),
                             style: GoogleFonts.lato(
                               color: Appcolor.brown800.withOpacity(0.6),
                               fontSize: 12,
@@ -437,7 +439,7 @@ class _IslamicDateCard extends StatelessWidget {
                                   Icon(Icons.stars, color: Appcolor.brown800, size: 12),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'Special Day',
+                                    AppLocalizations.of(context).specialDay,
                                     style: GoogleFonts.lato(
                                       color: Appcolor.brown800,
                                       fontSize: 10,

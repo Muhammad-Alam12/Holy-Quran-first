@@ -12,6 +12,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:math' as math;
 import 'package:quran_app/rescoures/appcolor.dart';
 import 'package:quran_app/ad_manager/controller_ads.dart';
+import 'package:quran_app/l10n/app_localizations.dart';
+import 'package:quran_app/utils/l10n_helpers.dart';
+import 'package:quran_app/widgets/location_picker_sheet.dart';
+import 'package:quran_app/widgets/prayer_settings_sheet.dart';
 
 // ─────────────────────────────────────────────────────────────
 //  Colors & Styles
@@ -92,7 +96,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       d.year == _today.year && d.month == _today.month && d.day == _today.day;
 
   String _shortDay(DateTime d) =>
-      ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][d.weekday - 1];
+      DateFormat.E(Localizations.localeOf(context).toString()).format(d);
 
   @override
   Widget build(BuildContext context) {
@@ -105,17 +109,17 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         return Scaffold(
           backgroundColor: _bgColorTop,
           body: provider.isLoading && provider.prayers.isEmpty
-            ? const Center(
+            ? Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    CircularProgressIndicator(color: _brownDark),
-                    SizedBox(height: 16),
-                    Text('Detecting location...', style: TextStyle(color: _brownMedium)),
+                    const CircularProgressIndicator(color: _brownDark),
+                    const SizedBox(height: 16),
+                    Text(AppLocalizations.of(context).detectingLocation, style: TextStyle(color: _brownMedium)),
                   ],
                 ),
               )
-            : provider.errorMessage != null && provider.prayers.isEmpty
+            : (provider.errorMessage != null || !provider.hasLocation) && provider.prayers.isEmpty
                 ? Center(
                     child: Padding(
                       padding: const EdgeInsets.all(32),
@@ -124,12 +128,23 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                         children: [
                           const Icon(Icons.location_off_outlined, color: Colors.redAccent, size: 48),
                           const SizedBox(height: 16),
-                          Text(provider.errorMessage!, textAlign: TextAlign.center, style: GoogleFonts.lato(color: _brownDark)),
+                          Text(
+                            locationIssueText(AppLocalizations.of(context), provider.locationIssue) ??
+                                provider.errorMessage ??
+                                AppLocalizations.of(context).locationNotSetBody,
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.lato(color: _brownDark),
+                          ),
                           const SizedBox(height: 24),
                           ElevatedButton(
-                            onPressed: () => provider.initialize(),
+                            onPressed: () => provider.useCurrentLocation(),
                             style: ElevatedButton.styleFrom(backgroundColor: _gold),
-                            child: const Text('Retry'),
+                            child: Text(AppLocalizations.of(context).useMyLocation),
+                          ),
+                          const SizedBox(height: 8),
+                          TextButton(
+                            onPressed: () => showLocationPicker(context),
+                            child: Text(AppLocalizations.of(context).chooseCity, style: GoogleFonts.lato(color: _brownDark)),
                           ),
                         ],
                       ),
@@ -139,7 +154,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     children: [
                       _buildAppBar(),
                       _buildTopCard(hijri),
-                      _buildLocationRow(provider.locationLabel),
+                      _buildLocationRow(provider.locationLabel, provider),
                       _buildDateStrip(),
                       Expanded(
                         child: Container(
@@ -172,16 +187,27 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             icon: const Icon(Icons.arrow_back_ios_new, color: _brownDark, size: 22),
           ),
           Text(
-            'Prayer Times',
+            AppLocalizations.of(context).prayerTimes,
             style: GoogleFonts.playfairDisplay(
               fontSize: 22,
               fontWeight: FontWeight.bold,
               color: _brownDark,
             ),
           ),
-          IconButton(
-            onPressed: () => Provider.of<PrayerTimesProvider>(context, listen: false).initialize(),
-            icon: const Icon(Icons.my_location, color: _brownDark, size: 22),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: AppLocalizations.of(context).prayerSettings,
+                onPressed: () => showPrayerSettingsSheet(context),
+                icon: const Icon(Icons.tune, color: _brownDark, size: 22),
+              ),
+              IconButton(
+                tooltip: AppLocalizations.of(context).location,
+                onPressed: () => showLocationPicker(context),
+                icon: const Icon(Icons.my_location, color: _brownDark, size: 22),
+              ),
+            ],
           ),
         ],
       ),
@@ -190,10 +216,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
   Widget _buildTopCard(HijriDate hijri) {
     final today = _isToday(_selectedDate);
-    final monthName = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ][_selectedDate.month - 1];
+    final monthName = DateFormat.MMMM(Localizations.localeOf(context).toString()).format(_selectedDate);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
@@ -236,7 +259,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              DateFormat('EEEE').format(_selectedDate),
+                              DateFormat('EEEE', Localizations.localeOf(context).toString()).format(_selectedDate),
                               style: GoogleFonts.lato(color: _gold, fontSize: 12, fontWeight: FontWeight.bold),
                             ),
                           ),
@@ -271,20 +294,20 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        'Hijri Date',
+                        AppLocalizations.of(context).hijriDate,
                         style: GoogleFonts.lato(color: _brownMedium.withOpacity(0.6), fontSize: 10),
                       ),
                     ),
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        '${hijri.day} ${hijri.monthName}',
+                        '${hijri.day} ${hijriMonthName(AppLocalizations.of(context), hijri.month)}',
                         textAlign: TextAlign.right,
                         style: GoogleFonts.lato(color: _brownDark, fontSize: 14, fontWeight: FontWeight.bold),
                       ),
                     ),
                     Text(
-                      '${hijri.year} AH',
+                      AppLocalizations.of(context).yearAH(hijri.year),
                       style: GoogleFonts.lato(color: _brownMedium.withOpacity(0.6), fontSize: 10),
                     ),
                   ],
@@ -297,8 +320,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     );
   }
 
-  Widget _buildLocationRow(String location) {
-    return Padding(
+  Widget _buildLocationRow(String location, PrayerTimesProvider provider) {
+    final l = AppLocalizations.of(context);
+    return GestureDetector(
+      onTap: () => showLocationPicker(context),
+      child: Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Center(
         child: Container(
@@ -314,7 +340,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               const SizedBox(width: 4),
               Flexible(
                 child: Text(
-                  '$location  ·  Jafari Fiqh',
+                  '$location  ·  ${provider.method == PrayerCalcMethod.tehran ? l.methodTehran : l.jafariFiqh}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.lato(color: _brownMedium, fontSize: 12, fontWeight: FontWeight.w500),
@@ -324,6 +350,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 
@@ -404,7 +431,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   Widget _buildPrayerList(PrayerTimesProvider provider, Map<String, String> times) {
     final list = times.entries.toList();
     if (list.isEmpty) {
-        return const Center(child: Text('Calculating times...'));
+        return Center(child: Text(AppLocalizations.of(context).calculatingTimes));
     }
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 40),
@@ -423,8 +450,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         );
 
         String? subtext;
-        if (name == 'Dhuhr') subtext = 'Can combine with Asr';
-        if (name == 'Maghrib') subtext = 'Can combine with Isha';
+        if (name == 'Dhuhr') subtext = AppLocalizations.of(context).canCombineWithAsr;
+        if (name == 'Maghrib') subtext = AppLocalizations.of(context).canCombineWithIsha;
 
         return _buildPrayerCard(name, time, subtext, prayerModel, provider);
       },
@@ -445,7 +472,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Custom alarms',
+                      AppLocalizations.of(context).customAlarms,
                       style: GoogleFonts.playfairDisplay(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -456,13 +483,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   TextButton.icon(
                     onPressed: () => _showAddManualAlarmDialog(context),
                     icon: const Icon(Icons.add, size: 20),
-                    label: const Text('Add'),
+                    label: Text(AppLocalizations.of(context).add),
                     style: TextButton.styleFrom(foregroundColor: _brownDark),
                   ),
                 ],
               ),
               Text(
-                'Set your own daily reminders. Prayer-time azan alarms stay separate.',
+                AppLocalizations.of(context).customAlarmsHint,
                 style: GoogleFonts.lato(fontSize: 12, color: _brownMedium.withOpacity(0.85), height: 1.35),
               ),
               const SizedBox(height: 12),
@@ -471,7 +498,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   child: Center(
                     child: Text(
-                      'No custom alarms yet.',
+                      AppLocalizations.of(context).noCustomAlarms,
                       style: GoogleFonts.lato(color: _brownMedium.withOpacity(0.7)),
                     ),
                   ),
@@ -528,7 +555,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
   Future<void> _showAddManualAlarmDialog(BuildContext context) async {
     final manual = Provider.of<ManualAlarmProvider>(context, listen: false);
-    final controller = TextEditingController(text: 'Reminder');
+    final controller = TextEditingController(text: AppLocalizations.of(context).reminder);
     TimeOfDay time = TimeOfDay.now();
 
     final confirmed = await showDialog<bool>(
@@ -537,7 +564,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         builder: (ctx, setSt) {
           return AlertDialog(
             backgroundColor: _cardColor,
-            title: Text('New alarm', style: GoogleFonts.playfairDisplay(fontWeight: FontWeight.bold, color: _brownDark)),
+            title: Text(AppLocalizations.of(context).newAlarm, style: GoogleFonts.playfairDisplay(fontWeight: FontWeight.bold, color: _brownDark)),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -546,7 +573,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   TextField(
                     controller: controller,
                     decoration: InputDecoration(
-                      labelText: 'Label',
+                      labelText: AppLocalizations.of(context).label,
                       filled: true,
                       fillColor: Colors.white,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -557,7 +584,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     contentPadding: EdgeInsets.zero,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     tileColor: Colors.white,
-                    title: Text('Time', style: GoogleFonts.lato(color: _brownDark, fontWeight: FontWeight.w600)),
+                    title: Text(AppLocalizations.of(context).time, style: GoogleFonts.lato(color: _brownDark, fontWeight: FontWeight.w600)),
                     trailing: Text(
                       time.format(context),
                       style: GoogleFonts.lato(fontWeight: FontWeight.bold, color: _brownDark),
@@ -578,11 +605,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Cancel', style: GoogleFonts.lato(color: _brownMedium))),
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppLocalizations.of(context).cancel, style: GoogleFonts.lato(color: _brownMedium))),
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: _brownDark),
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Save'),
+                child: Text(AppLocalizations.of(context).save),
               ),
             ],
           );
@@ -636,7 +663,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  name,
+                  prayerName(AppLocalizations.of(context), name),
                   style: GoogleFonts.lato(fontSize: 16, fontWeight: FontWeight.bold, color: _brownDark),
                 ),
                 if (subtext != null)

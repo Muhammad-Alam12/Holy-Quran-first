@@ -1,3 +1,5 @@
+import 'package:quran_app/utils/l10n_helpers.dart';
+import 'package:quran_app/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -57,7 +59,7 @@ class UpcomingEventsSection extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Next Event',
+                AppLocalizations.of(context).nextEvent,
                 style: GoogleFonts.playfairDisplay(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -66,7 +68,7 @@ class UpcomingEventsSection extends StatelessWidget {
               ),
               TextButton(
                 onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const JafariCalendarScreen())),
-                child: Text('View Calendar', style: TextStyle(color: Appcolor.brown800.withOpacity(0.6), fontSize: 13)),
+                child: Text(AppLocalizations.of(context).viewCalendar, style: TextStyle(color: Appcolor.brown800.withOpacity(0.6), fontSize: 13)),
               ),
             ],
           ),
@@ -135,7 +137,7 @@ class _EventItem extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  item.event.title,
+                  eventTitle(AppLocalizations.of(context), item.event),
                   style: GoogleFonts.lato(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
