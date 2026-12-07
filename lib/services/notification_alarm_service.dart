@@ -86,7 +86,7 @@ class NotificationAlarmService {
       final alarmSettings = AlarmSettings(
         id: alarmId,
         dateTime: scheduledTime,
-        assetAudioPath: 'assets/audio/azan.mp3',
+        assetAudioPath: 'assets/audio/azan.m4a',
         loopAudio: false,
         vibrate: true,
         volumeSettings: const VolumeSettings.fixed(),
@@ -127,7 +127,7 @@ class NotificationAlarmService {
       final alarmSettings = AlarmSettings(
         id: a.id,
         dateTime: scheduled,
-        assetAudioPath: 'assets/audio/azan.mp3',
+        assetAudioPath: 'assets/audio/azan.m4a',
         loopAudio: false,
         vibrate: true,
         volumeSettings: const VolumeSettings.fixed(),

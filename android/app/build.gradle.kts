@@ -43,14 +43,24 @@ android {
         applicationId = "com.al_thaqalayn"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        versionCode = 4
-        versionName = "1.0.4"
+        // v1.1.0: taken from pubspec.yaml (version: 1.1.0+5)
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
         multiDexEnabled = true
     }
 
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("release")
+            // v1.1.0 size optimisation: R8 code shrinking/obfuscation + resource
+            // shrinking, with keep rules for Firebase, AdMob, notifications and
+            // the alarm plugin (proguard-rules.pro, res/raw/keep.xml).
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
 }

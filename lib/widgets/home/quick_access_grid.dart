@@ -108,7 +108,7 @@ class QuickAccessGrid extends StatelessWidget {
               ),
               _ModernMenuCard(
                 title: AppLocalizations.of(context).navQibla,
-                icon: 'assets/images/qibla.png',
+                icon: 'assets/images/qibla.webp',
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => QiblaScreen())),
               ),
               _ModernMenuCard(

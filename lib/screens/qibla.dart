@@ -163,7 +163,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     turns: _lastTurns,
                     duration: const Duration(milliseconds: 300),
                     child: Image.asset(
-                      "assets/images/qibla.png",
+                      "assets/images/qibla.webp",
                       width: 320,
                       height: 320,
                       errorBuilder: (_, __, ___) => Container(

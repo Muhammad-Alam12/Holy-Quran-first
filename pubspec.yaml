@@ -102,21 +102,10 @@ flutter:
     - assets/dailydua/
     - assets/taqeebat/
     - assets/ziyarart/
-    - assets/quran_data/chapters/
-    - assets/quran_data/chapters/en/
-    - assets/quran_data/chapters/bn/
-    - assets/quran_data/chapters/es/
-    - assets/quran_data/chapters/fr/
-    - assets/quran_data/chapters/id/
-    - assets/quran_data/chapters/ru/
-    - assets/quran_data/chapters/sv/
-    - assets/quran_data/chapters/tr/
-    - assets/quran_data/chapters/ur/
-    - assets/quran_data/chapters/zh/
     - assets/images/
     - assets/home/
     - assets/home_bg.png
-    - assets/audio/azan.mp3
+    - assets/audio/azan.m4a
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
