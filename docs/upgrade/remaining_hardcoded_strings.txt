@@ -1,0 +1,19 @@
+lib/models/dhikr_preset.dart:58:    DhikrPreset(id: 'istighfar', arabic: 'أَسْتَغْفِرُ اللّٰهَ رَبِّي وَأَتُوبُ إِ
+lib/models/dhikr_preset.dart:59:    DhikrPreset(id: 'tahlil', arabic: 'لَا إِلٰهَ إِلَّا اللّٰهُ', transliteration: 'La ilaha il
+lib/models/dhikr_preset.dart:60:    DhikrPreset(id: 'hawqala', arabic: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ'
+lib/providers/quran_provider.dart:86:         'assets/dua2/Ahad.json': 'Daily dua',
+lib/providers/quran_provider.dart:87:         'assets/dua2/Allahumma Kun li-waliyyik.json': 'Daily dua',
+lib/providers/quran_provider.dart:88:         'assets/dua2/daywise_dua.json': 'Daily dua',
+lib/providers/quran_provider.dart:89:        'assets/dua2/dua_daith_kisa.json': 'Daily dua',
+lib/providers/quran_provider.dart:90:        'assets/dua2/dua_faraz.json': 'Daily dua',
+lib/providers/quran_provider.dart:91:        'assets/dua2/dua_jawshan.json': 'Daily dua',
+lib/providers/quran_provider.dart:92:        'assets/dua2/dua_kumayl.json': 'Daily dua',
+lib/providers/quran_provider.dart:93:        'assets/dua2/dua_marifat_imam_mehdi.json': 'Daily dua',
+lib/providers/quran_provider.dart:94:        'assets/dua2/dua_nudba.json': 'Daily dua',
+lib/providers/quran_provider.dart:95:        'assets/dua2/dua_tawassul.json': 'Daily dua',
+lib/screens/daywise_dua_screen.dart:321:              child: Text('English Translation', style: GoogleFonts.lato(fontSize: 10, color: Appcolor.brown60
+lib/screens/other_dua2_detail_screen.dart:181:              child: Text('English Translation', style: GoogleFonts.lato(fontSize: 10, color: Appcolor.b
+lib/screens/taqeebat_screen.dart:365:              child: Text('English Translation', style: GoogleFonts.lato(fontSize: 10, color: Appcolor.brown600, 
+lib/services/notification_alarm_service.dart:232:          channelDescription: 'Notifications for important Islamic events and dates',
+lib/widgets/location_picker_sheet.dart:240:            child: Text('Geocoding: Open-Meteo · GeoNames (CC BY 4.0)', style: GoogleFonts.lato(fontSize: 
+lib/widgets/prayer_settings_sheet.dart:49:              subtitle: Text('Fajr ${m.fajrAngle}°, Maghrib ${m.maghribAngle}°, Isha ${m.ishaAngle}°',

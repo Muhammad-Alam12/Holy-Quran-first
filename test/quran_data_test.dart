@@ -7,7 +7,7 @@ import 'package:quran_app/data/quran_translations.dart';
 import 'package:quran_app/services/quran_text_service.dart';
 
 /// Verifies the deduplicated v1.1.0 Qur'an data against the v1.0.4 per-surah
-/// JSON (which is only present in the repository until it is removed).
+/// JSON (via a fingerprint fixture, since those files were removed).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -49,22 +49,26 @@ void main() {
   });
 
   test('Arabic equals v1.0.4 text except the 3 audited corrections', () async {
-    final legacy = Directory('assets/quran_data/chapters');
-    if (!legacy.existsSync()) {
-      markTestSkipped('v1.0.4 chapter files already removed');
-      return;
-    }
+    // The v1.0.4 per-surah files were removed from the bundle (size), so the
+    // comparison uses a fingerprint of them (test/fixtures/quran_v104_fingerprint.json,
+    // generated from tag v1.0.4-original) plus the old/new text of the 3 fixes.
+    final fx = json.decode(File('test/fixtures/quran_v104_fingerprint.json').readAsStringSync()) as Map<String, dynamic>;
+    final hashes = (fx['surah_fnv1a32'] as List).cast<int>();
+    final corrections = (fx['corrections'] as Map).cast<String, dynamic>();
+    expect(corrections.keys.toSet(), {'2:72', '37:164', '41:47'});
     final ar = await QuranTextService.instance.arabic();
-    final diffs = <String>[];
+    expect(hashes.length, 114);
     for (var s = 1; s <= 114; s++) {
-      final m = json.decode(File('assets/quran_data/chapters/$s.json').readAsStringSync()) as Map<String, dynamic>;
-      final verses = m['verses'] as List;
-      expect(verses.length, ar[s - 1].length);
-      for (var a = 0; a < verses.length; a++) {
-        if (verses[a]['text'] != ar[s - 1][a]) diffs.add('$s:${a + 1}');
+      final ayahs = List<String>.of(ar[s - 1]);
+      for (final e in corrections.entries) {
+        final p = e.key.split(':').map(int.parse).toList();
+        if (p[0] != s) continue;
+        expect(ayahs[p[1] - 1], e.value['new'], reason: 'corrected text of ${e.key}');
+        expect(e.value['new'], isNot(e.value['old']));
+        ayahs[p[1] - 1] = e.value['old'] as String;
       }
+      expect(_fnv1a32(ayahs.join('\n')), hashes[s - 1], reason: 'surah $s differs from v1.0.4');
     }
-    expect(diffs.toSet(), {'2:72', '37:164', '41:47'});
   });
 
   test('Legacy language codes resolve to a translation (settings migration)', () {
@@ -79,4 +83,14 @@ void main() {
     final langs = QuranTranslations.all.map((t) => t.languageCode).toSet();
     expect(langs.containsAll(['ur', 'en', 'fa', 'hi', 'bn', 'id', 'tr', 'fr', 'es', 'ml']), isTrue);
   });
+}
+
+/// FNV-1a 32-bit over UTF-16 code units (same as the fixture generator).
+int _fnv1a32(String s) {
+  var h = 0x811c9dc5;
+  for (final cu in s.codeUnits) {
+    h ^= cu;
+    h = (h * 0x01000193) & 0xffffffff;
+  }
+  return h;
 }
