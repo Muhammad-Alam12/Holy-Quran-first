@@ -6,7 +6,16 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/brand_mark.dart';
 
 /// Which picture an introduction page shows.
-enum OnboardingArt { welcome, quran, duas, amal, prayer, qibla, alerts }
+enum OnboardingArt {
+  welcome,
+  language,
+  quran,
+  duas,
+  amal,
+  prayer,
+  qibla,
+  alerts,
+}
 
 /// v1.3.1: the introduction's illustrations, drawn in code in the app's
 /// emerald / midnight / gold palette (no bitmaps). Each sits on a soft
@@ -54,7 +63,8 @@ class OnboardingArtPainter extends CustomPainter {
     final u = r / 100; // drawing unit: the medallion radius is 100 u.
     switch (art) {
       case OnboardingArt.welcome:
-        break; // The page shows the AppMark widget itself.
+      case OnboardingArt.language:
+        break; // The page draws its own centre (AppMark / language icon).
       case OnboardingArt.quran:
         _quran(canvas, c, u);
       case OnboardingArt.duas:

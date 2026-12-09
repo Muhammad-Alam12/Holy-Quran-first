@@ -293,7 +293,7 @@ void main() {
       await t.pumpWidget(_app(initialRoute: AppRoutes.onboarding));
       await settleFor(t);
       final total = OnboardingPage.slides.length;
-      expect(total, 7);
+      expect(total, 8);
       expect(activeDot(0), findsOneWidget);
       expect(find.text('Welcome to Shia Quran and Dua App'), findsOneWidget);
       for (var i = 1; i < total; i++) {
@@ -301,7 +301,7 @@ void main() {
         await settleFor(t, frames: 10);
         expect(activeDot(i), findsOneWidget, reason: 'page $i');
       }
-      expect(find.text('Notifications & alarms'), findsOneWidget);
+      expect(find.text('Stay on time'), findsOneWidget);
       expect(find.byKey(const Key('onboarding-next')), findsNothing);
       expect(find.byKey(const Key('onboarding-start')), findsOneWidget);
       // Skip is hidden (and disabled) on the last page.

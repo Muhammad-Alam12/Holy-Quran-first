@@ -2,12 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../app/routes/app_routes.dart';
+import '../../core/i18n/app_locales.dart';
 import '../../core/i18n/l10n.dart';
+import '../../core/services/notification_service.dart';
 import '../../core/services/onboarding_service.dart';
 import '../../core/services/settings_service.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/app_backdrop.dart';
 import '../../core/widgets/brand_mark.dart';
-import '../../core/widgets/ui_kit.dart';
+import '../prayer/location_service.dart';
+import '../prayer/prayer_service.dart';
 import 'onboarding_art.dart';
 
 /// One page of the introduction (English keys; Urdu in urdu_v131.dart).
@@ -18,10 +22,25 @@ class OnboardingSlide {
   final String body;
 }
 
+/// v1.3.0 (v4 UI): the interactive pages of the introduction.
+enum OnboardingAction { none, language, location, notifications }
+
+extension on OnboardingArt {
+  OnboardingAction get action => switch (this) {
+    OnboardingArt.language => OnboardingAction.language,
+    OnboardingArt.prayer => OnboardingAction.location,
+    OnboardingArt.alerts => OnboardingAction.notifications,
+    _ => OnboardingAction.none,
+  };
+}
+
 /// v1.3.1: the introduction shown once on a new install (never after an
-/// upgrade). Seven pages, Skip / Next / Get Started, page indicators,
-/// English and Urdu (right-to-left). It asks for no permission: alerts,
-/// location and alarms are switched on later from Home or Settings.
+/// upgrade); the decision and flag live in OnboardingService.
+/// v1.3.0 (v4 UI): eight pages in the Home look: welcome, a picker of the
+/// 11 interface languages, features, then a location page and a
+/// notifications page that explain why before offering the permission
+/// (optional: "Not now" / Next always continue). Right-to-left for
+/// ur / ar / fa.
 /// Settings > Introduction opens it again with `{'replay': true}`.
 class OnboardingPage extends StatefulWidget {
   const OnboardingPage({super.key});
@@ -31,6 +50,11 @@ class OnboardingPage extends StatefulWidget {
       OnboardingArt.welcome,
       'Welcome to @app',
       '@app: the Holy Quran with 15 translations, duas, ziyarat, prayer times, Qibla and the Islamic calendar for Shia Muslims, in 11 languages.',
+    ),
+    OnboardingSlide(
+      OnboardingArt.language,
+      'Choose your language',
+      'Pick the language for menus and buttons. You can change it any time in Settings.',
     ),
     OnboardingSlide(
       OnboardingArt.quran,
@@ -49,8 +73,8 @@ class OnboardingPage extends StatefulWidget {
     ),
     OnboardingSlide(
       OnboardingArt.prayer,
-      'Prayer times & Adhan',
-      'Prayer times for your city (Jafari method by default) with an optional adhan or a gentle alert at each prayer.',
+      'Prayer times for your city',
+      'For accurate prayer times and the Qibla the app uses your location on this phone only; it is never sent anywhere. Allow location now, or choose your city later in Settings.',
     ),
     OnboardingSlide(
       OnboardingArt.qibla,
@@ -59,8 +83,8 @@ class OnboardingPage extends StatefulWidget {
     ),
     OnboardingSlide(
       OnboardingArt.alerts,
-      'Notifications & alarms',
-      'Choose prayer alerts, reminders of occasions and your own alarms in Settings whenever you like. Nothing is asked now: the app asks for a permission only when you turn on a feature that needs it.',
+      'Stay on time',
+      'Get a gentle alert or the adhan at each prayer, and reminders of holy days and nights. Each one can be switched on or off in Settings.',
     ),
   ];
 
@@ -106,7 +130,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
-    final settings = Get.find<SettingsService>();
     final total = OnboardingPage.slides.length;
     return PopScope(
       // Back goes to the previous page; on the first page it leaves.
@@ -116,17 +139,25 @@ class _OnboardingPageState extends State<OnboardingPage> {
       },
       child: Scaffold(
         key: const Key('onboarding'),
-        body: SafeArea(
+        body: AppBackdrop(
+          child: SafeArea(
           child: Column(
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 8, 0),
                 child: Row(
                   children: [
-                    Obx(
-                      () => LanguageToggle(
-                        selected: settings.language.value,
-                        onChanged: settings.setLanguage,
+                    const AppMark(size: 30),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        L10n.appName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: dark ? AppColors.goldLight : AppColors.primary,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                     const Spacer(),
@@ -178,6 +209,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
             ],
           ),
         ),
+        ),
       ),
     );
   }
@@ -206,9 +238,19 @@ class _SlideView extends StatelessWidget {
                   dimension: art,
                   child: CustomPaint(
                     painter: OnboardingArtPainter(slide.art, dark: dark),
-                    child: slide.art == OnboardingArt.welcome
-                        ? Center(child: AppMark(size: art * 0.62))
-                        : null,
+                    child: switch (slide.art) {
+                      OnboardingArt.welcome => Center(
+                        child: AppMark(size: art * 0.62),
+                      ),
+                      OnboardingArt.language => Center(
+                        child: Icon(
+                          Icons.translate_rounded,
+                          size: art * 0.42,
+                          color: dark ? AppColors.goldLight : AppColors.primary,
+                        ),
+                      ),
+                      _ => null,
+                    },
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -220,6 +262,8 @@ class _SlideView extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
+                const SizedBox(height: 10),
+                const _GoldRule(),
                 const SizedBox(height: 12),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 520),
@@ -231,12 +275,248 @@ class _SlideView extends StatelessWidget {
                     ),
                   ),
                 ),
+                const SizedBox(height: 16),
+                switch (slide.art.action) {
+                  OnboardingAction.language => const _LanguageGrid(),
+                  OnboardingAction.location => const _LocationAction(),
+                  OnboardingAction.notifications =>
+                    const _NotificationAction(),
+                  OnboardingAction.none => const SizedBox.shrink(),
+                },
                 const SizedBox(height: 12),
               ],
             ),
           ),
         );
       },
+    );
+  }
+}
+
+/// Short gold hairline with a diamond, under each page title.
+class _GoldRule extends StatelessWidget {
+  const _GoldRule();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 36,
+          height: 1.2,
+          decoration: const BoxDecoration(gradient: AppColors.goldSheen),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Transform.rotate(
+            angle: 0.785398,
+            child: Container(width: 7, height: 7, color: AppColors.accent),
+          ),
+        ),
+        Container(
+          width: 36,
+          height: 1.2,
+          decoration: const BoxDecoration(gradient: AppColors.goldSheen),
+        ),
+      ],
+    );
+  }
+}
+
+/// The 11 interface languages, each written in its own script. Choosing
+/// one switches the app at once (direction included).
+class _LanguageGrid extends StatelessWidget {
+  const _LanguageGrid();
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = Get.find<SettingsService>();
+    final theme = Theme.of(context);
+    return Obx(() {
+      final current = settings.language.value;
+      return Wrap(
+        key: const Key('onboarding-languages'),
+        alignment: WrapAlignment.center,
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final l in AppLocales.languages)
+            ChoiceChip(
+              key: Key('onboarding-lang-${l.code}'),
+              selected: l.code == current,
+              showCheckmark: false,
+              avatar: l.code == current
+                  ? const Icon(Icons.check_circle_rounded, size: 18)
+                  : null,
+              label: Text(
+                l.nativeName,
+                textDirection: l.rtl ? TextDirection.rtl : TextDirection.ltr,
+                style: TextStyle(
+                  fontFamily: l.rtl ? 'NotoNaskhArabic' : null,
+                  fontWeight: l.code == current
+                      ? FontWeight.w700
+                      : FontWeight.w500,
+                  color: l.code == current
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.onSurface,
+                ),
+              ),
+              onSelected: (_) => settings.setLanguage(l.code),
+            ),
+        ],
+      );
+    });
+  }
+}
+
+/// Explains, then offers, the location permission (prayer times, Qibla).
+class _LocationAction extends StatefulWidget {
+  const _LocationAction();
+
+  @override
+  State<_LocationAction> createState() => _LocationActionState();
+}
+
+class _LocationActionState extends State<_LocationAction> {
+  LocateResult? _result;
+  bool _busy = false;
+
+  Future<void> _allow() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    LocateResult r = LocateResult.failed;
+    try {
+      if (Get.isRegistered<PrayerService>()) {
+        r = await Get.find<PrayerService>().runSetup();
+      } else if (Get.isRegistered<LocationService>()) {
+        r = await Get.find<LocationService>().detect();
+      }
+    } catch (_) {}
+    if (mounted) {
+      setState(() {
+        _busy = false;
+        _result = r;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final r = _result;
+    if (r == LocateResult.ok) {
+      final label = Get.isRegistered<LocationService>()
+          ? L10n.place(Get.find<LocationService>().label.value)
+          : '';
+      return _StatusLine(
+        icon: Icons.check_circle_rounded,
+        color: AppColors.success,
+        text: 'Location set: @city'.trParams({'city': label}),
+      );
+    }
+    return Column(
+      children: [
+        OutlinedButton.icon(
+          key: const Key('onboarding-allow-location'),
+          onPressed: _busy ? null : _allow,
+          icon: _busy
+              ? const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.my_location_rounded),
+          label: Text('Allow location'.tr),
+        ),
+        if (r != null) ...[
+          const SizedBox(height: 8),
+          _StatusLine(
+            icon: Icons.info_outline_rounded,
+            color: theme.colorScheme.onSurfaceVariant,
+            text: 'Location was not allowed. You can choose your city in Settings.'
+                .tr,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Explains, then offers, the notification permission (adhan, reminders).
+class _NotificationAction extends StatefulWidget {
+  const _NotificationAction();
+
+  @override
+  State<_NotificationAction> createState() => _NotificationActionState();
+}
+
+class _NotificationActionState extends State<_NotificationAction> {
+  bool _allowed = false;
+  bool _busy = false;
+
+  Future<void> _allow() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    var ok = false;
+    try {
+      if (Get.isRegistered<NotificationService>()) {
+        ok = await Get.find<NotificationService>()
+            .requestNotificationPermission();
+      }
+    } catch (_) {}
+    if (mounted) {
+      setState(() {
+        _busy = false;
+        _allowed = ok;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_allowed) {
+      return _StatusLine(
+        icon: Icons.notifications_active_rounded,
+        color: AppColors.success,
+        text: 'Notifications allowed'.tr,
+      );
+    }
+    return OutlinedButton.icon(
+      key: const Key('onboarding-allow-notifications'),
+      onPressed: _busy ? null : _allow,
+      icon: const Icon(Icons.notifications_active_outlined),
+      label: Text('Allow notifications'.tr),
+    );
+  }
+}
+
+class _StatusLine extends StatelessWidget {
+  const _StatusLine({
+    required this.icon,
+    required this.color,
+    required this.text,
+  });
+  final IconData icon;
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, color: color, size: 20),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: color),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -10,6 +10,7 @@ import 'generated/ui_id.dart';
 import 'generated/ui_ml.dart';
 import 'generated/ui_tr.dart';
 import 'generated/ui_ur_v120.dart';
+import 'onboarding_v4.dart';
 import 'urdu_content.dart';
 import 'urdu_strings.dart';
 
@@ -34,6 +35,7 @@ class AppTranslations extends Translations {
     ...uiUrV120,
     ...urduContent,
     ...urduStrings,
+    ...onboardingV4['ur']!,
   };
 
   /// Id-style keys whose English differs from the key itself.
@@ -57,14 +59,14 @@ class AppTranslations extends Translations {
   Map<String, Map<String, String>> get keys => {
     'en_US': english,
     'ur_PK': urdu,
-    'ar_SA': {...contentAr, ...uiAr},
-    'fa_IR': {...contentFa, ...uiFa},
-    'hi_IN': {...contentHi, ...uiHi},
-    'bn_BD': {...contentBn, ...uiBn},
-    'id_ID': {...contentId, ...uiId},
-    'tr_TR': {...contentTr, ...uiTr},
-    'fr_FR': {...contentFr, ...uiFr},
-    'es_ES': {...contentEs, ...uiEs},
-    'ml_IN': {...contentMl, ...uiMl},
+    'ar_SA': {...contentAr, ...uiAr, ...onboardingV4['ar']!},
+    'fa_IR': {...contentFa, ...uiFa, ...onboardingV4['fa']!},
+    'hi_IN': {...contentHi, ...uiHi, ...onboardingV4['hi']!},
+    'bn_BD': {...contentBn, ...uiBn, ...onboardingV4['bn']!},
+    'id_ID': {...contentId, ...uiId, ...onboardingV4['id']!},
+    'tr_TR': {...contentTr, ...uiTr, ...onboardingV4['tr']!},
+    'fr_FR': {...contentFr, ...uiFr, ...onboardingV4['fr']!},
+    'es_ES': {...contentEs, ...uiEs, ...onboardingV4['es']!},
+    'ml_IN': {...contentMl, ...uiMl, ...onboardingV4['ml']!},
   };
 }
