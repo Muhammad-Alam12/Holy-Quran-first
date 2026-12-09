@@ -2,6 +2,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:get/get.dart';
 
 import '../utils/arabic_tts.dart';
+import '../utils/script_text.dart';
 
 /// Device text-to-speech for learners: reads Arabic, Urdu or English aloud.
 /// Uses the voices installed on the phone (Google Speech Services on most
@@ -42,9 +43,46 @@ class TtsService extends GetxService {
   /// Picks a voice language from the script of [text].
   static String detectLanguage(String text) {
     if (_arabicScript.hasMatch(text)) {
+      // An Arabic dua typed with Urdu letters (ہ ی ک) is still Arabic.
+      final runs = ScriptText.split(text);
+      if (runs.length == 1 && runs.first.kind == ScriptKind.arabic) {
+        return 'ar-SA';
+      }
       return _urduOnly.hasMatch(text) ? 'ur-PK' : 'ar-SA';
     }
     return 'en-US';
+  }
+
+  /// v1.3.0: a string that mixes Urdu and Arabic (an Urdu instruction
+  /// quoting a dua) is read run by run, each in its own voice, instead of
+  /// the whole string in one voice. Returns (text, language) pairs.
+  static List<(String, String)> voicePlan(String text, {String? language}) {
+    final clean = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (clean.isEmpty) return const [];
+    if (language != null && !language.startsWith('ur')) {
+      return [(clean, language)];
+    }
+    final runs = ScriptText.split(clean);
+    final hasAr = runs.any((r) => r.kind == ScriptKind.arabic);
+    final hasUr = runs.any((r) => r.kind == ScriptKind.urdu);
+    if (!(hasAr && hasUr)) return [(clean, language ?? detectLanguage(clean))];
+    final out = <(String, String)>[];
+    for (final r in runs) {
+      final t = r.text.trim();
+      if (t.isEmpty || !ScriptText.hasArabicScript(t)) {
+        if (t.isNotEmpty && out.isNotEmpty) {
+          out[out.length - 1] = ('${out.last.$1} $t', out.last.$2);
+        }
+        continue;
+      }
+      final lang = r.kind == ScriptKind.arabic ? 'ar-SA' : 'ur-PK';
+      if (out.isNotEmpty && out.last.$2 == lang) {
+        out[out.length - 1] = ('${out.last.$1} $t', lang);
+      } else {
+        out.add((t, lang));
+      }
+    }
+    return out;
   }
 
   /// Splits long text into pieces the engine accepts (< 3,500 chars).
@@ -68,7 +106,21 @@ class TtsService extends GetxService {
     if (clean.isEmpty) return null;
     await stop();
     _stopRequested = false;
-    final lang = language ?? detectLanguage(clean);
+    final plan = voicePlan(clean, language: language);
+    if (plan.length > 1) {
+      // Mixed Urdu + Arabic: one voice per run.
+      for (final (part, lang) in plan) {
+        if (_stopRequested) break;
+        final err = await _speakOne(part, lang, rate);
+        if (err != null) return err;
+      }
+      return null;
+    }
+    return _speakOne(text, plan.isEmpty ? 'en-US' : plan.first.$2, rate);
+  }
+
+  Future<String?> _speakOne(String text, String lang, double? rate) async {
+    final clean = text.replaceAll(RegExp(r'\s+'), ' ').trim();
     try {
       final e = _engine;
       final ok = await e.isLanguageAvailable(lang);

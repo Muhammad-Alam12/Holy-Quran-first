@@ -7,6 +7,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
 import '../../core/widgets/ui_kit.dart';
 import 'tasbeeh_controller.dart';
+import '../../core/utils/script_text.dart';
 
 TasbeehController _controller() => Get.isRegistered<TasbeehController>()
     ? Get.find<TasbeehController>()
@@ -140,7 +141,7 @@ class TasbeehPage extends StatelessWidget {
                     if (d.urdu.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
-                        child: Text(
+                        child: MixedScriptText(
                           d.urdu,
                           textAlign: TextAlign.center,
                           textDirection: TextDirection.rtl,

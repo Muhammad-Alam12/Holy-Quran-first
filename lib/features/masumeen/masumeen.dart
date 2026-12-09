@@ -11,6 +11,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
 import '../../core/widgets/ui_kit.dart';
 import 'masum_content.dart';
+import '../../core/utils/script_text.dart';
 
 /// One of the 14 Masumeen (a). All values come from the sourced JSON.
 class Masum {
@@ -225,11 +226,13 @@ class MasumDetailPage extends StatelessWidget {
             const SizedBox(height: 16),
             Text('About'.tr, style: theme.textTheme.titleMedium),
             const SizedBox(height: 6),
-            Text(
+            MixedScriptText(
               m.s('summary_en')!,
+              base: L10n.isUrdu ? ScriptKind.urdu : ScriptKind.other,
               style: L10n.isUrdu
                   ? AppFonts.urduReadingStyle(16)
-                  : theme.textTheme.bodyLarge?.copyWith(height: 1.55),
+                  : (theme.textTheme.bodyLarge ?? const TextStyle())
+                        .copyWith(height: 1.55),
             ),
           ],
           if (m.s('notes') != null) ...[

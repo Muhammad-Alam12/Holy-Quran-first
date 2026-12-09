@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../../../core/widgets/speak_sheet.dart';
 import '../../data/dua_models.dart';
+import '../../../../core/utils/script_text.dart';
 
 /// One row of a dua. Recited text is shown exactly as in the source.
 class DuaLineView extends StatelessWidget {
@@ -219,9 +220,8 @@ class DuaLineView extends StatelessWidget {
                       contextMenuBuilder: speakSelectionMenu,
                       textDirection: TextDirection.rtl,
                       textAlign: TextAlign.right,
-                      style: TextStyle(
-                        fontFamily: AppFonts.arabic,
-                        fontSize: arabicSize,
+                      style: AppFonts.arabicStyle(
+                        size: arabicSize,
                         height: 2.0,
                         color: onSurface,
                       ),
@@ -282,7 +282,7 @@ class DuaLineView extends StatelessWidget {
             ],
             if (showUr) ...[
               const SizedBox(height: 8),
-              Text(
+              MixedScriptText(
                 line.urdu!,
                 textDirection: TextDirection.rtl,
                 textAlign: TextAlign.start,

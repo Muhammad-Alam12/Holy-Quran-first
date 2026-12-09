@@ -238,11 +238,22 @@ class AppTypography extends ThemeExtension<AppTypography> {
   /// Quranic Arabic at [size] (default: the reader's Quran size).
   TextStyle quran({double? size, Color? color, double? height}) => TextStyle(
     fontFamily: quranFont.family,
-    fontFamilyFallback: const [AppFonts.quran, AppFonts.arabic],
+    // v1.3.0: Amiri / Noto Naskh first in the fallback chain: both carry
+    // every Urdu letter and Arabic mark, unlike Amiri Quran.
+    fontFamilyFallback: const [
+      AppFonts.arabic,
+      AppFonts.urdu,
+      AppFonts.quran,
+    ],
     fontSize: size ?? quranSize,
     height: height ?? quranFont.height,
     color: color,
+    locale: AppFonts.arabicLocale,
   );
+
+  /// Non-Quranic Arabic (duas, hadith) in Amiri, locale ar.
+  TextStyle arabic({double? size, Color? color, double? height}) =>
+      AppFonts.arabicStyle(size: size, color: color, height: height);
 
   /// Urdu reading text. Without [size] it uses the reader's Urdu size; a
   /// fixed [size] (biographies, calendar notes) moves with the Urdu size
@@ -253,7 +264,8 @@ class AppTypography extends ThemeExtension<AppTypography> {
         : size + (urduSize - SettingsService.defaultUrduSize);
     return TextStyle(
       fontFamily: urduFont.family,
-      fontFamilyFallback: const [AppFonts.urdu],
+      fontFamilyFallback: AppFonts.urduFallback,
+      locale: AppFonts.urduLocale,
       fontSize: nominal + urduFont.boost,
       height: urduFont.height,
       color: color,

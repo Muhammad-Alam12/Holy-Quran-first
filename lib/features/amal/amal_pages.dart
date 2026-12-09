@@ -12,6 +12,7 @@ import '../quran/presentation/controllers/quran_controller.dart';
 import '../duas/presentation/controllers/duas_controller.dart';
 import '../duas/presentation/widgets/dua_line_view.dart';
 import 'amal_data.dart';
+import '../../core/utils/script_text.dart';
 
 /// Current Hijri month (with the user's moon-sighting adjustment).
 int currentHijriMonth() {
@@ -318,7 +319,7 @@ class _EntryHeader extends StatelessWidget {
           HeroPanel(
             child: Column(
               children: [
-                Text(
+                MixedScriptText(
                   entry.titleUr,
                   textAlign: TextAlign.center,
                   textDirection: TextDirection.rtl,
@@ -426,7 +427,7 @@ class _Instruction extends StatelessWidget {
         color: AppColors.accent.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Text(
+      child: MixedScriptText(
         text,
         textDirection: TextDirection.rtl,
         textAlign: TextAlign.start,

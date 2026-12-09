@@ -14,6 +14,8 @@ import '../duas/data/dua_models.dart';
 import '../duas/presentation/controllers/duas_controller.dart';
 import 'calendar.dart';
 import 'jafari_calendar_controller.dart';
+import '../../core/theme/app_fonts.dart';
+import '../../core/utils/script_text.dart';
 
 // ─────────────────────────────────────────────────────────────
 //  FIRST's Jafari calendar look (v1.0.4 / v1.1.0), drawn from Tawalla's
@@ -299,7 +301,7 @@ class CalendarHeader extends StatelessWidget {
                       children: [
                         Text(
                           HijriUtils.arabicMonths[viewMonth.month - 1],
-                          style: GoogleFonts.amiri(
+                          style: AppFonts.amiri(
                             color: calendarBrown800,
                             fontSize: 32,
                             fontWeight: FontWeight.bold,
@@ -728,7 +730,7 @@ class EventCard extends StatelessWidget {
                         // FIRST's Arabic line, now the Hijri date in Arabic.
                         Text(
                           '${ArabicUtils.toArabicDigits(day)} ${HijriUtils.arabicMonths[event.month - 1]}',
-                          style: GoogleFonts.amiri(color: color, fontSize: 16),
+                          style: AppFonts.amiri(color: color, fontSize: 16),
                           textDirection: TextDirection.rtl,
                         ),
                       ],
@@ -758,7 +760,11 @@ class EventCard extends StatelessWidget {
                         ),
                       ),
                     if (event.explanation != null)
-                      Text(event.explanationText!, style: detail),
+                      MixedScriptText(
+                        event.explanationText!,
+                        base: L10n.isUrdu ? ScriptKind.urdu : ScriptKind.other,
+                        style: detail,
+                      ),
                     if (event.recommended.isNotEmpty) ...[
                       const SizedBox(height: 8),
                       Text(

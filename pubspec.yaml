@@ -4,9 +4,11 @@ publish_to: 'none'
 
 # v1.2.0: app rebuilt on the Tawalla (shia_companion v1.4.1) architecture,
 # keeping FIRST's identity (com.al_thaqalayn), Home/Calendar look, audited
-# Quran text and the 15 Tanzil translations. Split-per-ABI versionCodes:
-# 1006 (armeabi-v7a), 2006 (arm64-v8a), 4006 (x86_64).
-version: 1.2.0+6
+# Quran text and the 15 Tanzil translations.
+# v1.3.0 (v4 UI): Home palette app-wide, onboarding, banner placements,
+# mixed Urdu/Arabic text fix. Split-per-ABI versionCodes:
+# 1007 (armeabi-v7a), 2007 (arm64-v8a), 4007 (x86_64); AAB 7.
+version: 1.3.0+7
 
 environment:
   sdk: ^3.11.0

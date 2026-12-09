@@ -20,6 +20,60 @@ class AppFonts {
   /// hadith; biographies and calendar descriptions): Noto Nastaliq Urdu.
   static const String urduReading = 'NotoNastaliqUrdu';
 
+  /// v1.3.0 (v4 UI): fallbacks so a glyph missing from one Arabic-script
+  /// face comes from one that has BOTH Arabic marks and Urdu letters.
+  /// (Amiri Quran has no ہ ے ٹ ڈ ڑ ھ ک ؑ ؐ.)
+  static const List<String> arabicFallback = [
+    'Amiri',
+    'NotoNaskhArabic',
+    'ScheherazadeNew',
+  ];
+
+  /// Urdu: Nastaliq first, then Naskh faces that carry every Urdu letter
+  /// and full Arabic harakat.
+  static const List<String> urduFallback = [
+    'NotoNastaliqUrdu',
+    'NotoNaskhArabic',
+    'Amiri',
+  ];
+
+  /// Shaping locales: HarfBuzz applies Arabic vs Urdu language rules
+  /// (digit forms, heh / yeh variants, Nastaliq features) from these.
+  static const Locale arabicLocale = Locale('ar');
+  static const Locale urduLocale = Locale('ur');
+
+  /// Non-Quranic Arabic (dua, ziyarat, hadith, names): Amiri, which covers
+  /// Arabic marks and the Urdu letters some sources type Arabic with.
+  static TextStyle arabicStyle({
+    double? size,
+    Color? color,
+    double? height,
+    FontWeight? fontWeight,
+  }) => TextStyle(
+    fontFamily: arabic,
+    fontFamilyFallback: arabicFallback,
+    fontSize: size,
+    height: height,
+    color: color,
+    fontWeight: fontWeight,
+    locale: arabicLocale,
+  );
+
+  /// Drop-in for AppFonts.amiri(...) with the bundled face, the
+  /// Arabic/Urdu fallback chain and the Arabic shaping locale (so Arabic
+  /// digits and month names are not shaped with Urdu rules in the Urdu UI).
+  static TextStyle amiri({
+    double? fontSize,
+    FontWeight? fontWeight,
+    Color? color,
+    double? height,
+  }) => arabicStyle(
+    size: fontSize,
+    fontWeight: fontWeight,
+    color: color,
+    height: height,
+  );
+
   /// Nastaliq needs a tall line box: the font's own ascent+descent is 2.5 em.
   static const double nastaliqHeight = 2.25;
 
@@ -64,6 +118,8 @@ class AppFonts {
     if (languageCode == 'fa') {
       return TextStyle(
         fontFamily: urdu,
+        fontFamilyFallback: arabicFallback,
+        locale: const Locale('fa'),
         fontSize: (size ?? 16) + 2,
         height: 1.9,
         color: color,

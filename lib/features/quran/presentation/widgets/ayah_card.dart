@@ -8,6 +8,7 @@ import '../../../../app/routes/app_routes.dart';
 import '../../../../core/widgets/ayah_number_badge.dart';
 import '../../../../core/widgets/speak_sheet.dart';
 import '../../domain/entities/ayah.dart';
+import '../../../../core/utils/script_text.dart';
 
 /// One ayah: actions row, Arabic (RTL, plain background), optional
 /// transliteration and translation.
@@ -191,8 +192,11 @@ class AyahCard extends StatelessWidget {
                   (ayah.transliteration?.isNotEmpty ?? false))
                 const SizedBox(height: 10),
               if (ayah.translation?.isNotEmpty ?? false)
-                Text(
+                MixedScriptText(
                   ayah.translation!,
+                  base: translationLangCode == 'ur'
+                      ? ScriptKind.urdu
+                      : ScriptKind.other,
                   textDirection: translationIsRtl
                       ? TextDirection.rtl
                       : TextDirection.ltr,

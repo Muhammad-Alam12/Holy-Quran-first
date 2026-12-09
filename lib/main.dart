@@ -120,7 +120,9 @@ class _ShiaCompanionAppState extends State<ShiaCompanionApp>
     // Rebuilt when the language changes so the Urdu UI gets its own font
     // metrics; GetX switches the strings and the direction itself.
     return Obx(() {
-      final urdu = settings.isUrdu;
+      // v1.3.0: every right-to-left UI (ur, ar, fa) uses the Naskh face
+      // and its taller line boxes.
+      final urdu = settings.isRtl;
       settings.language.value; // rebuild on any language change
       // Reading the font choices here rebuilds the theme (and with it
       // every screen) the moment one changes in Settings.

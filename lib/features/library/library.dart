@@ -15,6 +15,7 @@ import '../../core/widgets/speak_sheet.dart';
 import '../duas/presentation/controllers/duas_controller.dart';
 import '../../core/widgets/ui_kit.dart';
 import '../duas/presentation/widgets/dua_settings_sheet.dart';
+import '../../core/utils/script_text.dart';
 
 // ---------------------------------------------------------------- models --
 
@@ -315,8 +316,9 @@ class _TranslationBlock extends StatelessWidget {
           ],
           if (showUr) ...[
             const SizedBox(height: 10),
-            SelectableText(
+            MixedScriptText(
               urdu!,
+              selectable: true,
               contextMenuBuilder: speakSelectionMenu,
               textAlign: TextAlign.start,
               textDirection: TextDirection.rtl,

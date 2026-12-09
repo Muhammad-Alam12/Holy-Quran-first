@@ -7,6 +7,7 @@ import '../../../../app/routes/app_routes.dart';
 import '../../../../core/utils/hijri_utils.dart';
 import '../../../../first/rescoures/appcolor.dart';
 import '../controllers/home_controller.dart';
+import '../../../../core/theme/app_fonts.dart';
 
 /// FIRST's two-card carousel: next prayer, and today's Islamic date.
 /// Data: Tawalla's PrayerService / LocationService / CalendarService via
@@ -290,7 +291,7 @@ class _IslamicDateCard extends GetView<HomeController> {
                   opacity: 0.08,
                   child: Text(
                     HijriUtils.arabicMonths[h.hMonth - 1],
-                    style: GoogleFonts.amiri(
+                    style: AppFonts.amiri(
                       fontSize: 80,
                       fontWeight: FontWeight.bold,
                       color: Appcolor.brown800,
@@ -368,7 +369,7 @@ class _IslamicDateCard extends GetView<HomeController> {
                       children: [
                         Text(
                           '${h.hDay}',
-                          style: GoogleFonts.amiri(
+                          style: AppFonts.amiri(
                             color: Appcolor.brown800,
                             fontSize: 48,
                             fontWeight: FontWeight.bold,
@@ -382,7 +383,7 @@ class _IslamicDateCard extends GetView<HomeController> {
                             children: [
                               Text(
                                 HijriUtils.monthNames[h.hMonth - 1].tr,
-                                style: GoogleFonts.amiri(
+                                style: AppFonts.amiri(
                                   color: Appcolor.brown800,
                                   fontSize: 22,
                                   fontWeight: FontWeight.bold,
