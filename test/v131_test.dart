@@ -405,17 +405,16 @@ void main() {
       await _teardown(t);
     });
 
-    test('asks for no permission', () {
+    // v1.3.0 (v4 UI): the location and notification pages explain first
+    // and ask only when the person taps "Allow"; nothing is asked on open.
+    test('asks for a permission only from an Allow button', () {
       final src = File(
         'lib/features/onboarding/onboarding_page.dart',
       ).readAsStringSync();
-      for (final call in [
-        'requestNotificationPermission',
-        'requestExactAlarmPermission',
-        'requestPermission',
-        'runSetup',
-        'detect(',
-      ]) {
+      expect(src.contains("Key('onboarding-allow-location')"), isTrue);
+      expect(src.contains("Key('onboarding-allow-notifications')"), isTrue);
+      expect(src.contains('initState'), isFalse);
+      for (final call in ['requestExactAlarmPermission', 'requestPermission(']) {
         expect(src.contains(call), isFalse, reason: call);
       }
     });
@@ -434,7 +433,7 @@ void main() {
     // name -> (route, page index or -1 for none)
     final shots = <String, (String, int)>{
       'splash': (AppRoutes.splash, -1),
-      for (var i = 0; i < 7; i++) 'onboarding-${i + 1}': (AppRoutes.onboarding, i),
+      for (var i = 0; i < 8; i++) 'onboarding-${i + 1}': (AppRoutes.onboarding, i),
       'home': (AppRoutes.home, -1),
     };
 
@@ -445,7 +444,7 @@ void main() {
         for (final e in shots.entries) {
           // The second size covers the start, the last page and Home.
           if (size != sizes.first &&
-              !{'splash', 'onboarding-1', 'onboarding-7', 'home'}.contains(
+              !{'splash', 'onboarding-1', 'onboarding-8', 'home'}.contains(
                 e.key,
               )) {
             continue;

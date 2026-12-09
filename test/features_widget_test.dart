@@ -95,7 +95,7 @@ void main() {
     final arabic = find.byWidgetPredicate(
       (w) =>
           w is SelectableText &&
-          (w.data ?? '').contains('بِرَحْمَتِكَ') &&
+          (w.data ?? w.textSpan?.toPlainText() ?? '').contains('بِرَحْمَتِكَ') &&
           w.textDirection == TextDirection.rtl,
     );
     expect(arabic, findsWidgets);
@@ -190,7 +190,7 @@ void main() {
       find.byWidgetPredicate(
         (w) =>
             w is Text &&
-            (w.data ?? '').contains('اے') &&
+            (w.data ?? w.textSpan?.toPlainText() ?? '').contains('اے') &&
             w.textDirection == TextDirection.rtl,
       ),
       findsWidgets,

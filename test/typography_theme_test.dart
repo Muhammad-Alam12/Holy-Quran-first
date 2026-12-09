@@ -17,16 +17,17 @@ import 'support/l10n_probe.dart';
 /// changes Urdu). Plus the light and dark themes of the design system.
 void main() {
   group('design system themes', () {
-    // v1.3.0 palette: richer emerald, deep green, burnished gold, parchment.
+    // v1.3.0 (v4 UI) palette: FIRST's Home screen (walnut, espresso, gold,
+    // cream parchment).
     test('light theme uses the brand palette', () {
       final t = AppTheme.light();
       expect(t.colorScheme.primary, AppColors.primary);
-      expect(t.colorScheme.primary, const Color(0xFF0F6B50));
-      expect(t.colorScheme.secondary, const Color(0xFF08392D));
-      expect(t.colorScheme.tertiary, const Color(0xFFCDA866));
-      expect(t.scaffoldBackgroundColor, const Color(0xFFF7F4EC));
-      expect(t.colorScheme.surface, const Color(0xFFFFFFFF));
-      expect(t.colorScheme.onSurface, const Color(0xFF12322A));
+      expect(t.colorScheme.primary, const Color(0xFF4E342E));
+      expect(t.colorScheme.secondary, const Color(0xFF3E2723));
+      expect(t.colorScheme.tertiary, const Color(0xFFC8973A));
+      expect(t.scaffoldBackgroundColor, const Color(0xFFFDF6E3));
+      expect(t.colorScheme.surface, const Color(0xFFFFFCF5));
+      expect(t.colorScheme.onSurface, const Color(0xFF3E2723));
       expect(t.extension<AppTypography>(), isNotNull);
     });
 
@@ -129,10 +130,20 @@ void main() {
   /// Font families of the text widgets showing [text] fragments.
   Set<String?> familiesOf(WidgetTester t, bool Function(String) match) {
     final out = <String?>{};
+    // v1.3.0: mixed-script text is a span tree (Urdu / Arabic runs), so
+    // the family of each matching run is its nearest span's family.
+    void visit(InlineSpan s, String? family) {
+      if (s is! TextSpan) return;
+      final f = s.style?.fontFamily ?? family;
+      final text = s.text;
+      if (text != null && match(text)) out.add(f);
+      for (final c in s.children ?? const <InlineSpan>[]) {
+        visit(c, f);
+      }
+    }
+
     for (final e in find.byType(RichText).evaluate()) {
-      final r = e.widget as RichText;
-      final plain = r.text.toPlainText();
-      if (match(plain)) out.add(r.text.style?.fontFamily);
+      visit((e.widget as RichText).text, null);
     }
     return out;
   }
