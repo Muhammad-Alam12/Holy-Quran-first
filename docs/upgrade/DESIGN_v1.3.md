@@ -111,3 +111,12 @@ dialogs, bottom sheets, snack bars.
   entry reader, library item readers, tasbih counter, Qibla compass, AI chat,
   search, onboarding.
 * Never loads in widget tests (`AppBootstrap.started` is false there).
+
+## 5. Verification (2026-12-09)
+* `flutter analyze`: **No issues found** (0 errors, 0 warnings, 0 infos).
+* Test suite, run file by file (Flutter 3.41.9): **1,299 passed, 0 failed**
+  across 29 files (`groq_live_test.dart` not run: needs network + API key).
+  `quran_text_integrity_test.dart` 6/6 passed; new `mixed_script_test.dart`
+  8/8 passed. Tests updated for the new palette, span-tree (mixed-script)
+  text, the 8-page introduction and its explicit Allow buttons.
+* Release APKs/AAB were not built on this branch (owner builds them).
