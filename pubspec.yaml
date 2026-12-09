@@ -68,6 +68,9 @@ flutter:
     - assets/home/
     - assets/images/
     - assets/home_bg.png
+    # Google Fonts used by Home/Calendar (Lato, Playfair Display), bundled so
+    # the app never fetches fonts at runtime. Amiri is matched from assets/fonts/.
+    - assets/google_fonts/
 
   fonts:
     - family: KFGQPCHafsUthmanicScript

@@ -437,13 +437,15 @@ class _AiSectionState extends State<_AiSection> {
           onSubmitted: (_) => _save(),
         ),
         const SizedBox(height: 8),
-        Row(
+        // Wraps onto a second line on narrow screens / long translations.
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             FilledButton(onPressed: _save, child: Text('Save key'.tr)),
-            const SizedBox(width: 8),
             if (_hasKey)
               TextButton(onPressed: _remove, child: Text('Remove key'.tr)),
-            const Spacer(),
             TextButton(
               onPressed: () => Get.toNamed(AppRoutes.aiChat),
               child: Text('Open AI guide'.tr),

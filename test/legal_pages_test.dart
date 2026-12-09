@@ -23,22 +23,27 @@ void main() {
     expect(AppInfo.contactEmail, 'muhammadalamrush044@gmail.com');
   });
 
-  // v1.4: Internet is requested only for the optional AI chat (Groq); the
-  // privacy policy says so. Still no ads, analytics or tracking SDKs.
+  // v1.2.0 (Al-Thaqalayn): the Internet is used for FIRST's ads (AdMob,
+  // with Firebase for the ad settings) and the optional AI chat (Groq, with
+  // the user's own key). Fonts are bundled, so Google Fonts is not
+  // mentioned as a network use.
   test(
-    'privacy text matches the release manifest (Internet only for AI chat)',
+    'privacy text matches the release manifest (ads + optional AI chat)',
     () {
       final manifest = File('android/app/src/main/AndroidManifest.xml')
           .readAsStringSync();
       expect(manifest.contains('android.permission.INTERNET'), isTrue);
       final privacy = File('lib/features/legal/legal_pages.dart')
           .readAsStringSync();
-      expect(privacy, contains('only for the optional AI chat (Ask Noor)'));
+      expect(privacy, contains('Google AdMob'));
+      expect(privacy, contains('optional AI chat (Ask Noor)'));
       expect(privacy, contains('Groq (groq.com)'));
+      expect(privacy, contains('the Groq API key you enter'));
+      expect(privacy, isNot(contains('(Google Fonts) the first time')));
       final pubspec = File('pubspec.yaml').readAsStringSync();
-      for (final p in ['firebase', 'google_mobile_ads', 'analytics']) {
-        expect(pubspec.contains(p), isFalse, reason: p);
-      }
+      expect(pubspec, contains('google_mobile_ads'));
+      expect(pubspec, contains('assets/google_fonts/'));
+      expect(pubspec.contains('analytics'), isFalse);
     },
   );
 

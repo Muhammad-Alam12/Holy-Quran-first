@@ -26,6 +26,8 @@ void main() {
       'Amiri',
       'Scheherazade New',
       'Noto Naskh Arabic',
+      // v1.2.0: FIRST's default Quran face.
+      'KFGQPC Uthmanic Hafs',
     },
   };
   final literal = r"""('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*")""";

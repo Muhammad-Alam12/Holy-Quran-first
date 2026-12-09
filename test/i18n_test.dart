@@ -1,8 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:quran_app/core/constants/quran_languages.dart';
-import 'package:quran_app/core/i18n/urdu_strings.dart';
+import 'package:quran_app/core/i18n/app_translations.dart';
 import 'package:quran_app/core/utils/hijri_utils.dart';
 import 'package:quran_app/core/utils/prayer_calc.dart';
 import 'package:quran_app/features/duas/data/dua_models.dart';
@@ -56,20 +55,25 @@ Set<String> dynamicKeys() => {
   'Sermons',
   'Letters',
   'Sayings',
-  for (final l in QuranLanguages.all) 'language.${l.code}',
+  // v1.2.0: Quran translations are listed by their name in their own
+  // script (QuranLanguage.label), not through 'language.<code>' keys.
 };
 
 void main() {
   test('every English UI string has an Urdu translation', () {
     final keys = {...sourceKeys(), ...dynamicKeys()};
     expect(keys.length, greaterThan(300));
-    final missing = keys.where((k) => !urduStrings.containsKey(k)).toList();
+    // v1.2.0: Tawalla's Urdu tables plus generated/ui_ur_v120.dart, merged
+    // exactly as the app does.
+    final missing = keys
+        .where((k) => !AppTranslations.urdu.containsKey(k))
+        .toList();
     expect(missing, isEmpty, reason: 'Missing Urdu for: $missing');
   });
 
   test('Urdu values are non-empty and keep every @placeholder', () {
     final ph = RegExp(r'@\w+');
-    urduStrings.forEach((en, ur) {
+    AppTranslations.urdu.forEach((en, ur) {
       expect(ur.trim(), isNotEmpty, reason: en);
       for (final m in ph.allMatches(en)) {
         expect(ur, contains(m.group(0)), reason: en);

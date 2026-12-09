@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 
 import '../../../../app/routes/app_routes.dart';
 import '../../../../core/utils/hijri_utils.dart';
@@ -30,10 +30,16 @@ class _PrayerCarouselState extends State<PrayerCarousel> {
 
   @override
   Widget build(BuildContext context) {
+    // FIRST's 190 px cards; they only grow when the system text size is
+    // larger than normal, or for the taller Urdu/Arabic/Persian fonts, so
+    // nothing overflows.
+    final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final height = 190 * (textScale < 1 ? 1.0 : textScale) + (rtl ? 16 : 0);
     return Column(
       children: [
         Container(
-          height: 190,
+          height: height,
           margin: const EdgeInsets.symmetric(horizontal: 24),
           child: PageView.builder(
             controller: _pageController,
@@ -167,26 +173,32 @@ class _PrayerCard extends GetView<HomeController> {
                               ),
                             ),
                             Expanded(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    dayNum,
-                                    style: GoogleFonts.lato(
-                                      color: Appcolor.brown800,
-                                      fontSize: (w * 0.1).clamp(24.0, 32.0),
-                                      fontWeight: FontWeight.bold,
+                              // Scales down only when large system text
+                              // would not fit the fixed-height date card.
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      dayNum,
+                                      style: GoogleFonts.lato(
+                                        color: Appcolor.brown800,
+                                        fontSize: (w * 0.1).clamp(24.0, 32.0),
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
-                                  ),
-                                  Text(
-                                    '$monthShort $dayNum',
-                                    style: GoogleFonts.lato(
-                                      color: Appcolor.brown800,
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w700,
+                                    Text(
+                                      '$monthShort $dayNum',
+                                      style: GoogleFonts.lato(
+                                        color: Appcolor.brown800,
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ],

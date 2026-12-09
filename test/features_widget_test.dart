@@ -18,6 +18,8 @@ import 'package:quran_app/features/prayer/location_service.dart';
 import 'package:quran_app/features/prayer/prayer_pages.dart';
 import 'package:quran_app/features/tasbeeh/tasbeeh_controller.dart';
 import 'package:quran_app/features/tasbeeh/tasbeeh_page.dart';
+import 'package:quran_app/first/ad_manager/banner_ads.dart';
+import 'package:quran_app/first/ad_manager/controller_ads.dart';
 
 /// Boots the services the new sections need (no SQLite: Quran not involved).
 Future<void> boot() async {
@@ -30,6 +32,8 @@ Future<void> boot() async {
   await Get.putAsync<CalendarService>(() => CalendarService().init());
   Get.put(LocationService().init());
   Get.put(LibraryService().init());
+  Get.put<BannerAdManager>(BannerAdManager());
+  Get.put<InterAdController>(InterAdController());
 }
 
 Widget app(String initial) => GetMaterialApp(
@@ -138,8 +142,8 @@ void main() {
     await t.runAsync(boot);
     await t.pumpWidget(app(AppRoutes.calendar));
     await settle(t);
-    expect(find.text('Events this month'), findsOneWidget);
-    expect(find.text('Sun'), findsOneWidget);
+    // v1.2.0: FIRST's Jafari calendar look on Tawalla's calendar data.
+    expect(find.text('Jafari Islamic Calendar'), findsOneWidget);
     // Move to Muharram and expect Ashura in the list.
     final cal = Get.find<CalendarService>();
     expect(cal.on(1, 10).first.title, contains('Ashura'));

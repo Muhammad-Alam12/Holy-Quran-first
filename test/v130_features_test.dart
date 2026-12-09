@@ -239,7 +239,7 @@ void main() {
         expect(File('assets/audio/${s.rawName}.ogg').existsSync(), isFalse);
       }
       final activity = File(
-        'android/app/src/main/kotlin/com/shiacompanion/shia_companion/MainActivity.kt',
+        'android/app/src/main/kotlin/com/al_thaqalayn/MainActivity.kt',
       ).readAsStringSync();
       expect(activity, contains('"shia_companion/sound"'));
       expect(activity, contains('getIdentifier(name, "raw", packageName)'));

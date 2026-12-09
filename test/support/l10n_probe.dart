@@ -16,12 +16,15 @@ import 'package:quran_app/features/library/library.dart';
 import 'package:quran_app/features/prayer/location_service.dart';
 import 'package:quran_app/features/prayer/prayer_pages.dart';
 import 'package:quran_app/features/quran/data/datasources/quran_local_datasource.dart';
+import 'package:quran_app/features/quran/data/datasources/quran_text_service.dart';
 import 'package:quran_app/features/quran/data/datasources/quran_user_datasource.dart';
 import 'package:quran_app/features/quran/data/repositories/quran_repository_impl.dart';
 import 'package:quran_app/features/quran/domain/entities/ayah_bookmark.dart';
 import 'package:quran_app/features/quran/domain/repositories/quran_repository.dart';
 import 'package:quran_app/features/quran/presentation/controllers/quran_controller.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:quran_app/first/ad_manager/banner_ads.dart';
+import 'package:quran_app/first/ad_manager/controller_ads.dart';
 
 /// In-memory bookmarks so Quran screens run without SQLite in tests.
 class MemoryUserDataSource extends QuranUserDataSource {
@@ -78,6 +81,7 @@ Future<void> bootAll({String lang = 'ur', bool withLocation = true}) async {
   // Cached asset futures from an earlier test's fake-async zone never
   // complete in the next test.
   rootBundle.clear();
+  QuranTextService.instance.resetCache();
   SharedPreferences.setMockInitialValues({'app_language': lang});
   await Get.putAsync<SettingsService>(() => SettingsService().init());
   final s = Get.find<SettingsService>();
@@ -96,6 +100,10 @@ Future<void> bootAll({String lang = 'ur', bool withLocation = true}) async {
   Get.put<QuranController>(QuranController(), permanent: true);
   Get.put(DuaRepository(prefs: s.prefs), permanent: true);
   Get.put(DuasController(Get.find<DuaRepository>()), permanent: true);
+  // FIRST's Home/Calendar ad hooks. No ad unit ids are configured in tests,
+  // so nothing is loaded.
+  Get.put<BannerAdManager>(BannerAdManager(), permanent: true);
+  Get.put<InterAdController>(InterAdController(), permanent: true);
   prayerService();
   if (withLocation) {
     await Get.find<LocationService>().save(33.5651, 73.0169, 'Rawalpindi');

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'app/bindings/initial_binding.dart';
 import 'app/routes/app_pages.dart';
@@ -28,6 +29,9 @@ import 'first/migration_v1x.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Fonts used through GoogleFonts are bundled in assets/google_fonts/ (and
+  // assets/fonts/ for Amiri); never download fonts at runtime.
+  GoogleFonts.config.allowRuntimeFetching = false;
   // v1.3.1: independent start-up work runs in parallel (it used to run one
   // step after another) while the native splash is on screen.
   final orientation = SystemChrome.setPreferredOrientations([

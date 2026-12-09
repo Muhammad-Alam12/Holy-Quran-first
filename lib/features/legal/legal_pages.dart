@@ -100,7 +100,7 @@ class PrivacyPolicyPage extends StatelessWidget {
               .tr,
         ]),
         InfoSection('Internet'.tr, [
-          'All Quran, dua and library texts are bundled inside the app and work offline. The internet is used for ads (Google AdMob, with Google Firebase for the ad settings), for the optional AI chat (Ask Noor), and to download the Home and Calendar screen fonts (Google Fonts) the first time they are shown.'
+          'All Quran, dua and library texts are bundled inside the app and work offline. The internet is used for ads (Google AdMob, with Google Firebase for the ad settings) and for the optional AI chat (Ask Noor). All fonts are bundled inside the app.'
               .tr,
         ]),
         InfoSection('AI chat (optional)'.tr, [

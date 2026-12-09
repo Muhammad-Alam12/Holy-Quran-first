@@ -30,6 +30,15 @@ class QuranTextService {
     return _translations[info.id] ??= _loadTanzil(info.assetPath);
   }
 
+  /// Forgets every cached load (tests: a future cached in one test's
+  /// fake-async zone never completes in the next test).
+  @visibleForTesting
+  void resetCache() {
+    _arabic = null;
+    _translit = null;
+    _translations.clear();
+  }
+
   /// Drops cached translations that are not in [keep] to bound memory.
   void trimTranslations(Iterable<String> keep) {
     final k = keep.map((e) => QuranTranslations.resolve(e).id).toSet();

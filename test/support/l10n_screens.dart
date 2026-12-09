@@ -251,13 +251,9 @@ List<(String, Step)> screens() => [
   ('library-saved', (t) => openRoute(t, AppRoutes.librarySaved)),
 
   // ---------------------------------------- hidden / transient surfaces --
-  (
-    'home/hijri-adjust-sheet',
-    (t) async {
-      await t.tap(find.byTooltip('Adjust Hijri date'.tr).first);
-      await settleFor(t);
-    },
-  ),
+  // v1.2.0: Home is FIRST's look, which has no Hijri-adjust button (the
+  // offset is set in Settings), so Tawalla's 'home/hijri-adjust-sheet' step
+  // was removed.
   (
     'home/setup-card-no-location',
     (t) async {

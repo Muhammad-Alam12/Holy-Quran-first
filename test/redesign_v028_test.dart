@@ -82,26 +82,9 @@ void main() {
       }
     });
 
-    test('Quran: 114 surahs, 6236 ayahs, Urdu for every ayah', () {
-      final idx = jsonDecode(
-        File('assets/quran/surahs_index.json').readAsStringSync(),
-      ) as List;
-      expect(idx.length, 114);
-      var ayahs = 0;
-      var urdu = 0;
-      for (var s = 1; s <= 114; s++) {
-        final ar = json('assets/quran/chapters/$s.json');
-        final ur = json('assets/quran/chapters/ur/$s.json');
-        final v = ar['verses'] as List;
-        ayahs += v.length;
-        urdu += (ur['verses'] as List)
-            .where((e) => ((e as Map)['translation'] as String).isNotEmpty)
-            .length;
-        expect((ur['verses'] as List).length, v.length, reason: 'surah $s');
-      }
-      expect(ayahs, 6236);
-      expect(urdu, 6236);
-    });
+    // v1.2.0 (Al-Thaqalayn): Tawalla's assets/quran/ data is not shipped;
+    // FIRST's audited Quran text and translations are checked in
+    // test/quran_text_integrity_test.dart.
 
     test('30 paras in Quranic order', () {
       expect(QuranJuz.all.length, 30);

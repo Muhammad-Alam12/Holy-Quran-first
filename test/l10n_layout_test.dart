@@ -12,7 +12,6 @@ import 'support/overflow_finder.dart';
 void main() {
   const main = {
     'home',
-    'home/hijri-adjust-sheet',
     'home/setup-card-no-location',
     'settings',
     'settings/dua-reading-sheet',

@@ -44,6 +44,9 @@ void main() {
       _walk(jsonDecode(f.readAsStringSync()), '', rows, null);
       if (rows.isEmpty) continue;
       final rel = f.path.substring('assets/'.length);
+      // v1.2.0 (Al-Thaqalayn): the Quran is FIRST's audited KFGQPC text in
+      // assets/quran_data/, guarded by test/quran_text_integrity_test.dart.
+      if (rel.startsWith('quran_data/')) continue;
       now[rel] = {
         'fields': rows.length,
         'sha256': sha256.convert(utf8.encode(rows.join('\n'))).toString(),
@@ -72,8 +75,18 @@ void main() {
       want[e.key] = e.value;
     }
     expect(want.keys.toSet().intersection(extra.keys.toSet()), isEmpty);
+    // v1.2.0 (Al-Thaqalayn): Tawalla's own Quran files (assets/quran/) are
+    // not shipped; the reader uses FIRST's audited text instead. Every other
+    // Tawalla dua / ziyarat / hadith file must stay byte-identical.
+    var dropped = 0;
+    for (final m in [want, extra]) {
+      final q = m.keys.where((k) => k.startsWith('quran/')).toList();
+      for (final k in q) {
+        dropped += (m.remove(k) as Map)['fields'] as int;
+      }
+    }
     expect(now.keys.toSet(), {...want.keys, ...extra.keys});
-    expect(total, (base['fields'] as int) + (added['fields'] as int));
+    expect(total, (base['fields'] as int) + (added['fields'] as int) - dropped);
     for (final k in want.keys) {
       expect(now[k]!['sha256'], want[k]['sha256'], reason: k);
       expect(now[k]!['fields'], want[k]['fields'], reason: k);

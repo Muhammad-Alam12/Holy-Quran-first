@@ -28,7 +28,7 @@ void main() {
   ];
 
   final index = (jsonDecode(
-    File('assets/quran/surahs_index.json').readAsStringSync(),
+    File('assets/quran_data/surahs_index.json').readAsStringSync(),
   ) as List).cast<Map<String, dynamic>>();
 
   group('para boundaries', () {
@@ -70,17 +70,15 @@ void main() {
       expect(total, 6236);
     });
 
-    test('every boundary ayah exists in the chapter files', () {
+    // v1.2.0: checked against FIRST's surah index (the reader's own data).
+    test('every boundary ayah exists in the Quran data', () {
       for (final j in QuranJuz.all) {
         for (final (s, a) in [
           (j.startSurah, j.startAyah),
           (j.endSurah, j.endAyah),
         ]) {
-          final ch = jsonDecode(
-            File('assets/quran/chapters/$s.json').readAsStringSync(),
-          ) as Map<String, dynamic>;
-          final ids = (ch['verses'] as List).map((v) => v['id']).toSet();
-          expect(ids.contains(a), isTrue, reason: '${j.number}: $s:$a');
+          final total = index[s - 1]['total_verses'] as int;
+          expect(a >= 1 && a <= total, isTrue, reason: '${j.number}: $s:$a');
         }
       }
     });

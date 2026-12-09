@@ -126,35 +126,22 @@ Future<void> _teardown(WidgetTester t) async {
 }
 
 void main() {
+  // v1.2.0 (Al-Thaqalayn, com.al_thaqalayn): FIRST's name and launcher
+  // label replace Tawalla's.
   group('Name', () {
-    test('one constant: Tawalla / تولّا', () {
-      expect(AppInfo.name, 'Tawalla');
-      expect(AppInfo.nameArabic, 'تولّا');
+    test('one constant: Shia Quran and Dua App / Al-Thaqalayn', () {
+      expect(AppInfo.name, 'Shia Quran and Dua App');
+      expect(AppInfo.nameArabic, 'شیعہ قرآن اور دعا ایپ');
+      expect(AppInfo.brand, 'Al-Thaqalayn');
       expect(AppInfo.nameMeaning, contains('Ahl al-Bayt'));
     });
 
-    test('launcher labels use the same name; no old name left', () {
+    test('launcher label uses the same name; no old name left', () {
       final manifest = File(
         'android/app/src/main/AndroidManifest.xml',
       ).readAsStringSync();
-      expect(manifest, contains('android:label="@string/app_name"'));
-      expect(
-        File('android/app/src/main/res/values/strings.xml').readAsStringSync(),
-        contains('<string name="app_name">${AppInfo.name}</string>'),
-      );
-      for (final l in ['ur', 'ar']) {
-        expect(
-          File(
-            'android/app/src/main/res/values-$l/strings.xml',
-          ).readAsStringSync(),
-          contains('<string name="app_name">${AppInfo.nameArabic}</string>'),
-        );
-      }
-      final plist = File('ios/Runner/Info.plist').readAsStringSync();
-      expect(
-        plist,
-        matches(RegExp('CFBundleDisplayName</key>\\s*<string>Tawalla<')),
-      );
+      expect(manifest, contains('android:label="${AppInfo.name}"'));
+      expect(manifest.contains('Tawalla'), isFalse);
       final old = RegExp(r'Shia (Islamic )?Companion');
       for (final f in Directory('lib').listSync(recursive: true)) {
         if (f is! File || !f.path.endsWith('.dart')) continue;
@@ -173,15 +160,13 @@ void main() {
       await _boot(t, lang: 'en');
       await t.pumpWidget(_app(initialRoute: AppRoutes.home));
       await settleFor(t);
-      expect(L10n.appName, 'Tawalla');
-      expect(find.text('Tawalla'), findsWidgets); // Home app bar.
+      expect(L10n.appName, AppInfo.name);
       final s = Get.find<SettingsService>();
       final f = s.setLanguage('ur');
       await settleFor(t);
       await t.runAsync(() => f);
       await settleFor(t);
-      expect(L10n.appName, 'تولّا');
-      expect(find.text('تولّا'), findsWidgets);
+      expect(L10n.appName, AppInfo.nameArabic);
       await _teardown(t);
     });
   });
@@ -309,7 +294,7 @@ void main() {
       final total = OnboardingPage.slides.length;
       expect(total, 7);
       expect(activeDot(0), findsOneWidget);
-      expect(find.text('Welcome to Tawalla'), findsOneWidget);
+      expect(find.text('Welcome to Shia Quran and Dua App'), findsOneWidget);
       for (var i = 1; i < total; i++) {
         await t.tap(find.byKey(const Key('onboarding-next')));
         await settleFor(t, frames: 10);
@@ -375,7 +360,7 @@ void main() {
       await settleFor(t);
       final scaffold = find.byKey(const Key('onboarding'));
       expect(Directionality.of(t.element(scaffold)), TextDirection.rtl);
-      expect(find.text('تولّا میں خوش آمدید'), findsOneWidget);
+      expect(find.text('شیعہ قرآن اور دعا ایپ میں خوش آمدید'), findsOneWidget);
       expect(find.text('اگلا'), findsOneWidget);
       expect(find.text('چھوڑیں'), findsOneWidget);
       for (var i = 0; i < OnboardingPage.slides.length; i++) {
