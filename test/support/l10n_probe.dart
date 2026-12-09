@@ -177,6 +177,13 @@ const _urduLatinAllowBase = <String>{
   // v1.4: the AI provider's brand name and its API key (Ask Noor).
   'Groq',
   'API',
+  // v1.2.0: "AI" stays Latin in the Urdu UI ("AI گائیڈ", the AI guide).
+  'AI',
+  // v1.2.0: product, service and font names that tool/l10n/translate.py
+  // keeps in Latin on purpose (privacy / disclaimer / about pages).
+  'Google', 'AdMob', 'Firebase', 'Ask', 'Noor', 'SIL',
+  'Amiri', 'Noto', 'Gulzar', 'Scheherazade', 'New', 'Roboto', 'Inter',
+  'Poppins', 'Lato', 'Merriweather', 'Playfair', 'Display',
   // Settings > Fonts & text size previews the English font with this
   // English sentence on purpose (TypographyPreview.english).
   'In', 'the', 'name', 'of', 'Allah', 'Most', 'Merciful',
@@ -196,6 +203,8 @@ const _latinNamePhrases = <String>[
   GroqService.keyHint, 'API Keys', 'keys', 'console',
   // AI model display names (brand names).
   'GPT OSS', 'Qwen', 'Llama',
+  // v1.2.0: book and name transliterations translate.py protects.
+  'Sahifa Sajjadiya', 'Nahj al-Balagha', 'al-Kafi', 'Masumeen',
 ];
 
 final Set<String> urduLatinAllow = <String>{
@@ -222,7 +231,8 @@ List<String> latinLeaks(
     final cleaned = s
         .replaceAll(RegExp(r'https?://\S+'), '')
         .replaceAll(RegExp(r'[\w.+-]+@[\w-]+(\.[\w-]+)+'), '')
-        .replaceAll(RegExp(r'\b[\w.-]+\.(org|net|com|co|app|pro)\b'), '');
+        .replaceAll(
+            RegExp(r'\b[\w.-]+\.(org|net|com|co|app|pro)\b(/[\w./-]*)?'), '');
     final words = _latin.allMatches(cleaned).map((m) => m.group(0)!);
     if (words.any((w) => !allowed.contains(w))) out.add(s);
   }

@@ -776,6 +776,7 @@ const Map<String, String> uiEs = {
   'Waking, eating, leaving home, sleep': 'Despertar, comer, salir de casa, dormir.',
   'Wed': 'Casarse',
   'Wednesday': 'Miércoles',
+  '@app: the Holy Quran with 15 translations, duas, ziyarat, prayer times, Qibla and the Islamic calendar for Shia Muslims, in 11 languages.': '@app: el Sagrado Corán con 15 traducciones, súplicas, ziyarat, horarios de oración, la Qibla y el calendario islámico para los musulmanes chiíes, en 11 idiomas.',
   'Welcome to @app': 'Bienvenido a @app',
   'What is Dua Kumayl and when is it recited?': '¿Qué es Dua Kumayl y cuándo se recita?',
   'What is saved on your phone': 'Qué se guarda en tu teléfono',

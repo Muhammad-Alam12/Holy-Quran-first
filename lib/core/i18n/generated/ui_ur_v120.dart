@@ -19,7 +19,7 @@ const Map<String, String> uiUrV120 = {
   'Al-Thaqalayn': 'الثقلین',
   'All Quran, dua and library texts are bundled inside the app and work offline. The internet is used for ads (Google AdMob, with Google Firebase for the ad settings) and for the optional AI chat (Ask Noor). All fonts are bundled inside the app.': 'تمام قرآن، دعا اور لائبریری کے متن ایپ کے اندر بنڈل ہیں اور آف لائن کام کرتے ہیں۔ انٹرنیٹ اشتہارات کے لیے استعمال کیا جاتا ہے (Google AdMob، Google Firebase کے ساتھ اشتہار کی ترتیبات کے لیے) اور اختیاری AI چیٹ (Ask Noor) کے لیے۔ تمام فونٹس ایپ کے اندر بنڈل ہیں۔',
   'Eid': 'عید',
-  'Fonts: SIL Open Font License 1.1 (Amiri, Noto, Gulzar, Scheherazade New, Roboto, Inter, Poppins, Lato, Merriweather, and Playfair Display through Google Fonts); KFGQPC Uthmanic Script Hafs by the King Fahd Complex.': 'فونٹس: SIL اوپن فونٹ لائسنس 1.1 (Amiri, Noto, Gulzar, Scheherazade New, Roboto, Inter, Poppins, Lato, Merriweather, and Playfair Display بذریعہ گوگل فونٹس) کنگ فہد کمپلیکس کی طرف سے KFGQPC عثمانی اسکرپٹ حفس۔',
+  'Fonts: SIL Open Font License 1.1 (Amiri, Noto, Gulzar, Scheherazade New, Roboto, Inter, Poppins, Lato, Merriweather, and Playfair Display through Google Fonts); KFGQPC Uthmanic Script Hafs by the King Fahd Complex.': 'فونٹس: SIL اوپن فونٹ لائسنس 1.1 (Amiri, Noto, Gulzar, Scheherazade New, Roboto, Inter, Poppins, Lato, Merriweather اور Playfair Display بذریعہ گوگل فونٹس) کنگ فہد کمپلیکس کی طرف سے KFGQPC عثمانی اسکرپٹ حفس۔',
   'Get a free key at console.groq.com/keys': 'console.groq.com/keys پر مفت کلید حاصل کریں۔',
   'Groq API key saved on this device.': 'Groq API کلید اس آلہ پر محفوظ ہے۔',
   'Jafari Islamic Calendar': 'جعفری اسلامی کیلنڈر',
@@ -44,4 +44,5 @@ const Map<String, String> uiUrV120 = {
   'The app does not ask anyone, including children, for personal information. Ads are served by Google AdMob under Google\'s policies.': 'ایپ بچوں سمیت کسی سے بھی ذاتی معلومات نہیں مانگتی ہے۔ Google کی پالیسیوں کے تحت Google AdMob کے ذریعے اشتہارات پیش کیے جاتے ہیں۔',
   'Translations: Tanzil.net (tanzil.net/trans), used as published.': 'ترجمہ: Tanzil.net (tanzil.net/trans), بطور شائع شدہ۔',
   'UPCOMING EVENT': 'آنے والی مناسبت',
+  '@app: the Holy Quran with 15 translations, duas, ziyarat, prayer times, Qibla and the Islamic calendar for Shia Muslims, in 11 languages.': '@app: شیعہ مسلمانوں کے لیے قرآنِ مجید 15 ترجموں کے ساتھ، دعائیں، زیارات، اوقاتِ نماز، قبلہ اور اسلامی کیلنڈر، 11 زبانوں میں۔',
 };

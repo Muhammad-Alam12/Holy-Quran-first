@@ -243,7 +243,8 @@ void main() {
       await t.pumpWidget(_app());
       await t.pump();
       expect(find.byKey(const Key('splash')), findsOneWidget);
-      expect(find.text(AppInfo.nameArabic), findsOneWidget);
+      // v1.2.0: the splash shows the name in the UI language (English here).
+      expect(find.text(L10n.appName), findsOneWidget);
       await _pastSplash(t);
       expect(find.byKey(const Key('onboarding')), findsOneWidget);
       expect(find.byKey(const Key('splash')), findsNothing);
@@ -381,7 +382,9 @@ void main() {
       await _boot(t, prefs: {StorageKeys.onboardingCompleted: true});
       await t.pumpWidget(_app(initialRoute: AppRoutes.home));
       await settleFor(t);
-      await t.tap(find.byTooltip('Settings'));
+      // v1.2.0: FIRST's Home opens Settings from a quick-access tile
+      // (no app-bar tooltip); open the same route it pushes.
+      Get.toNamed(AppRoutes.settings);
       await settleFor(t);
       final link = find.byKey(const Key('open-introduction'));
       await t.scrollUntilVisible(
@@ -389,6 +392,9 @@ void main() {
         300,
         scrollable: find.byType(Scrollable).first,
       );
+      // The tile can be built just below the 800x600 test view.
+      await t.ensureVisible(link);
+      await settleFor(t);
       await t.tap(link);
       await settleFor(t, frames: 16);
       expect(find.byKey(const Key('onboarding')), findsOneWidget);

@@ -93,7 +93,9 @@ void main() {
   }
 
   testWidgets('Settings links open each legal page', (t) async {
-    t.view.physicalSize = const Size(1080, 2400 * 6);
+    // v1.2.0: Settings grew (AI guide, Introduction); a taller view keeps
+    // every group and legal link built without scrolling.
+    t.view.physicalSize = const Size(1080, 2400 * 8);
     t.view.devicePixelRatio = 2.75;
     addTearDown(t.view.reset);
     mockPlatform();

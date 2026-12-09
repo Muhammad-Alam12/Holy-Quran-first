@@ -52,7 +52,7 @@
 
         </activity>
 
-        <!-- v1.2.0 (Tawalla): flutter_local_notifications scheduled alerts,
+        <!-- v1.2.0: flutter_local_notifications scheduled alerts,
              re-armed after a reboot or an app update. -->
         <receiver android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />

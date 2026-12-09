@@ -776,6 +776,7 @@ const Map<String, String> uiFa = {
   'Waking, eating, leaving home, sleep': 'بیداری، غذا خوردن، ترک خانه، خواب',
   'Wed': 'چهارشنبه',
   'Wednesday': 'چهارشنبه',
+  '@app: the Holy Quran with 15 translations, duas, ziyarat, prayer times, Qibla and the Islamic calendar for Shia Muslims, in 11 languages.': '@app: قرآن کریم با ۱۵ ترجمه، دعاها، زیارات، اوقات نماز، قبله و تقویم اسلامی برای مسلمانان شیعه، به ۱۱ زبان.',
   'Welcome to @app': 'به @app خوش آمدید',
   'What is Dua Kumayl and when is it recited?': 'دعای کمیل چیست و چه زمانی خوانده می شود؟',
   'What is saved on your phone': 'آنچه در تلفن شما ذخیره شده است',

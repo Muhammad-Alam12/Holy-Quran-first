@@ -159,7 +159,8 @@ void main() {
       bool arabic(String x) => x.contains('\u06DD');
       bool urdu(String x) => x.contains('ے') || x.contains('ہ');
       final quranBefore = familiesOf(t, arabic);
-      expect(quranBefore, contains('AmiriQuran'));
+      // v1.2.0: FIRST's KFGQPC Hafs face is the default Quran font.
+      expect(quranBefore, contains(SettingsService.defaultQuranFont));
       expect(familiesOf(t, urdu), contains('NotoNastaliqUrdu'));
       await t.runAsync(() => s.setUrduFont('Gulzar'));
       await settleFor(t, frames: 10);

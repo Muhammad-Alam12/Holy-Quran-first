@@ -776,6 +776,7 @@ const Map<String, String> uiMl = {
   'Waking, eating, leaving home, sleep': 'ഉണരുക, ഭക്ഷണം കഴിക്കുക, വീട് വിടുക, ഉറങ്ങുക',
   'Wed': 'ബുധൻ',
   'Wednesday': 'ബുധനാഴ്ച',
+  '@app: the Holy Quran with 15 translations, duas, ziyarat, prayer times, Qibla and the Islamic calendar for Shia Muslims, in 11 languages.': '@app: ഷിയാ മുസ്‌ലിംകൾക്കായി 15 വിവർത്തനങ്ങളോടെ വിശുദ്ധ ഖുർആൻ, ദുആകൾ, സിയാറത്ത്, നമസ്കാര സമയങ്ങൾ, ഖിബ്‌ല, ഇസ്‌ലാമിക കലണ്ടർ, 11 ഭാഷകളിൽ.',
   'Welcome to @app': '@app-ലേക്ക് സ്വാഗതം',
   'What is Dua Kumayl and when is it recited?': 'എന്താണ് ദുആ കുമയിൽ, അത് എപ്പോഴാണ് ചൊല്ലുന്നത്?',
   'What is saved on your phone': 'നിങ്ങളുടെ ഫോണിൽ എന്താണ് സംരക്ഷിച്ചിരിക്കുന്നത്',

@@ -84,7 +84,8 @@ void main() {
     for (final (n, s) in screens()) n: s,
     // The dashboard below the fold: the section grids.
     'home/sections': (t) async {
-      await t.drag(find.byType(ListView).first, const Offset(0, -900));
+      // v1.2.0: FIRST's Home is not a ListView; drag its scrollable.
+      await t.drag(find.byType(Scrollable).first, const Offset(0, -900));
       await settleFor(t, frames: 12);
     },
     // Prayer settings scrolled to the adhan / alert sound choice.

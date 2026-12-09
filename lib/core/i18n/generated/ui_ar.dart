@@ -774,6 +774,7 @@ const Map<String, String> uiAr = {
   'Waking, eating, leaving home, sleep': 'الاستيقاظ، الأكل، مغادرة المنزل، النوم',
   'Wed': 'تزوج',
   'Wednesday': 'الأربعاء',
+  '@app: the Holy Quran with 15 translations, duas, ziyarat, prayer times, Qibla and the Islamic calendar for Shia Muslims, in 11 languages.': '@app: القرآن الكريم مع 15 ترجمة، والأدعية، والزيارات، وأوقات الصلاة، والقبلة، والتقويم الإسلامي للمسلمين الشيعة، بـ 11 لغة.',
   'Welcome to @app': 'مرحبًا بك في @app',
   'What is Dua Kumayl and when is it recited?': 'ما هو دعاء كميل ومتى يُقرأ؟',
   'What is saved on your phone': 'ما يتم حفظه على هاتفك',

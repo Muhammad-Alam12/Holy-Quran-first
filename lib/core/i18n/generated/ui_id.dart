@@ -776,6 +776,7 @@ const Map<String, String> uiId = {
   'Waking, eating, leaving home, sleep': 'Bangun, makan, keluar rumah, tidur',
   'Wed': 'Menikahi',
   'Wednesday': 'Rabu',
+  '@app: the Holy Quran with 15 translations, duas, ziyarat, prayer times, Qibla and the Islamic calendar for Shia Muslims, in 11 languages.': '@app: Al-Qur\'an dengan 15 terjemahan, doa, ziarah, waktu salat, kiblat, dan kalender Islam untuk Muslim Syiah, dalam 11 bahasa.',
   'Welcome to @app': 'Selamat datang di @app',
   'What is Dua Kumayl and when is it recited?': 'Apa itu Dua Kumayl dan kapan dibacakan?',
   'What is saved on your phone': 'Apa yang disimpan di ponsel Anda',
