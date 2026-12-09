@@ -11,6 +11,7 @@ import '../ai_chat/groq_service.dart';
 import '../legal/legal_pages.dart';
 import '../prayer/prayer_pages.dart';
 import 'typography_page.dart';
+import '../../core/widgets/app_backdrop.dart';
 
 /// App-wide settings in one place, grouped: language, appearance,
 /// typography, Quran & dua reading, notifications, prayer times, location,
@@ -24,7 +25,7 @@ class SettingsPage extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text('Settings'.tr)),
-      body: ListView(
+      body: AppBackdrop(banner: true, child: ListView(
         padding: EdgeInsets.fromLTRB(
           _sidePadding(context),
           0,
@@ -56,7 +57,7 @@ class SettingsPage extends StatelessWidget {
             style: theme.textTheme.bodySmall,
           ),
         ],
-      ),
+      ),),
     );
   }
 }

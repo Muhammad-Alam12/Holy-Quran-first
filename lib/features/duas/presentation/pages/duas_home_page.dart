@@ -9,6 +9,7 @@ import '../../data/dua_models.dart';
 import '../controllers/duas_controller.dart';
 import '../../../../core/widgets/ui_kit.dart';
 import '../widgets/dua_tile.dart';
+import '../../../../core/widgets/app_backdrop.dart';
 
 /// Mafatih / Duas library home: search, recent, favourites, categories.
 class DuasHomePage extends GetView<DuasController> {
@@ -37,7 +38,7 @@ class DuasHomePage extends GetView<DuasController> {
           ),
         ],
       ),
-      body: Column(
+      body: AppBackdrop(banner: true, child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
@@ -241,7 +242,7 @@ class DuasHomePage extends GetView<DuasController> {
             }),
           ),
         ],
-      ),
+      ),),
     );
   }
 }

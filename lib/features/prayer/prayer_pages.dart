@@ -13,6 +13,7 @@ import '../alarms/alarm_pages.dart';
 import 'cities.dart';
 import 'location_service.dart';
 import 'prayer_service.dart';
+import '../../core/widgets/app_backdrop.dart';
 
 export 'qibla_page.dart';
 
@@ -111,7 +112,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
           ),
         ],
       ),
-      body: Obx(() {
+      body: AppBackdrop(banner: true, child: Obx(() {
         if (!loc.hasLocation) return const _NoLocation();
         // Rebuild on method/offset/location changes and every tick.
         svc.methodKey.value;
@@ -201,7 +202,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
             ),
           ],
         );
-      }),
+      }),),
     );
   }
 }
@@ -755,7 +756,7 @@ class PrayerSettingsPage extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text('Prayer & azan settings'.tr)),
-      body: ListView(
+      body: AppBackdrop(child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
           const PrayerLocationSettings(),
@@ -772,7 +773,7 @@ class PrayerSettingsPage extends StatelessWidget {
             style: theme.textTheme.bodySmall,
           ),
         ],
-      ),
+      ),),
     );
   }
 }

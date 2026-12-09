@@ -9,6 +9,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/ui_kit.dart';
 import 'custom_alarm.dart';
 import 'custom_alarm_service.dart';
+import '../../core/widgets/app_backdrop.dart';
 
 /// The shared alarm service (created on first use, e.g. in tests).
 CustomAlarmService customAlarms() => Get.isRegistered<CustomAlarmService>()
@@ -59,7 +60,7 @@ class CustomAlarmsPage extends StatelessWidget {
         icon: const Icon(Icons.add_alarm_rounded),
         label: Text('Add alarm'.tr),
       ),
-      body: Obx(() {
+      body: AppBackdrop(child: Obx(() {
         if (svc.alarms.isEmpty) {
           return EmptyState(
             icon: Icons.alarm_rounded,
@@ -89,7 +90,7 @@ class CustomAlarmsPage extends StatelessWidget {
               ),
           ],
         );
-      }),
+      }),),
     );
   }
 }

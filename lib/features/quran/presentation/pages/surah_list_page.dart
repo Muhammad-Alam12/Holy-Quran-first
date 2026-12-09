@@ -7,6 +7,7 @@ import '../../domain/entities/juz.dart';
 import '../controllers/quran_controller.dart';
 import '../widgets/juz_tile.dart';
 import '../widgets/surah_tile.dart';
+import '../../../../core/widgets/app_backdrop.dart';
 
 /// Holy Quran index: the 114 surahs and the 30 paras, as two tabs.
 class SurahListPage extends GetView<QuranController> {
@@ -48,7 +49,7 @@ class SurahListPage extends GetView<QuranController> {
             ],
           ),
         ),
-        body: TabBarView(children: [_SurahTab(controller), const _ParaTab()]),
+        body: AppBackdrop(banner: true, child: TabBarView(children: [_SurahTab(controller), const _ParaTab()]),),
       ),
     );
   }

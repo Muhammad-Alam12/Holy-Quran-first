@@ -6,6 +6,7 @@ import '../controllers/duas_controller.dart';
 import '../widgets/dua_tile.dart';
 import '../../../../core/i18n/l10n.dart';
 import '../../../../core/widgets/ui_kit.dart';
+import '../../../../core/widgets/app_backdrop.dart';
 
 /// A category of the library, or the favourites list.
 class DuaListPage extends GetView<DuasController> {
@@ -30,7 +31,7 @@ class DuaListPage extends GetView<DuasController> {
         : DuaCategory.byKey(category).title.tr;
     return Scaffold(
       appBar: AppBar(title: Text(title)),
-      body: Obx(() {
+      body: AppBackdrop(banner: true, child: Obx(() {
         if (controller.isLoading.value) {
           return const LoadingView();
         }
@@ -66,7 +67,7 @@ class DuaListPage extends GetView<DuasController> {
             ),
           ),
         );
-      }),
+      }),),
     );
   }
 }

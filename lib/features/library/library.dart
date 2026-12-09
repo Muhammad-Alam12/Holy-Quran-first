@@ -16,6 +16,7 @@ import '../duas/presentation/controllers/duas_controller.dart';
 import '../../core/widgets/ui_kit.dart';
 import '../duas/presentation/widgets/dua_settings_sheet.dart';
 import '../../core/utils/script_text.dart';
+import '../../core/widgets/app_backdrop.dart';
 
 // ---------------------------------------------------------------- models --
 
@@ -408,7 +409,7 @@ class LibraryHomePage extends StatelessWidget {
     );
     return Scaffold(
       appBar: AppBar(title: Text('Islamic Library'.tr)),
-      body: ListView(
+      body: AppBackdrop(banner: true, child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           tile(
@@ -463,7 +464,7 @@ class LibraryHomePage extends StatelessWidget {
             style: theme.textTheme.bodySmall,
           ),
         ],
-      ),
+      ),),
     );
   }
 }
@@ -489,14 +490,14 @@ class NahjPage extends StatelessWidget {
             ],
           ),
         ),
-        body: _loading<Map<String, List<NahjItem>>>(
+        body: AppBackdrop(banner: true, child: _loading<Map<String, List<NahjItem>>>(
           lib.nahj(),
           (data) => TabBarView(
             children: [
               for (final k in ['1', '2', '3']) _NahjList(items: data[k] ?? []),
             ],
           ),
-        ),
+        ),),
       ),
     );
   }
@@ -686,7 +687,7 @@ class KafiPage extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text('Al-Kafi'.tr)),
-      body: _loading<List<(int, List<KafiChapter>)>>(
+      body: AppBackdrop(banner: true, child: _loading<List<(int, List<KafiChapter>)>>(
         lib.kafi(),
         (vols) => ListView(
           padding: const EdgeInsets.all(12),
@@ -739,7 +740,7 @@ class KafiPage extends StatelessWidget {
               ),
           ],
         ),
-      ),
+      ),),
     );
   }
 }
@@ -859,7 +860,7 @@ class LibrarySavedPage extends StatelessWidget {
     final duas = Get.find<DuasController>();
     return Scaffold(
       appBar: AppBar(title: Text('My saved items'.tr)),
-      body: Obx(() {
+      body: AppBackdrop(child: Obx(() {
         final favs = duas.favourites.toList();
         final bms = lib.bookmarks.toList();
         if (favs.isEmpty && bms.isEmpty) {
@@ -893,7 +894,7 @@ class LibrarySavedPage extends StatelessWidget {
             for (final k in bms) _BookmarkTile(keyStr: k),
           ],
         );
-      }),
+      }),),
     );
   }
 }

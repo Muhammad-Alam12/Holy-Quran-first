@@ -12,6 +12,7 @@ import '../../core/theme/app_fonts.dart';
 import '../../core/widgets/ui_kit.dart';
 import 'masum_content.dart';
 import '../../core/utils/script_text.dart';
+import '../../core/widgets/app_backdrop.dart';
 
 /// One of the 14 Masumeen (a). All values come from the sourced JSON.
 class Masum {
@@ -81,7 +82,7 @@ class MasumeenPage extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text('14 Masumeen (a)'.tr)),
-      body: Obx(() {
+      body: AppBackdrop(banner: true, child: Obx(() {
         if (c.isLoading.value) {
           return const LoadingView();
         }
@@ -139,7 +140,7 @@ class MasumeenPage extends StatelessWidget {
             );
           },
         );
-      }),
+      }),),
     );
   }
 }
@@ -165,7 +166,7 @@ class MasumDetailPage extends StatelessWidget {
     ];
     return Scaffold(
       appBar: AppBar(title: Text(m.name)),
-      body: ListView(
+      body: AppBackdrop(child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
           Container(
@@ -252,7 +253,7 @@ class MasumDetailPage extends StatelessWidget {
           if (MasumContent.keyForOrder(m.order) != null)
             MasumTextsSection(masumKey: MasumContent.keyForOrder(m.order)!),
         ],
-      ),
+      ),),
     );
   }
 }

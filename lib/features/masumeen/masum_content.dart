@@ -11,6 +11,7 @@ import '../../core/theme/app_fonts.dart';
 import '../../core/widgets/ui_kit.dart';
 import '../duas/data/dua_models.dart';
 import '../duas/presentation/controllers/duas_controller.dart';
+import '../../core/widgets/app_backdrop.dart';
 
 /// One library text listed under a Masoom, with the reason it is there.
 class MasumText {
@@ -219,7 +220,7 @@ class ByMasumPage extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text('Duas & ziyarat by Masoom'.tr)),
-      body: FutureBuilder<Map<String, List<MasumText>>>(
+      body: AppBackdrop(banner: true, child: FutureBuilder<Map<String, List<MasumText>>>(
         future: MasumContent.load(),
         builder: (context, snap) {
           // v1.3.1: a damaged data file shows a message, not a spinner
@@ -272,7 +273,7 @@ class ByMasumPage extends StatelessWidget {
             ],
           );
         },
-      ),
+      ),),
     );
   }
 }

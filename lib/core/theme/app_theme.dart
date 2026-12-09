@@ -168,13 +168,20 @@ class AppTheme {
         scrolledUnderElevation: 0.5,
         shadowColor: Colors.black26,
         centerTitle: true,
+        // v1.3.0 (v4 UI): Home's walnut title colour and a gold hairline.
+        shape: Border(
+          bottom: BorderSide(
+            color: AppColors.accent.withValues(alpha: dark ? 0.22 : 0.28),
+            width: 0.8,
+          ),
+        ),
         foregroundColor: scheme.onSurface,
         iconTheme: IconThemeData(color: scheme.onSurface),
         actionsIconTheme: IconThemeData(color: scheme.primary),
         titleTextStyle: text.titleLarge?.copyWith(
           fontWeight: FontWeight.w700,
           letterSpacing: 0.2,
-          color: scheme.onSurface,
+          color: dark ? AppColors.goldLight : AppColors.primary,
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(

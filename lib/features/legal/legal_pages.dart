@@ -8,6 +8,7 @@ import '../../core/i18n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/brand_mark.dart';
 import '../../core/widgets/ui_kit.dart';
+import '../../core/widgets/app_backdrop.dart';
 
 /// A heading and its paragraphs on an information page.
 class InfoSection {
@@ -37,7 +38,7 @@ class InfoPage extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(title)),
-      body: ListView(
+      body: AppBackdrop(child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
           if (intro != null)
@@ -58,7 +59,7 @@ class InfoPage extends StatelessWidget {
             ),
           ?footer,
         ],
-      ),
+      ),),
     );
   }
 }
@@ -240,7 +241,7 @@ class ContactPage extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text('Contact Us'.tr)),
-      body: ListView(
+      body: AppBackdrop(child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           Text(
@@ -288,7 +289,7 @@ class ContactPage extends StatelessWidget {
             style: theme.textTheme.bodySmall,
           ),
         ],
-      ),
+      ),),
     );
   }
 }
@@ -319,7 +320,7 @@ class AboutPage extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text('About'.tr)),
-      body: ListView(
+      body: AppBackdrop(child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
           HeroPanel(
@@ -368,7 +369,7 @@ class AboutPage extends StatelessWidget {
           ),
           const AboutLinks(includeAbout: false),
         ],
-      ),
+      ),),
     );
   }
 }

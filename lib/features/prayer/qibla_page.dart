@@ -840,7 +840,7 @@ class _DialPainter extends CustomPainter {
           canvas,
           c,
           r,
-          fill: dark ? const Color(0xFF0F2219) : Colors.white,
+          fill: dark ? const Color(0xFF221814) : Colors.white,
           ring: primary,
         );
         _ticks(canvas, c, r, color);
@@ -851,7 +851,7 @@ class _DialPainter extends CustomPainter {
           r,
           Paint()
             ..shader = const RadialGradient(
-              colors: [Color(0xFF0E7A57), Color(0xFF053425)],
+              colors: [Color(0xFF6D4C41), Color(0xFF3E2723)],
             ).createShader(Rect.fromCircle(center: c, radius: r)),
         );
         _ticks(canvas, c, r, Colors.white70, major: Colors.white);
@@ -861,7 +861,7 @@ class _DialPainter extends CustomPainter {
           canvas,
           c,
           r,
-          fill: dark ? const Color(0xFF0F2219) : const Color(0xFFF7F3E6),
+          fill: dark ? const Color(0xFF221814) : const Color(0xFFFDF6E3),
           ring: AppColors.accent,
         );
         // Arc highlighting the Qibla sector.
@@ -892,7 +892,7 @@ class _DialPainter extends CustomPainter {
           c,
           r * 0.9,
           Paint()
-            ..color = dark ? const Color(0xFF071C14) : const Color(0xFF07402E),
+            ..color = dark ? const Color(0xFF1F1410) : const Color(0xFF3E2723),
         );
         _star(canvas, c, r * 0.5, AppColors.accent.withValues(alpha: 0.35));
         _ticks(

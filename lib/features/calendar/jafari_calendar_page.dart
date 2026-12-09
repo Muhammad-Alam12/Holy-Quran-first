@@ -16,6 +16,7 @@ import 'calendar.dart';
 import 'jafari_calendar_controller.dart';
 import '../../core/theme/app_fonts.dart';
 import '../../core/utils/script_text.dart';
+import '../../core/widgets/app_backdrop.dart';
 
 // ─────────────────────────────────────────────────────────────
 //  FIRST's Jafari calendar look (v1.0.4 / v1.1.0), drawn from Tawalla's
@@ -128,7 +129,7 @@ class _JafariCalendarState extends State<JafariCalendarScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Appcolor.bg,
-      body: Obx(() {
+      body: AppBackdrop(banner: true, child: Obx(() {
         c.settings.hijriAdjustment.value; // redraw on adjustment change
         final viewMonth = c.monthAt(c.page.value);
         final today = c.today;
@@ -189,7 +190,7 @@ class _JafariCalendarState extends State<JafariCalendarScreen> {
             ),
           ],
         );
-      }),
+      }),),
     );
   }
 }

@@ -13,6 +13,7 @@ import '../library/library.dart';
 import '../quran/domain/entities/ayah_search_result.dart';
 import '../quran/domain/repositories/quran_repository.dart';
 import 'text_search_service.dart';
+import '../../core/widgets/app_backdrop.dart';
 
 enum SearchFilter { all, quran, duas, library }
 
@@ -97,7 +98,7 @@ class GlobalSearchPage extends StatelessWidget {
     );
     return Scaffold(
       appBar: AppBar(title: Text('Search everything'.tr)),
-      body: Column(
+      body: AppBackdrop(child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
@@ -275,7 +276,7 @@ class GlobalSearchPage extends StatelessWidget {
             }),
           ),
         ],
-      ),
+      ),),
     );
   }
 
