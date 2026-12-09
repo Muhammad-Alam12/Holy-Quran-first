@@ -181,8 +181,11 @@ List<(String, Step)> screens() => [
       (t) async {
         await openRoute(t, AppRoutes.calendar);
         for (var k = 0; k < m; k++) {
-          await t.tap(find.byIcon(Icons.chevron_right_rounded).first);
-          await settleFor(t, frames: 3);
+          // v1.2.0: FIRST's Jafari calendar header; the next-month control
+          // is _navBtn(Icons.chevron_right, onNext), which pages the
+          // PageView over 300 ms, so wait it out before the next tap.
+          await t.tap(find.byIcon(Icons.chevron_right).first);
+          await settleFor(t, frames: 6);
         }
         await expandAll(t);
       },
@@ -415,8 +418,11 @@ List<(String, Step)> screens() => [
     'calendar/day-dialog',
     (t) async {
       await openRoute(t, AppRoutes.calendar);
+      // v1.2.0: FIRST's calendar grid; each day cell is keyed 'hday-m-d'.
       final cell = find.byWidgetPredicate(
-        (w) => w is InkWell && w.onTap != null && w.borderRadius != null,
+        (w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith('hday-'),
       );
       await t.tap(cell.first, warnIfMissed: false);
       await settleFor(t);

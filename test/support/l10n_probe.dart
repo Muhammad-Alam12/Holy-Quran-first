@@ -5,7 +5,10 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:quran_app/app/routes/app_pages.dart';
 import 'package:quran_app/app/routes/app_routes.dart';
+import 'package:quran_app/core/constants/quran_translations.dart';
+import 'package:quran_app/core/i18n/app_locales.dart';
 import 'package:quran_app/core/i18n/app_translations.dart';
+import 'package:quran_app/features/ai_chat/groq_service.dart';
 import 'package:quran_app/core/services/database_service.dart';
 import 'package:quran_app/core/services/settings_service.dart';
 import 'package:quran_app/core/theme/app_theme.dart';
@@ -162,13 +165,15 @@ final _latin = RegExp(r'[A-Za-z][A-Za-z0-9]+');
 
 /// Words allowed in the Urdu UI: units, Latin-only brand/site names the
 /// sources are known by, and short technical tokens.
-const urduLatinAllow = <String>{
+const _urduLatinAllowBase = <String>{
   // The language selector names English in English (and Urdu as اردو).
   'EN',
   'English',
   // Licence / data-set names that are only written in Latin script.
   'CC0',
   'MIT',
+  'Tanzil',
+  'KFGQPC',
   // v1.4: the AI provider's brand name and its API key (Ask Noor).
   'Groq',
   'API',
@@ -178,11 +183,39 @@ const urduLatinAllow = <String>{
   'Compassionate',
 };
 
+/// v1.2.0: names and references that are correctly written in Latin script
+/// whatever the UI language. Split with [_latin] so that names with
+/// non-ASCII letters (Türkçe, Français, García, İşleri) yield the same
+/// fragments the leak check sees.
+const _latinNamePhrases = <String>[
+  // Language names in their own script (language selector, Quran
+  // translation picker): Bahasa Indonesia, Türkçe, Français, Español, ...
+  'Bahasa Indonesia', 'Türkçe', 'Français', 'Español', 'Svenska',
+  // Groq key setup guide: the key hint and the console page names the
+  // user has to find ("API Keys", console.groq.com/keys).
+  GroqService.keyHint, 'API Keys', 'keys', 'console',
+  // AI model display names (brand names).
+  'GPT OSS', 'Qwen', 'Llama',
+];
+
+final Set<String> urduLatinAllow = <String>{
+  ..._urduLatinAllowBase,
+  for (final p in [
+    ..._latinNamePhrases,
+    for (final l in AppLocales.languages) l.nativeName,
+    // Quran translator names as Tanzil credits them.
+    for (final t in QuranTranslations.all) ...[t.languageName, t.translator],
+    for (final m in GroqService.models.values) m.split('(').first,
+  ])
+    ..._latin.allMatches(p).map((m) => m.group(0)!),
+};
+
 /// Latin words still visible, with the strings they appear in.
 List<String> latinLeaks(
   Iterable<String> strings, {
-  Set<String> allow = urduLatinAllow,
+  Set<String>? allow,
 }) {
+  final allowed = allow ?? urduLatinAllow;
   final out = <String>{};
   for (final s in strings) {
     // URLs and e-mail-like tokens are references, not UI text.
@@ -191,7 +224,7 @@ List<String> latinLeaks(
         .replaceAll(RegExp(r'[\w.+-]+@[\w-]+(\.[\w-]+)+'), '')
         .replaceAll(RegExp(r'\b[\w.-]+\.(org|net|com|co|app|pro)\b'), '');
     final words = _latin.allMatches(cleaned).map((m) => m.group(0)!);
-    if (words.any((w) => !allow.contains(w))) out.add(s);
+    if (words.any((w) => !allowed.contains(w))) out.add(s);
   }
   return out.toList();
 }

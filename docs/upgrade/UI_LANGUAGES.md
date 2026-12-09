@@ -1,22 +1,28 @@
-# UI_LANGUAGES — app interface languages
+# UI_LANGUAGES — interface languages (v1.2.0)
 
-Implemented with Flutter gen-l10n (`l10n.yaml`, `lib/l10n/app_<code>.arb`, generated `app_localizations*.dart`).
+Defined in `lib/core/i18n/app_locales.dart`; strings are GetX `.tr` keys (the English
+text is the key, any missing key falls back to English). Language names are shown in
+their own script in the selector.
 
-| Code | Language | Direction | Keys |
+| Code | Language (selector) | Direction | Source of the strings |
 |---|---|---|---|
-| en | English (template) | LTR | 302 |
-| ur | Urdu | RTL | 302 |
-| ar | Arabic | RTL | 302 |
-| fa | Persian | RTL | 302 |
-| hi | Hindi | LTR | 302 |
-| bn | Bengali | LTR | 302 |
-| id | Indonesian | LTR | 302 |
-| tr | Turkish | LTR | 302 |
-| fr | French | LTR | 302 |
-| ml | Malayalam | LTR | 302 |
+| en | English | LTR | the keys themselves |
+| ur | اردو | **RTL** | Tawalla's reviewed Urdu tables (`urdu_*.dart`) + `generated/ui_ur_v120.dart` (machine-drafted, only strings Tawalla's tables lack) |
+| ar | العربية | **RTL** | `generated/ui_ar.dart` |
+| fa | فارسی | **RTL** | `generated/ui_fa.dart` |
+| hi | हिन्दी | LTR | `generated/ui_hi.dart` |
+| bn | বাংলা | LTR | `generated/ui_bn.dart` |
+| id | Bahasa Indonesia | LTR | `generated/ui_id.dart` |
+| tr | Türkçe | LTR | `generated/ui_tr.dart` |
+| fr | Français | LTR | `generated/ui_fr.dart` |
+| es | Español | LTR | `generated/ui_es.dart` |
+| ml | മലയാളം | LTR | `generated/ui_ml.dart` |
 
-- Selected in Settings → Language; saved in SharedPreferences; default follows the device language when it is one of the 10, else English.
-- `MaterialApp` uses `AppLocalizations.supportedLocales` + Material/Cupertino/Widgets delegates, so RTL layout flips automatically for ur/ar/fa.
-- Unit test: all 10 ARB files define exactly the English keys; supported locales are exactly these 10.
-- Spanish is a Quran translation language but not a UI language (per spec).
-- Quality: all non-English strings are **machine-drafted** and need native-speaker review (see L10N_AUDIT.md).
+- RTL comes from Flutter's GlobalWidgetsLocalizations for ur/ar/fa (Directionality on every screen).
+- Selected in Settings → Language; FIRST's saved language is carried over by `lib/first/migration_v1x.dart`.
+- Spanish is now also a UI language (it was Quran-only in v1.1.0); Arabic is a UI language but has no Quran translation (the Quran itself is Arabic).
+
+## Quality
+- **All non-English tables are machine-drafted**, except Tawalla's reviewed Urdu and **43 strings reused as-is from FIRST v1.1.0's ARB files** (`tool/l10n/arb_v110/`, which were themselves machine-drafted for v1.1.0).
+- Every locale needs native-speaker review before release (L10N_AUDIT.md).
+- Quran, dua, ziyarat and hadith texts are never machine-translated by this tooling.
