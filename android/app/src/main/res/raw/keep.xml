@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Referenced by name only from Dart (flutter_local_notifications sound
-     RawResourceAndroidNotificationSound('notification')), so the resource
-     shrinker must keep it. -->
+<!-- Referenced by name only from Dart (notification sounds and the in-app
+     adhan preview), so the resource shrinker must keep them. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@raw/notification,@mipmap/ic_launcher,@drawable/*" />
+    tools:keep="@raw/notification,@raw/adhan_sobhdel,@raw/adhan_sobhdel_short,@mipmap/ic_launcher,@drawable/*" />

@@ -1,0 +1,70 @@
+import 'package:get/get.dart';
+
+import 'generated/ui_ar.dart';
+import 'generated/ui_bn.dart';
+import 'generated/ui_es.dart';
+import 'generated/ui_fa.dart';
+import 'generated/ui_fr.dart';
+import 'generated/ui_hi.dart';
+import 'generated/ui_id.dart';
+import 'generated/ui_ml.dart';
+import 'generated/ui_tr.dart';
+import 'generated/ui_ur_v120.dart';
+import 'urdu_content.dart';
+import 'urdu_strings.dart';
+
+/// The app's single localisation table (GetX `Translations`, used through
+/// `.tr` / `.trParams`). Keys are the English text: English needs no map
+/// because a missing key falls back to the key itself.
+///
+/// * [urduStrings]: interface strings.
+/// * [urduContent]: generated Urdu for text that comes from the bundled data
+///   (titles, source details, rubrics, calendar, biographies).
+///
+/// Recited Arabic and the published Urdu translations of the Quran, duas and
+/// ziyarat are never translated here; they are shown from the data as is.
+///
+/// v1.2.0: 11 interface languages. Arabic, Persian, Hindi, Bengali,
+/// Indonesian, Turkish, French, Spanish and Malayalam come from
+/// generated/ui_<lang>.dart (strings reused from FIRST v1.1.0's ARB files
+/// where they existed, the rest machine-drafted, plus calendar events and
+/// Masumeen names). Any key missing in a language falls back to English.
+class AppTranslations extends Translations {
+  static final Map<String, String> urdu = {
+    ...uiUrV120,
+    ...urduContent,
+    ...urduStrings,
+  };
+
+  /// Id-style keys whose English differs from the key itself.
+  static const Map<String, String> english = {
+    'language.en': 'English',
+    'language.ur': 'Urdu',
+    'Shia Quran and Dua App': 'Shia Quran and Dua App',
+    'compass.N': 'N',
+    'compass.E': 'E',
+    'compass.S': 'S',
+    'compass.W': 'W',
+    'list.comma': ',',
+    'daypart.morning': 'AM',
+    'daypart.noon': 'PM',
+    'daypart.afternoon': 'PM',
+    'daypart.evening': 'PM',
+    'daypart.night': 'PM',
+  };
+
+  @override
+  Map<String, Map<String, String>> get keys => {
+    'en_US': english,
+    'ur_PK': urdu,
+    'ar_SA': {...contentAr, ...uiAr},
+    'fa_IR': {...contentFa, ...uiFa},
+    'hi_IN': {...contentHi, ...uiHi},
+    'bn_BD': {...contentBn, ...uiBn},
+    'id_ID': {...contentId, ...uiId},
+    'tr_TR': {...contentTr, ...uiTr},
+    'fr_FR': {...contentFr, ...uiFr},
+    'es_ES': {...contentEs, ...uiEs},
+    'ml_IN': {...contentMl, ...uiMl},
+  };
+}
