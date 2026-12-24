@@ -8,6 +8,10 @@ class StorageKeys {
   static const String showTranslation = 'show_translation';
   static const String showTransliteration = 'show_transliteration';
   static const String hijriAdjustment = 'hijri_adjustment';
+  // v1.5.1: automatic (regional) Hijri adjustment on/off, and the cached
+  // optional offsets from the Realtime Database config.
+  static const String hijriAdjustmentAuto = 'hijri_adjustment_auto';
+  static const String hijriRemote = 'hijri_remote_offsets';
   static const String lastReadSurah = 'last_read_surah';
   static const String lastReadAyah = 'last_read_ayah';
   static const String lastReadAt = 'last_read_at';

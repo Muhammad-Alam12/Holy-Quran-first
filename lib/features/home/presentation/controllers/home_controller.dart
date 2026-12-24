@@ -78,6 +78,9 @@ class HomeController extends GetxController {
   }
 
   void _refresh() {
+    // v1.5.1: a new day or a time-zone change can change the regional
+    // Hijri adjustment (no-op redraw when it stays the same).
+    settings.refreshHijri();
     final now = DateTime.now();
     today.value = now;
     final h = HijriUtils.fromGregorian(

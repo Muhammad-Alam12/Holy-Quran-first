@@ -65,6 +65,8 @@ class LocationService extends GetxService {
     await p.setDouble(StorageKeys.prayerLng, lo);
     await p.setString(StorageKeys.prayerCity, name);
     await p.setString(_sourceKey, from);
+    // v1.5.1: the automatic Hijri adjustment follows the saved region.
+    _s.refreshHijri();
   }
 
   /// Picks a city from the built-in list and stops following GPS.

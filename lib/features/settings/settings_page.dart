@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../calendar/hijri_adjust_control.dart';
+
 import '../../app/routes/app_routes.dart';
 import '../../core/constants/quran_languages.dart';
 import '../../core/i18n/l10n.dart';
@@ -17,7 +19,6 @@ import '../../core/widgets/mihrab_kit.dart';
 import '../../core/constants/app_info.dart';
 import '../../core/i18n/app_locales.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/utils/hijri_utils.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// v1.5.0 Settings ("More" in the dock): the four everyday choices as
@@ -550,77 +551,12 @@ class _HijriSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = Get.find<SettingsService>();
-    final theme = Theme.of(context);
+    // v1.5.1: automatic (by region) or manual, shared with the calendar.
     return SectionCard(
       title: 'Hijri date adjustment (moon sighting)'.tr,
       icon: Icons.nightlight_round,
-      padding: const EdgeInsets.all(12),
-      children: [
-        Text(
-          'Shift the calculated Hijri date to match the moon sighting in your region.'
-              .tr,
-          style: theme.textTheme.bodySmall,
-        ),
-        const SizedBox(height: 10),
-        Obx(() {
-          final adj = s.hijriAdjustment.value;
-          final today = HijriUtils.fromGregorian(
-            DateTime.now(),
-            adjustment: adj,
-          );
-          Widget step(IconData icon, String tip, int to, String key) =>
-              IconButton(
-                key: Key(key),
-                tooltip: tip,
-                visualDensity: VisualDensity.compact,
-                onPressed: to < -2 || to > 2
-                    ? null
-                    : () => s.setHijriAdjustment(to),
-                icon: Icon(icon, size: 20),
-              );
-          return Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Today: @date'.trParams({
-                    'date': HijriUtils.formatEnglish(today),
-                  }),
-                  key: const Key('hijri-preview'),
-                  style: theme.textTheme.titleSmall,
-                ),
-              ),
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(color: Rd.line(context)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    step(
-                      Icons.remove_rounded,
-                      'Earlier'.tr,
-                      adj - 1,
-                      'hijri-minus',
-                    ),
-                    SizedBox(
-                      width: 28,
-                      child: Text(
-                        adj > 0 ? '+$adj' : '$adj',
-                        key: const Key('hijri-adjustment'),
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                    ),
-                    step(Icons.add_rounded, 'Later'.tr, adj + 1, 'hijri-plus'),
-                  ],
-                ),
-              ),
-            ],
-          );
-        }),
-      ],
+      padding: const EdgeInsets.all(14),
+      children: const [HijriAdjustControl()],
     );
   }
 }

@@ -248,6 +248,9 @@ class PrayerService extends GetxService with WidgetsBindingObserver {
     if (dayChanged || tzChanged) {
       _day = t;
       _offset = t.timeZoneOffset;
+      // v1.5.1: a new time zone can mean a new region for the automatic
+      // Hijri adjustment (rescheduled through the hijriAdjustment worker).
+      if (tzChanged) _s.refreshHijri();
       recompute();
       scheduleSoon();
     } else {
