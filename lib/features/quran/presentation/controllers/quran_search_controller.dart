@@ -25,6 +25,14 @@ class QuranSearchController extends GetxController {
     _debounce = Timer(const Duration(milliseconds: 400), _run);
   }
 
+  /// v1.4.0 (from SECOND v1.7.0): the keyboard's search button searches
+  /// at once instead of waiting for the debounce.
+  Future<void> submit(String value) async {
+    query.value = value;
+    _debounce?.cancel();
+    await _run();
+  }
+
   Future<void> _run() async {
     final q = query.value.trim();
     final token = ++_token;

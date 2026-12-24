@@ -9,6 +9,8 @@ import '../../../../first/rescoures/appcolor.dart';
 import '../../../calendar/jafari_calendar_page.dart'
     show typeColor, typeIcon, visualType;
 import '../controllers/home_controller.dart';
+import '../../../../core/widgets/donate_card.dart';
+import '../widgets/home_extra_cards.dart';
 import '../widgets/prayer_carousel.dart';
 import '../widgets/quick_access_grid.dart';
 
@@ -46,6 +48,16 @@ class HomePage extends GetView<HomeController> {
                   bannerAdWidget(context),
                   const SizedBox(height: 30),
                   const MoreGrid(),
+                  const SizedBox(height: 30),
+                  // v1.4.0 (from SECOND v1.7.0): continue reading, today's
+                  // dua / ziyarat, ayah of the day and Donate, in FIRST's
+                  // card style, below the existing sections (the banner
+                  // keeps its place).
+                  const ContinueReadingCard(),
+                  const SizedBox(height: 16),
+                  const RecommendedTodayCard(),
+                  const DailyAyahCard(),
+                  const DonateCard(),
                   const SizedBox(height: 30),
                 ],
               ),

@@ -6,9 +6,13 @@ publish_to: 'none'
 # keeping FIRST's identity (com.al_thaqalayn), Home/Calendar look, audited
 # Quran text and the 15 Tanzil translations.
 # v1.3.0 (v4 UI): Home palette app-wide, onboarding, banner placements,
-# mixed Urdu/Arabic text fix. Split-per-ABI versionCodes:
-# 1007 (armeabi-v7a), 2007 (arm64-v8a), 4007 (x86_64); AAB 7.
-version: 1.3.0+7
+# mixed Urdu/Arabic text fix.
+# v1.4.0: SECOND v1.7.0 features ported (Listen + Ask AI in every reader,
+# Tajweed-aware Arabic / Urdu TTS with pause and resume, AI answers in the
+# selected language, Dua reader style, Home extras, Donate now), Home banner
+# and ad reload fixes. Split-per-ABI versionCodes:
+# 1008 (armeabi-v7a), 2008 (arm64-v8a), 4008 (x86_64); AAB 8.
+version: 1.4.0+8
 
 environment:
   sdk: ^3.11.0

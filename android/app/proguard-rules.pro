@@ -41,3 +41,17 @@
 # Keep enum helpers and Parcelables (used by notifications/alarm intents)
 -keepclassmembers enum * { public static **[] values(); public static ** valueOf(java.lang.String); }
 -keepclassmembers class * implements android.os.Parcelable { public static final ** CREATOR; }
+
+# v1.4.0 (from SECOND v1.6.1 crash fix): WorkManager (pulled in by Google
+# Mobile Ads / Firebase) builds its Room database by reflection
+# (WorkDatabase_Impl), which R8 can strip ("Failed to create an instance of
+# androidx.work.impl.WorkDatabase"). Keep WorkManager, Room's generated
+# *_Impl classes and the startup initializers.
+-keep class androidx.work.** { *; }
+-keep class * extends androidx.room.RoomDatabase { <init>(); *; }
+-keep class **_Impl { *; }
+-keep class androidx.room.** { *; }
+-keep class androidx.startup.** { *; }
+-keep class * implements androidx.startup.Initializer { <init>(); }
+-dontwarn androidx.work.**
+-dontwarn androidx.room.**

@@ -6,6 +6,7 @@ import '../../../../core/theme/app_fonts.dart';
 import '../../../../core/utils/arabic_utils.dart';
 import '../../../../app/routes/app_routes.dart';
 import '../../../../core/widgets/ayah_number_badge.dart';
+import '../../../../core/services/tts_service.dart';
 import '../../../../core/widgets/speak_sheet.dart';
 import '../../domain/entities/ayah.dart';
 import '../../../../core/utils/script_text.dart';
@@ -62,6 +63,8 @@ class AyahCard extends StatelessWidget {
           'Listen to the translation'.tr,
           ayah.translation!,
           icon: Icons.translate_rounded,
+          // v1.4.0: the translation's own voice (pure voice per language).
+          language: TtsService.localeFor(translationLangCode),
         ),
       if (ayah.transliteration?.isNotEmpty ?? false)
         SpeakItem(

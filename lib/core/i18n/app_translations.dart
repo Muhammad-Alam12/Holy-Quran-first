@@ -11,6 +11,7 @@ import 'generated/ui_ml.dart';
 import 'generated/ui_tr.dart';
 import 'generated/ui_ur_v120.dart';
 import 'onboarding_v4.dart';
+import 'strings_v140.dart';
 import 'urdu_content.dart';
 import 'urdu_strings.dart';
 
@@ -27,7 +28,7 @@ import 'urdu_strings.dart';
 ///
 /// v1.2.0: 11 interface languages. Arabic, Persian, Hindi, Bengali,
 /// Indonesian, Turkish, French, Spanish and Malayalam come from
-/// generated/ui_<lang>.dart (strings reused from FIRST v1.1.0's ARB files
+/// generated/ui_<lang>.dart (v1.4.0: plus strings_v140.dart) (strings reused from FIRST v1.1.0's ARB files
 /// where they existed, the rest machine-drafted, plus calendar events and
 /// Masumeen names). Any key missing in a language falls back to English.
 class AppTranslations extends Translations {
@@ -59,14 +60,14 @@ class AppTranslations extends Translations {
   Map<String, Map<String, String>> get keys => {
     'en_US': english,
     'ur_PK': urdu,
-    'ar_SA': {...contentAr, ...uiAr, ...onboardingV4['ar']!},
-    'fa_IR': {...contentFa, ...uiFa, ...onboardingV4['fa']!},
-    'hi_IN': {...contentHi, ...uiHi, ...onboardingV4['hi']!},
-    'bn_BD': {...contentBn, ...uiBn, ...onboardingV4['bn']!},
-    'id_ID': {...contentId, ...uiId, ...onboardingV4['id']!},
-    'tr_TR': {...contentTr, ...uiTr, ...onboardingV4['tr']!},
-    'fr_FR': {...contentFr, ...uiFr, ...onboardingV4['fr']!},
-    'es_ES': {...contentEs, ...uiEs, ...onboardingV4['es']!},
-    'ml_IN': {...contentMl, ...uiMl, ...onboardingV4['ml']!},
+    'ar_SA': {...contentAr, ...uiAr, ...onboardingV4['ar']!, ...stringsV140['ar']!},
+    'fa_IR': {...contentFa, ...uiFa, ...onboardingV4['fa']!, ...stringsV140['fa']!},
+    'hi_IN': {...contentHi, ...uiHi, ...onboardingV4['hi']!, ...stringsV140['hi']!},
+    'bn_BD': {...contentBn, ...uiBn, ...onboardingV4['bn']!, ...stringsV140['bn']!},
+    'id_ID': {...contentId, ...uiId, ...onboardingV4['id']!, ...stringsV140['id']!},
+    'tr_TR': {...contentTr, ...uiTr, ...onboardingV4['tr']!, ...stringsV140['tr']!},
+    'fr_FR': {...contentFr, ...uiFr, ...onboardingV4['fr']!, ...stringsV140['fr']!},
+    'es_ES': {...contentEs, ...uiEs, ...onboardingV4['es']!, ...stringsV140['es']!},
+    'ml_IN': {...contentMl, ...uiMl, ...onboardingV4['ml']!, ...stringsV140['ml']!},
   };
 }
