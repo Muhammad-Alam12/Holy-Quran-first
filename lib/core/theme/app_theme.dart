@@ -1,7 +1,3 @@
-// Flutter 3.50+ no longer exports this from material.dart; on older
-// releases the import is redundant.
-// ignore: unnecessary_import
-import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
