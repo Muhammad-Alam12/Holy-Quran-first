@@ -5,13 +5,17 @@ import 'ad_unit_ids.dart';
 
 class InterstitialAdManager {
   InterstitialAd? _interstitialAd;
+  // v1.4.0 fix: one request at a time.
+  bool _loading = false;
 
   void loadInterstitialAd() {
+    if (_loading || _interstitialAd != null) return;
     final interstitialAdUnitId = AdUnitIds.interAddId;
     if (interstitialAdUnitId.isEmpty) {
       debugPrint("⚠️ Interstitial Ad ID is empty — skipping load. Firebase may not be ready.");
       return;
     }
+    _loading = true;
     debugPrint("🎯 Trying to load Interstitial Ad with ID: $interstitialAdUnitId");
 
     InterstitialAd.load(
@@ -19,11 +23,13 @@ class InterstitialAdManager {
       request: const AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (ad) {
+          _loading = false;
           _interstitialAd = ad;
           debugPrint("✅ Interstitial Ad successfully loaded!");
         },
         onAdFailedToLoad: (error) {
-          debugPrint("❌ Failed to load Interstitial Ad: ${error.message}");
+          _loading = false;
+          debugPrint("❌ Failed to load Interstitial Ad: ${error.code} ${error.message}");
         },
       ),
     );
@@ -32,6 +38,9 @@ class InterstitialAdManager {
 
   void showInterstitialAd() {
     if (_interstitialAd == null) {
+      // v1.4.0 fix: a failed (or not yet made) request was never retried,
+      // so after one no-fill the interstitial never showed again.
+      loadInterstitialAd();
       return;
     }
 
@@ -50,6 +59,7 @@ class InterstitialAdManager {
         AdManager.appOpenAdManager.isInterstitialAdShowing =
             false;
         _disposeAd();
+        loadInterstitialAd(); // v1.4.0 fix: preload the next one
       },
     );
 

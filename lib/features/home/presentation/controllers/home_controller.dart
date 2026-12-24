@@ -9,6 +9,7 @@ import '../../../../core/services/settings_service.dart';
 import '../../../../core/utils/hijri_utils.dart';
 import '../../../../first/ad_manager/banner_ads.dart';
 import '../../../../first/ad_manager/controller_ads.dart';
+import '../../../../first/app_bootstrap.dart';
 import '../../../calendar/calendar.dart';
 import '../../../prayer/location_service.dart';
 import '../../../prayer/prayer_service.dart';
@@ -52,7 +53,17 @@ class HomeController extends GetxController {
       }
     });
     if (Get.isRegistered<BannerAdManager>()) {
-      Get.find<BannerAdManager>().loadBannerAd();
+      // v1.4.0 fix: Home is built as soon as the splash ends, often before
+      // the ad config (Firebase) and the Mobile Ads SDK are ready; the
+      // banner id was then empty and Home's banner never loaded. Load it
+      // once AppBootstrap is ready (immediately when it already is).
+      if (AppBootstrap.started) {
+        AppBootstrap.ready.then((_) {
+          if (!isClosed) Get.find<BannerAdManager>().loadBannerAd();
+        });
+      } else {
+        Get.find<BannerAdManager>().loadBannerAd();
+      }
     }
   }
 
