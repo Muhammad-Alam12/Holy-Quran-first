@@ -8,12 +8,16 @@ import 'package:quran_app/core/utils/arabic_tts.dart';
 /// v1.7.1: Tajweed-aware speech text for the Arabic TTS. Every input is
 /// copied from the bundled Uthmani (Hafs) mushaf text. The displayed text is
 /// never changed; these strings only go to the speech engine.
-String ayah(int surah, int verse) {
-  final f = File('assets/quran/chapters/$surah.json');
-  final d = jsonDecode(f.readAsStringSync()) as Map<String, dynamic>;
-  final v = (d['verses'] as List).firstWhere((v) => v['id'] == verse);
-  return v['text'] as String;
-}
+/// The first app bundles the Uthmani (KFGQPC Hafs) text as one gzipped
+/// JSON: `{"surahs": [[ayah1, ayah2, ...], ...]}`.
+final List<List<String>> _mushaf =
+    ((jsonDecode(utf8.decode(gzip.decode(
+              File('assets/quran_data/text/quran_kfgqpc_hafs.json.gz')
+                  .readAsBytesSync(),
+            ))) as Map<String, dynamic>)['surahs'] as List)
+        .map((s) => (s as List).cast<String>())
+        .toList();
+String ayah(int surah, int verse) => _mushaf[surah - 1][verse - 1];
 
 /// Puts each letter's marks in Unicode canonical order, so a test typed
 /// as vowel + shadda matches the mushaf's shadda + vowel.
@@ -192,15 +196,14 @@ void main() {
       final leftovers = RegExp('[\u06D6-\u06ED\u0671\u0640\u08F0-\u08F2]');
       var count = 0;
       for (var s = 1; s <= 114; s++) {
-        final f = File('assets/quran/chapters/$s.json');
-        final d = jsonDecode(f.readAsStringSync()) as Map<String, dynamic>;
-        for (final v in d['verses'] as List) {
-          final out = ArabicTts.prepare(v['text'] as String);
-          expect(out.trim(), isNotEmpty, reason: '$s:${v['id']}');
+        final verses = _mushaf[s - 1];
+        for (var i = 0; i < verses.length; i++) {
+          final out = ArabicTts.prepare(verses[i]);
+          expect(out.trim(), isNotEmpty, reason: '$s:${i + 1}');
           expect(
             leftovers.hasMatch(out),
             isFalse,
-            reason: '$s:${v['id']} → $out',
+            reason: '$s:${i + 1} → $out',
           );
           count++;
         }

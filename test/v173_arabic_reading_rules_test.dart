@@ -31,12 +31,16 @@ String norm(String s) {
 
 void eq(String actual, String expected) => expect(norm(actual), norm(expected));
 
-String ayah(int s, int a) {
-  final d = jsonDecode(
-    File('assets/quran/chapters/$s.json').readAsStringSync(),
-  );
-  return (d['verses'] as List).firstWhere((v) => v['id'] == a)['text'];
-}
+/// The first app bundles the Uthmani (KFGQPC Hafs) text as one gzipped
+/// JSON: `{"surahs": [[ayah1, ayah2, ...], ...]}`.
+final List<List<String>> _mushaf =
+    ((jsonDecode(utf8.decode(gzip.decode(
+              File('assets/quran_data/text/quran_kfgqpc_hafs.json.gz')
+                  .readAsBytesSync(),
+            ))) as Map<String, dynamic>)['surahs'] as List)
+        .map((s) => (s as List).cast<String>())
+        .toList();
+String ayah(int s, int a) => _mushaf[s - 1][a - 1];
 
 /// v1.7.3: Arabic reading rules the engine cannot see in the script.
 void main() {
