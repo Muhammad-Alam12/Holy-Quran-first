@@ -203,11 +203,21 @@ class _CustomAlarmEditorPageState extends State<CustomAlarmEditorPage> {
     }
   }
 
+  bool _saving = false;
+
   Future<void> _save() async {
-    await SoundPreview.to.stop();
-    await customAlarms().save(
-      _a.copyWith(title: _title.text.trim(), clearDate: true),
-    );
+    // v1.4.0 (from SECOND v1.7.0): one tap saves once, even when tapped
+    // twice.
+    if (_saving) return;
+    _saving = true;
+    try {
+      await SoundPreview.to.stop();
+      await customAlarms().save(
+        _a.copyWith(title: _title.text.trim(), clearDate: true),
+      );
+    } finally {
+      _saving = false;
+    }
     Get.back();
   }
 

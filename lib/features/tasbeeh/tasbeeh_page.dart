@@ -279,6 +279,7 @@ class TasbeehPage extends StatelessWidget {
     final name = TextEditingController();
     final arabic = TextEditingController();
     final target = 100.obs;
+    var saving = false;
     Get.dialog(
       AlertDialog(
         title: Text('Create custom tasbeeh'.tr),
@@ -319,11 +320,15 @@ class TasbeehPage extends StatelessWidget {
         actions: [
           TextButton(onPressed: Get.back, child: Text('Cancel'.tr)),
           FilledButton(
-            onPressed: () {
+            onPressed: () async {
               if (name.text.trim().isEmpty && arabic.text.trim().isEmpty) {
                 return;
               }
-              c.addCustom(
+              // v1.4.0 (from SECOND v1.7.0): saved once (double taps
+              // ignored), then the dialog closes.
+              if (saving) return;
+              saving = true;
+              await c.addCustom(
                 name.text.trim().isEmpty ? arabic.text : name.text,
                 arabic.text,
                 target.value,

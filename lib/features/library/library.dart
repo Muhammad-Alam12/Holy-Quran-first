@@ -11,6 +11,7 @@ import '../../core/i18n/l10n.dart';
 import '../../core/services/settings_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
+import '../../core/widgets/reader_actions.dart';
 import '../../core/widgets/speak_sheet.dart';
 import '../duas/presentation/controllers/duas_controller.dart';
 import '../../core/widgets/ui_kit.dart';
@@ -143,7 +144,8 @@ class LibraryService extends GetxService {
   bool isBookmarked(String key) => bookmarks.contains(key);
 
   Future<void> toggleBookmark(String key) async {
-    bookmarks.contains(key) ? bookmarks.remove(key) : bookmarks.insert(0, key);
+    final added = !bookmarks.contains(key);
+    added ? bookmarks.insert(0, key) : bookmarks.remove(key);
     await Get.find<SettingsService>().prefs.setStringList(
       _bmKey,
       bookmarks.toList(),
@@ -226,7 +228,7 @@ class _ArabicBlock extends StatelessWidget {
           ? const SizedBox.shrink()
           : SelectableText(
               text,
-              contextMenuBuilder: speakSelectionMenu,
+              contextMenuBuilder: speakSelectionMenuFor('ar-SA'),
               textAlign: TextAlign.right,
               textDirection: TextDirection.rtl,
               style: TextStyle(
@@ -276,7 +278,7 @@ class _TranslationBlock extends StatelessWidget {
             const SizedBox(height: 10),
             SelectableText(
               english!,
-              contextMenuBuilder: speakSelectionMenu,
+              contextMenuBuilder: speakSelectionMenuFor('en-US'),
               style: AppFonts.englishReadingStyle(size: size),
             ),
             const SizedBox(height: 4),
@@ -320,7 +322,7 @@ class _TranslationBlock extends StatelessWidget {
             MixedScriptText(
               urdu!,
               selectable: true,
-              contextMenuBuilder: speakSelectionMenu,
+              contextMenuBuilder: speakSelectionMenuFor('ur-PK'),
               textAlign: TextAlign.start,
               textDirection: TextDirection.rtl,
               style: AppFonts.urduReadingStyle(null),
@@ -621,6 +623,24 @@ class NahjItemPage extends StatelessWidget {
               onPressed: () => lib.toggleBookmark(item.key),
             );
           }),
+          // v1.6.0: listen to the whole sermon / letter / saying (pure
+          // voice per language) and ask AI about it.
+          ListenAction(
+            title: LibraryService.itemLabel(item.part, item.number),
+            text: () => WholeText.join(
+              arabic: item.paras.map((p) => p.arabic),
+              urdu: item.paras.map((p) => p.urdu),
+              english: item.paras.map((p) => p.english),
+            ),
+          ),
+          AskAiAction(
+            prompt: () => 'Explain @item of Nahj al-Balagha in simple words: its meaning, context and lessons.'
+                .trParams({
+                  'item': L10n.isUrdu || item.title.isEmpty
+                      ? LibraryService.itemLabel(item.part, item.number)
+                      : '${LibraryService.itemLabel(item.part, item.number)} ("${item.title}")',
+                }),
+          ),
           IconButton(
             tooltip: 'Share'.tr,
             icon: const Icon(Icons.share_outlined),
@@ -759,6 +779,19 @@ class KafiChapterPage extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
+          // v1.6.0: listen to the whole chapter and ask AI about it.
+          ListenAction(
+            title: chapter.displayTitle,
+            text: () => WholeText.join(
+              arabic: chapter.hadith.map((h) => h.arabic),
+              urdu: chapter.hadith.map((h) => h.urdu),
+              english: chapter.hadith.map((h) => h.english),
+            ),
+          ),
+          AskAiAction(
+            prompt: () => 'Explain the hadith of the Al-Kafi chapter "@name" in simple words: their meaning and lessons.'
+                .trParams({'name': chapter.displayTitle}),
+          ),
           IconButton(
             tooltip: 'Reading settings'.tr,
             icon: Icon(Icons.tune_rounded),
@@ -805,6 +838,19 @@ class HadithCard extends StatelessWidget {
                     onPressed: () => lib.toggleBookmark(h.key),
                   );
                 }),
+                // v1.6.0: listen to this hadith and ask AI about it.
+                ListenAction(
+                  title: h.reference,
+                  text: () => WholeText(
+                    arabic: h.arabic,
+                    urdu: h.urdu,
+                    english: h.english,
+                  ),
+                ),
+                AskAiAction(
+                  prompt: () => 'Explain this hadith (@ref) in simple words: its meaning and lessons.'
+                      .trParams({'ref': h.reference}),
+                ),
                 IconButton(
                   tooltip: 'Share'.tr,
                   icon: const Icon(Icons.share_outlined),

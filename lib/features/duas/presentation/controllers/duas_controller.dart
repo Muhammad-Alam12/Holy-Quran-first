@@ -110,7 +110,8 @@ class DuasController extends GetxController {
   bool isFavourite(int id) => favourites.contains(id);
 
   Future<void> toggleFavourite(int id) async {
-    if (!favourites.remove(id)) favourites.add(id);
+    final added = !favourites.remove(id);
+    if (added) favourites.add(id);
     await repo.saveFavourites(favourites.toSet());
   }
 

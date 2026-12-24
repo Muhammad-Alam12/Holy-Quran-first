@@ -400,8 +400,12 @@ class _ResultCard extends StatelessWidget {
           arabicForWords: arabic,
           copyText: [arabic, subtitle].whereType<String>().join('\n\n'),
           items: [
-            if (arabic != null) SpeakItem('Listen to the Arabic'.tr, arabic!),
-            if (subtitle != null) SpeakItem('Listen to the text'.tr, subtitle!),
+            if (arabic != null)
+              SpeakItem('Listen to the Arabic'.tr, arabic!, language: 'ar-SA'),
+            if (subtitle != null)
+              // FIRST: the text can be in any of 13 translation languages,
+              // so its voice follows the script (auto-detected).
+              SpeakItem('Listen to the text'.tr, subtitle!),
           ],
         ),
         child: Padding(

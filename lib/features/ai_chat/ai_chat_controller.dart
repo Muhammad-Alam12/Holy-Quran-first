@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../core/i18n/l10n.dart';
 import '../../core/services/settings_service.dart';
 import '../duas/presentation/controllers/duas_controller.dart';
 import '../quran/domain/repositories/quran_repository.dart';
@@ -182,14 +181,13 @@ class AiChatController extends GetxController {
     messages.add(reply);
     busy.value = true;
     _scrollDown();
-    var ctx = await buildContext(q);
-    if (L10n.isUrdu) {
-      ctx =
-          'The user\'s app language is Urdu: answer in Urdu unless they write in another language.\n\n$ctx';
-    }
+    final ctx = await buildContext(q);
     final done = _done = Completer<void>();
+    // v1.7.0: the selected language goes to Groq with every request, so an
+    // Urdu user gets the whole answer in Urdu (also for prompts built from
+    // English text, such as "Ask AI" on a dua).
     _sub = groq
-        .streamChat(history, context: ctx)
+        .streamChat(history, context: ctx, language: GroqService.appLanguage)
         .listen(
           (t) {
             reply.content += t;

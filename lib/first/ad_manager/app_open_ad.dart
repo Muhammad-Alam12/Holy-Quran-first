@@ -9,23 +9,30 @@ class AppOpenAdManager {
   bool _isShowingAd = false;
   bool isInterstitialAdShowing = false; // Flag for Interstitial Ad
 
+  // v1.4.0 fix: one request at a time.
+  bool _loading = false;
+
   void loadAppOpenAd() {
+    if (_loading || _appOpenAd != null) return;
     final adId = AdUnitIds.appOpenAdID;
     if (adId.isEmpty) {
       debugPrint("⚠️ App Open Ad ID is empty — skipping load. Firebase may not be ready.");
       return;
     }
     debugPrint("Try to load App Open Ad: $adId");
+    _loading = true;
     AppOpenAd.load(
       adUnitId: adId,
       request: const AdRequest(),
       adLoadCallback: AppOpenAdLoadCallback(
         onAdLoaded: (ad) {
+          _loading = false;
           _appOpenAd = ad;
           debugPrint("App Open Ad Loaded Successfully.");
         },
         onAdFailedToLoad: (error) {
-          debugPrint("Failed to load App Open Ad: ${error.message}");
+          _loading = false;
+          debugPrint("Failed to load App Open Ad: ${error.code} ${error.message}");
           debugPrint("🧪 App Open Ad Unit from Firebase: ${Config.openAd}");
         },
       ),
@@ -81,7 +88,11 @@ class AppOpenAdManager {
   }
 
   void showAppOpenAdIfAvailable() {
-    if (_isShowingAd || isInterstitialAdShowing || _appOpenAd == null) {
+    if (_isShowingAd || isInterstitialAdShowing) return;
+    if (_appOpenAd == null) {
+      // v1.4.0 fix: after a failed load nothing ever requested another
+      // app-open ad; request one now for the next return to the app.
+      loadAppOpenAd();
       return;
     }
 
@@ -98,6 +109,7 @@ class AppOpenAdManager {
         debugPrint('Failed to show app open ad: $error');
         _isShowingAd = false;
         _disposeAd();
+        loadAppOpenAd(); // v1.4.0 fix: preload the next one
       },
     );
 

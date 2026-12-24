@@ -34,6 +34,18 @@ Future<void> speakText(String text, {String? language, double? rate}) async {
 Widget speakSelectionMenu(
   BuildContext context,
   EditableTextState editableTextState,
+) => _speakSelectionMenu(context, editableTextState, null);
+
+/// v1.6.0: the selection menu for a field in a known language (Arabic text
+/// → 'ar-SA', Urdu translation → 'ur-PK', English → 'en-US'), so the pure
+/// voice of that field is used instead of guessing from the script.
+EditableTextContextMenuBuilder speakSelectionMenuFor(String language) =>
+    (context, state) => _speakSelectionMenu(context, state, language);
+
+Widget _speakSelectionMenu(
+  BuildContext context,
+  EditableTextState editableTextState,
+  String? language,
 ) {
   final value = editableTextState.textEditingValue;
   final selected = value.selection.isValid
@@ -45,14 +57,14 @@ Widget speakSelectionMenu(
         label: 'Speak'.tr,
         onPressed: () {
           ContextMenuController.removeAny();
-          speakText(selected);
+          speakText(selected, language: language);
         },
       ),
       ContextMenuButtonItem(
         label: 'Slow'.tr,
         onPressed: () {
           ContextMenuController.removeAny();
-          speakText(selected, rate: 0.45);
+          speakText(selected, language: language, rate: 0.45);
         },
       ),
     ],
@@ -141,51 +153,114 @@ class _SpeakSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: const BoxDecoration(
-                      gradient: AppColors.headerGradient,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.record_voice_over_rounded,
-                      color: Colors.white,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Listen & learn'.tr,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
+              // v1.5.0: gradient "now playing" header.
+              Container(
+                padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
+                decoration: BoxDecoration(
+                  gradient: theme.brightness == Brightness.dark
+                      ? AppColors.headerGradientDark
+                      : AppColors.headerGradient,
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: AppShadows.raised(context),
+                ),
+                child: Row(
+                  children: [
+                    Obx(
+                      () => AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(
+                            alpha: tts.speaking.value ? 0.26 : 0.14,
+                          ),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.goldLight.withValues(alpha: 0.7),
                           ),
                         ),
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall,
+                        child: Icon(
+                          tts.speaking.value
+                              ? Icons.graphic_eq_rounded
+                              : Icons.record_voice_over_rounded,
+                          color: Colors.white,
+                          size: 24,
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                  Obx(
-                    () => tts.speaking.value
-                        ? IconButton.filledTonal(
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Listen & learn'.tr,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppColors.goldLight,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // v1.7.0: pause / resume and stop while reading.
+                    Obx(() {
+                      if (!tts.speaking.value && !tts.paused.value) {
+                        return const SizedBox.shrink();
+                      }
+                      final style = IconButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: AppColors.secondary,
+                      );
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          tts.paused.value
+                              ? IconButton.filled(
+                                  key: const Key('tts-resume'),
+                                  tooltip: 'Resume'.tr,
+                                  style: style,
+                                  onPressed: () async {
+                                    final err = await tts.resume();
+                                    if (err != null) {
+                                      Get.snackbar(
+                                        'Listen'.tr,
+                                        err,
+                                        snackPosition: SnackPosition.BOTTOM,
+                                        margin: const EdgeInsets.all(12),
+                                      );
+                                    }
+                                  },
+                                  icon: const Icon(Icons.play_arrow_rounded),
+                                )
+                              : IconButton.filled(
+                                  key: const Key('tts-pause'),
+                                  tooltip: 'Pause'.tr,
+                                  style: style,
+                                  onPressed: tts.pause,
+                                  icon: const Icon(Icons.pause_rounded),
+                                ),
+                          const SizedBox(width: 4),
+                          IconButton.filled(
+                            key: const Key('tts-stop'),
                             tooltip: 'Stop'.tr,
+                            style: style,
                             onPressed: tts.stop,
                             icon: const Icon(Icons.stop_rounded),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ],
+                          ),
+                        ],
+                      );
+                    }),
+                  ],
+                ),
               ),
               SizedBox(height: 16),
               Text('Speed'.tr, style: theme.textTheme.labelLarge),
@@ -208,13 +283,22 @@ class _SpeakSheet extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Obx(() {
                     final active =
-                        tts.speaking.value &&
+                        (tts.speaking.value || tts.paused.value) &&
                         tts.current.value ==
                             item.text.replaceAll(RegExp(r'\s+'), ' ').trim();
                     return FilledButton.tonalIcon(
                       style: FilledButton.styleFrom(
-                        alignment: Alignment.centerLeft,
-                        minimumSize: const Size.fromHeight(52),
+                        alignment: AlignmentDirectional.centerStart,
+                        minimumSize: const Size.fromHeight(56),
+                        backgroundColor: active
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.primary.withValues(alpha: 0.08),
+                        foregroundColor: active
+                            ? theme.colorScheme.onPrimary
+                            : theme.colorScheme.primary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                        ),
                       ),
                       onPressed: () => active
                           ? tts.stop()
@@ -243,7 +327,8 @@ class _SpeakSheet extends StatelessWidget {
                     children: [
                       for (final word in w)
                         ActionChip(
-                          onPressed: () => speakText(word, rate: 0.6),
+                          onPressed: () =>
+                              speakText(word, language: 'ar-SA', rate: 0.6),
                           label: Text(
                             word,
                             style: const TextStyle(
