@@ -13,54 +13,429 @@ import '../prayer/prayer_pages.dart';
 import 'typography_page.dart';
 import '../../core/widgets/app_backdrop.dart';
 import '../../core/widgets/donate_card.dart';
+import '../../core/widgets/mihrab_kit.dart';
+import '../../core/constants/app_info.dart';
+import '../../core/i18n/app_locales.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/utils/hijri_utils.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-/// App-wide settings in one place, grouped: language, appearance,
-/// typography, Quran & dua reading, notifications, prayer times, location,
-/// and about & legal. Each setting appears once; everything is saved with
-/// SettingsService / the prayer services as before.
+/// v1.5.0 Settings ("More" in the dock): the four everyday choices as
+/// tiles (language, appearance, Arabic font, translation), then grouped
+/// cards (prayer times, reading, notifications, location, introduction,
+/// about & legal), AI guide / rate / share tiles and Donate. Each setting
+/// appears once and is saved with SettingsService / the prayer services as
+/// before. The banner is pinned at the bottom, above the dock.
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final pad = _sidePadding(context);
     return Scaffold(
-      appBar: AppBar(title: Text('Settings'.tr)),
-      body: AppBackdrop(banner: true, child: ListView(
-        padding: EdgeInsets.fromLTRB(
-          _sidePadding(context),
-          0,
-          _sidePadding(context),
-          32,
+      backgroundColor: Rd.bg(context),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            RdPageHeader(
+              title: 'Settings'.tr,
+              subtitle: '@app · v@version'.trParams({
+                'app': L10n.appName,
+                'version': AppInfo.version,
+              }),
+              trailing: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image.asset(
+                  'assets/icon/app_icon.webp',
+                  width: 48,
+                  height: 48,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+              ),
+            ),
+            Expanded(
+              child: AppBackdrop(
+                banner: true,
+                child: ListView(
+                  key: const Key('settings-scroll'),
+                  padding: EdgeInsets.fromLTRB(pad, 8, pad, 24),
+                  children: [
+                    const _QuickTiles(),
+                    SettingsGroupHeader(
+                      'Prayer times'.tr,
+                      Icons.mosque_rounded,
+                    ),
+                    const PrayerMethodSettings(),
+                    const PrayerAdjustmentSettings(),
+                    const _HijriSection(),
+                    const PrayerLocationSettings(),
+                    const _ReadingSection(),
+                    SettingsGroupHeader(
+                      'Notifications'.tr,
+                      Icons.notifications_rounded,
+                    ),
+                    const AzanAlertSettings(),
+                    const CustomAlarmsLink(),
+                    const ReminderSettings(),
+                    const NotificationPermissionSettings(),
+                    const SizedBox(height: 14),
+                    const _ActionTiles(),
+                    const _IntroSection(),
+                    const AboutLinks(),
+                    // v1.4.0 (from SECOND v1.6): Donate now (e-mail).
+                    const DonateTile(),
+                    const SizedBox(height: 16),
+                    Text(
+                      '@app\'s texts work offline. Religious texts are shown exactly as in their cited sources; machine translations are labelled.'
+                          .trParams({'app': L10n.appName}),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+/// A square settings tile: icon well, gold label, value in serif.
+class _Tile extends StatelessWidget {
+  const _Tile({
+    super.key,
+    required this.label,
+    required this.value,
+    this.icon,
+    this.onTap,
+    this.bottom,
+  });
+  final String label;
+  final String value;
+  final IconData? icon;
+  final VoidCallback? onTap;
+  final Widget? bottom;
+
+  @override
+  Widget build(BuildContext context) {
+    return RdCard(
+      onTap: onTap,
+      radius: 24,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          const _LanguageSection(),
-          const _AppearanceSection(),
-          const _TypographySection(),
-          const _ReadingSection(),
-          SettingsGroupHeader('Notifications'.tr, Icons.notifications_rounded),
-          const AzanAlertSettings(),
-          const CustomAlarmsLink(),
-          const ReminderSettings(),
-          const NotificationPermissionSettings(),
-          SettingsGroupHeader('Prayer times'.tr, Icons.access_time_rounded),
-          const PrayerMethodSettings(),
-          const PrayerAdjustmentSettings(),
-          const _HijriSection(),
-          const PrayerLocationSettings(),
-          const _AiSection(),
-          const _IntroSection(),
-          const AboutLinks(),
-          // v1.4.0 (from SECOND v1.6): Donate now (e-mail to the developer).
-          const DonateTile(),
-          const SizedBox(height: 16),
+          if (icon != null) ...[RdIconWell(icon!, size: 38), const Spacer()],
           Text(
-            '@app\'s texts work offline. Religious texts are shown exactly as in their cited sources; machine translations are labelled.'
-                .trParams({'app': L10n.appName}),
-            style: theme.textTheme.bodySmall,
+            Rd.caps(label),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Rd.eyebrow(context),
           ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Rd.display(context, size: 19),
+          ),
+          if (bottom != null) ...[const Spacer(), bottom!],
         ],
-      ),),
+      ),
+    );
+  }
+}
+
+class _QuickTiles extends StatelessWidget {
+  const _QuickTiles();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Get.find<SettingsService>();
+    return Obx(() {
+      final lang = AppLocales.byCode(s.language.value).nativeName;
+      final mode = s.themeMode.value;
+      final modeName = switch (mode) {
+        ThemeMode.light => 'Light'.tr,
+        ThemeMode.dark => 'Dark'.tr,
+        ThemeMode.system => 'System'.tr,
+      };
+      final quran = AppFontChoices.quranBy(s.quranFont.value).displayLabel;
+      final tr = QuranLanguages.byCode(s.translationLang.value);
+      Widget modeButton(ThemeMode m, IconData icon, String tip, String key) {
+        final on = m == mode;
+        return Expanded(
+          child: Tooltip(
+            message: tip,
+            child: Material(
+              key: Key(key),
+              color: on ? Rd.tint(context) : Colors.transparent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(
+                  color: on ? AppColors.accent : Rd.line(context),
+                  width: on ? 1.4 : 1,
+                ),
+              ),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => s.setThemeMode(m),
+                child: SizedBox(
+                  height: 38,
+                  child: Icon(icon, size: 20, color: Rd.ink(context)),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+
+      final appearance = _Tile(
+        key: const Key('theme-mode'),
+        label: 'Appearance'.tr,
+        value: modeName,
+        bottom: Row(
+          children: [
+            modeButton(
+              ThemeMode.light,
+              Icons.light_mode_rounded,
+              'Light'.tr,
+              'theme-light',
+            ),
+            const SizedBox(width: 6),
+            modeButton(
+              ThemeMode.dark,
+              Icons.dark_mode_rounded,
+              'Dark'.tr,
+              'theme-dark',
+            ),
+            const SizedBox(width: 6),
+            modeButton(
+              ThemeMode.system,
+              Icons.brightness_auto_rounded,
+              'System'.tr,
+              'theme-system',
+            ),
+          ],
+        ),
+      );
+      return LayoutBuilder(
+        builder: (context, box) {
+          final w = (box.maxWidth - 12) / 2;
+          Widget sized(Widget c) => SizedBox(width: w, height: 132, child: c);
+          return Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              sized(
+                _Tile(
+                  key: const Key('settings-language'),
+                  icon: Icons.language_rounded,
+                  label: 'Language'.tr,
+                  value: lang,
+                  onTap: () =>
+                      _sheet(context, 'Language'.tr, const _LanguagePicker()),
+                ),
+              ),
+              sized(appearance),
+              sized(
+                _Tile(
+                  key: const Key('open-typography'),
+                  icon: Icons.text_fields_rounded,
+                  label: 'Arabic font'.tr,
+                  value: quran,
+                  onTap: () => Get.to(() => const TypographyPage()),
+                ),
+              ),
+              sized(
+                _Tile(
+                  key: const Key('settings-translation'),
+                  icon: Icons.translate_rounded,
+                  label: 'Translation'.tr,
+                  value: tr.translator,
+                  onTap: () => _sheet(
+                    context,
+                    'Quran translation'.tr,
+                    const _TranslationPicker(),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    });
+  }
+}
+
+Future<void> _sheet(BuildContext context, String title, Widget child) =>
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Rd.bg(context),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.7,
+        maxChildSize: 0.95,
+        builder: (context, scroll) => ListView(
+          controller: scroll,
+          padding: EdgeInsets.fromLTRB(
+            18,
+            8,
+            18,
+            24 + MediaQuery.paddingOf(context).bottom,
+          ),
+          children: [
+            RdSectionHeader(
+              title,
+              padding: const EdgeInsets.fromLTRB(2, 12, 2, 12),
+            ),
+            child,
+          ],
+        ),
+      ),
+    );
+
+class _LanguagePicker extends StatelessWidget {
+  const _LanguagePicker();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Get.find<SettingsService>();
+    return Obx(
+      () => LanguageSelector(
+        selected: s.language.value,
+        onChanged: s.setLanguage,
+      ),
+    );
+  }
+}
+
+class _TranslationPicker extends StatelessWidget {
+  const _TranslationPicker();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Get.find<SettingsService>();
+    return Obx(() {
+      final current = QuranLanguages.byCode(s.translationLang.value).code;
+      return Column(
+        key: const Key('quran-translation'),
+        children: [
+          for (final lang in QuranLanguages.all)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(lang.label, style: Rd.title(context)),
+              subtitle: Text(lang.translator, style: Rd.body(context)),
+              trailing: lang.code == current
+                  ? const Icon(
+                      Icons.check_circle_rounded,
+                      color: AppColors.accent,
+                    )
+                  : null,
+              onTap: () {
+                s.setTranslationLang(lang.code);
+                Get.back<void>();
+              },
+            ),
+        ],
+      );
+    });
+  }
+}
+
+/// AI guide, Rate app and Share as dashed tiles.
+class _ActionTiles extends StatelessWidget {
+  const _ActionTiles();
+
+  static Future<void> rateApp() async {
+    final market = Uri.parse('market://details?id=com.al_thaqalayn');
+    try {
+      if (await launchUrl(market, mode: LaunchMode.externalApplication)) {
+        return;
+      }
+    } catch (_) {}
+    try {
+      await launchUrl(
+        Uri.parse(AppInfo.downloadUrl),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tile(
+      IconData icon,
+      String title,
+      String sub,
+      VoidCallback onTap,
+      String key,
+    ) => Expanded(
+      child: RdCard(
+        key: Key(key),
+        dashed: true,
+        radius: 20,
+        color: Colors.transparent,
+        borderColor: AppColors.accent.withValues(alpha: 0.45),
+        padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: AppColors.goldDeep, size: 22),
+            const SizedBox(height: 10),
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Rd.title(context, size: 14),
+            ),
+            Text(
+              sub,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Rd.body(context, size: 11.5),
+            ),
+          ],
+        ),
+      ),
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        tile(
+          Icons.auto_awesome_rounded,
+          'AI guide'.tr,
+          'Your Groq key'.tr,
+          () => _sheet(context, 'AI guide'.tr, const _AiSection()),
+          'settings-ai',
+        ),
+        const SizedBox(width: 10),
+        tile(
+          Icons.star_rounded,
+          'Rate app'.tr,
+          'Play Store'.tr,
+          rateApp,
+          'settings-rate',
+        ),
+        const SizedBox(width: 10),
+        tile(
+          Icons.share_rounded,
+          'Share'.tr,
+          'With family'.tr,
+          shareApp,
+          'settings-share',
+        ),
+      ],
     );
   }
 }
@@ -111,114 +486,6 @@ class SettingsGroupHeader extends StatelessWidget {
   }
 }
 
-class _LanguageSection extends StatelessWidget {
-  const _LanguageSection();
-
-  @override
-  Widget build(BuildContext context) {
-    final s = Get.find<SettingsService>();
-    return SectionCard(
-      title: 'Language'.tr,
-      icon: Icons.translate_rounded,
-      padding: const EdgeInsets.all(12),
-      children: [
-        Obx(
-          () => LanguageSelector(
-            selected: s.language.value,
-            onChanged: s.setLanguage,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _AppearanceSection extends StatelessWidget {
-  const _AppearanceSection();
-
-  @override
-  Widget build(BuildContext context) {
-    final s = Get.find<SettingsService>();
-    return SectionCard(
-      title: 'Appearance'.tr,
-      icon: Icons.palette_outlined,
-      padding: const EdgeInsets.all(12),
-      children: [
-        LayoutBuilder(
-          builder: (context, box) {
-            // On narrow phones the icons are dropped so each label keeps
-            // to one line.
-            final icons = box.maxWidth >= 330;
-            Widget label(String t) => Text(t, maxLines: 1, softWrap: false);
-            return Obx(
-              () => SegmentedButton<ThemeMode>(
-                key: const Key('theme-mode'),
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: ThemeMode.light,
-                    label: label('Light'.tr),
-                    icon: icons ? const Icon(Icons.light_mode_rounded) : null,
-                  ),
-                  ButtonSegment(
-                    value: ThemeMode.dark,
-                    label: label('Dark'.tr),
-                    icon: icons ? const Icon(Icons.dark_mode_rounded) : null,
-                  ),
-                  ButtonSegment(
-                    value: ThemeMode.system,
-                    label: label('System'.tr),
-                    icon: icons
-                        ? const Icon(Icons.brightness_auto_rounded)
-                        : null,
-                  ),
-                ],
-                selected: {s.themeMode.value},
-                onSelectionChanged: (v) => s.setThemeMode(v.first),
-              ),
-            );
-          },
-        ),
-      ],
-    );
-  }
-}
-
-class _TypographySection extends StatelessWidget {
-  const _TypographySection();
-
-  @override
-  Widget build(BuildContext context) {
-    final s = Get.find<SettingsService>();
-    return SectionCard(
-      title: 'Typography'.tr,
-      icon: Icons.font_download_outlined,
-      children: [
-        Obx(() {
-          final urdu = AppFontChoices.urduBy(s.urduFont.value).displayLabel;
-          final english = AppFontChoices.englishBy(s.englishFont.value)
-              .displayLabel;
-          final quran = AppFontChoices.quranBy(s.quranFont.value).displayLabel;
-          return ListTile(
-            key: const Key('open-typography'),
-            leading: const Icon(Icons.text_fields_rounded),
-            title: Text('Fonts & text size'.tr),
-            subtitle: Text(
-              'Urdu: @urdu · English: @english · Quran: @quran'.trParams({
-                'urdu': urdu,
-                'english': english,
-                'quran': quran,
-              }),
-            ),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => Get.to(() => const TypographyPage()),
-          );
-        }),
-      ],
-    );
-  }
-}
-
 class _ReadingSection extends StatelessWidget {
   const _ReadingSection();
 
@@ -234,36 +501,9 @@ class _ReadingSection extends StatelessWidget {
           () => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Text(
-                  'Quran translation'.tr,
-                  style: theme.textTheme.labelLarge,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
-                child: DropdownButton<String>(
-                  key: const Key('quran-translation'),
-                  isExpanded: true,
-                  value: QuranLanguages.byCode(s.translationLang.value).code,
-                  items: [
-                    for (final lang in QuranLanguages.all)
-                      DropdownMenuItem(
-                        value: lang.code,
-                        child: Text(
-                          '${lang.label} — ${lang.translator}',
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                  ],
-                  onChanged: (v) {
-                    if (v != null) s.setTranslationLang(v);
-                  },
-                ),
-              ),
               SwitchListTile.adaptive(
                 title: Text('Show translation'.tr),
+                subtitle: Text('Under the Arabic text'.tr),
                 value: s.showTranslation.value,
                 onChanged: s.setShowTranslation,
               ),
@@ -322,25 +562,64 @@ class _HijriSection extends StatelessWidget {
               .tr,
           style: theme.textTheme.bodySmall,
         ),
-        const SizedBox(height: 8),
-        Center(
-          child: Obx(
-            () => SegmentedButton<int>(
-              // Five narrow segments: no tick, so the numbers fit on a
-              // 320 dp phone.
-              showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(value: -2, label: Text('-2')),
-                ButtonSegment(value: -1, label: Text('-1')),
-                ButtonSegment(value: 0, label: Text('0')),
-                ButtonSegment(value: 1, label: Text('+1')),
-                ButtonSegment(value: 2, label: Text('+2')),
-              ],
-              selected: {s.hijriAdjustment.value},
-              onSelectionChanged: (v) => s.setHijriAdjustment(v.first),
-            ),
-          ),
-        ),
+        const SizedBox(height: 10),
+        Obx(() {
+          final adj = s.hijriAdjustment.value;
+          final today = HijriUtils.fromGregorian(
+            DateTime.now(),
+            adjustment: adj,
+          );
+          Widget step(IconData icon, String tip, int to, String key) =>
+              IconButton(
+                key: Key(key),
+                tooltip: tip,
+                visualDensity: VisualDensity.compact,
+                onPressed: to < -2 || to > 2
+                    ? null
+                    : () => s.setHijriAdjustment(to),
+                icon: Icon(icon, size: 20),
+              );
+          return Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Today: @date'.trParams({
+                    'date': HijriUtils.formatEnglish(today),
+                  }),
+                  key: const Key('hijri-preview'),
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(color: Rd.line(context)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    step(
+                      Icons.remove_rounded,
+                      'Earlier'.tr,
+                      adj - 1,
+                      'hijri-minus',
+                    ),
+                    SizedBox(
+                      width: 28,
+                      child: Text(
+                        adj > 0 ? '+$adj' : '$adj',
+                        key: const Key('hijri-adjustment'),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                    ),
+                    step(Icons.add_rounded, 'Later'.tr, adj + 1, 'hijri-plus'),
+                  ],
+                ),
+              ),
+            ],
+          );
+        }),
       ],
     );
   }
@@ -370,7 +649,6 @@ class _IntroSection extends StatelessWidget {
     );
   }
 }
-
 
 /// v1.2.0: the AI guide uses the reader's own free Groq API key. No key is
 /// built into the public APK; the key is kept only on this device.

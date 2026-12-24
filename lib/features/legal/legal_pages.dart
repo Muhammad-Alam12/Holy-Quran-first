@@ -9,6 +9,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/brand_mark.dart';
 import '../../core/widgets/ui_kit.dart';
 import '../../core/widgets/app_backdrop.dart';
+import 'legal_links.dart';
 
 /// A heading and its paragraphs on an information page.
 class InfoSection {
@@ -38,28 +39,30 @@ class InfoPage extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(title)),
-      body: AppBackdrop(child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-        children: [
-          if (intro != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
-              child: Text(intro!, style: theme.textTheme.bodyMedium),
-            ),
-          for (final s in sections)
-            SectionCard(
-              title: s.heading,
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-              children: [
-                for (var i = 0; i < s.paragraphs.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 10),
-                  Text(s.paragraphs[i], style: theme.textTheme.bodyMedium),
+      body: AppBackdrop(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+          children: [
+            if (intro != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+                child: Text(intro!, style: theme.textTheme.bodyMedium),
+              ),
+            for (final s in sections)
+              SectionCard(
+                title: s.heading,
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                children: [
+                  for (var i = 0; i < s.paragraphs.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 10),
+                    Text(s.paragraphs[i], style: theme.textTheme.bodyMedium),
+                  ],
                 ],
-              ],
-            ),
-          ?footer,
-        ],
-      ),),
+              ),
+            ?footer,
+          ],
+        ),
+      ),
     );
   }
 }
@@ -241,55 +244,57 @@ class ContactPage extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text('Contact Us'.tr)),
-      body: AppBackdrop(child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        children: [
-          Text(
-            'Suggestions, corrections to a text or translation, or a problem with the app: please write to us.'
-                .tr,
-            style: theme.textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 14),
-          AppCard(
-            child: Row(
-              children: [
-                Icon(
-                  Icons.mail_outline_rounded,
-                  color: theme.colorScheme.primary,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: SelectableText(
-                    AppInfo.contactEmail,
-                    key: const Key('contact-email'),
-                    textDirection: TextDirection.ltr,
-                    style: theme.textTheme.titleSmall,
-                  ),
-                ),
-              ],
+      body: AppBackdrop(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          children: [
+            Text(
+              'Suggestions, corrections to a text or translation, or a problem with the app: please write to us.'
+                  .tr,
+              style: theme.textTheme.bodyMedium,
             ),
-          ),
-          const SizedBox(height: 14),
-          AppButton(
-            label: 'Write an e-mail'.tr,
-            icon: Icons.send_rounded,
-            onPressed: writeEmail,
-          ),
-          const SizedBox(height: 10),
-          AppButton(
-            label: 'Copy e-mail address'.tr,
-            icon: Icons.copy_rounded,
-            secondary: true,
-            onPressed: copyEmail,
-          ),
-          const SizedBox(height: 14),
-          Text(
-            'When reporting a text, please mention its name and the line, and the app version (@version).'
-                .trParams({'version': AppInfo.version}),
-            style: theme.textTheme.bodySmall,
-          ),
-        ],
-      ),),
+            const SizedBox(height: 14),
+            AppCard(
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.mail_outline_rounded,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: SelectableText(
+                      AppInfo.contactEmail,
+                      key: const Key('contact-email'),
+                      textDirection: TextDirection.ltr,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            AppButton(
+              label: 'Write an e-mail'.tr,
+              icon: Icons.send_rounded,
+              onPressed: writeEmail,
+            ),
+            const SizedBox(height: 10),
+            AppButton(
+              label: 'Copy e-mail address'.tr,
+              icon: Icons.copy_rounded,
+              secondary: true,
+              onPressed: copyEmail,
+            ),
+            const SizedBox(height: 14),
+            Text(
+              'When reporting a text, please mention its name and the line, and the app version (@version).'
+                  .trParams({'version': AppInfo.version}),
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -297,12 +302,13 @@ class ContactPage extends StatelessWidget {
 /// Opens the system share sheet with a short message and the download link.
 Future<void> shareApp() => SharePlus.instance.share(
   ShareParams(
-    text: '@app: Holy Quran, duas, ziyarat, prayer times and Qibla, offline. Download: @url'
-        .trParams({
-          // Both scripts, so the name can be found whatever the reader uses.
-          'app': '${AppInfo.name} (${AppInfo.nameArabic})',
-          'url': AppInfo.downloadUrl,
-        }),
+    text:
+        '@app: Holy Quran, duas, ziyarat, prayer times and Qibla, offline. Download: @url'
+            .trParams({
+              // Both scripts, so the name can be found whatever the reader uses.
+              'app': '${AppInfo.name} (${AppInfo.nameArabic})',
+              'url': AppInfo.downloadUrl,
+            }),
   ),
 );
 
@@ -320,56 +326,58 @@ class AboutPage extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text('About'.tr)),
-      body: AppBackdrop(child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-        children: [
-          HeroPanel(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              children: [
-                const AppMark(size: 84),
-                const SizedBox(height: 10),
-                Text(
-                  L10n.appName,
-                  key: const Key('about-name'),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: Colors.white,
+      body: AppBackdrop(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+          children: [
+            HeroPanel(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  const AppMark(size: 84),
+                  const SizedBox(height: 10),
+                  Text(
+                    L10n.appName,
+                    key: const Key('about-name'),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: Colors.white,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  AppInfo.nameMeaning.tr,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: AppColors.goldLight,
+                  const SizedBox(height: 4),
+                  Text(
+                    AppInfo.nameMeaning.tr,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppColors.goldLight,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  appVersionLabel(),
-                  key: const Key('about-version'),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: Colors.white70,
+                  const SizedBox(height: 4),
+                  Text(
+                    appVersionLabel(),
+                    key: const Key('about-version'),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: Colors.white70,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            'A free companion for Shia Muslims: the Holy Quran with 15 translations, duas, ziyarat, Sahifa Sajjadiya, Nahj al-Balagha and al-Kafi, the Islamic calendar, the 14 Masumeen (a.s.), prayer times, Qibla and tasbeeh.'
-                .tr,
-            style: theme.textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Developer: @name'.trParams({'name': 'Muhammad Alam'.tr}),
-            style: theme.textTheme.bodySmall,
-          ),
-          const AboutLinks(includeAbout: false),
-        ],
-      ),),
+            const SizedBox(height: 14),
+            Text(
+              'A free companion for Shia Muslims: the Holy Quran with 15 translations, duas, ziyarat, Sahifa Sajjadiya, Nahj al-Balagha and al-Kafi, the Islamic calendar, the 14 Masumeen (a.s.), prayer times, Qibla and tasbeeh.'
+                  .tr,
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Developer: @name'.trParams({'name': 'Muhammad Alam'.tr}),
+              style: theme.textTheme.bodySmall,
+            ),
+            const AboutLinks(includeAbout: false),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -403,13 +411,15 @@ class AboutLinks extends StatelessWidget {
         link(
           Icons.privacy_tip_outlined,
           'Privacy Policy'.tr,
-          () => Get.to(() => const PrivacyPolicyPage()),
+          // v1.5.0: the Privacy Policy page linked from Firebase.
+          () => LegalLinks.open(LegalLink.privacy),
           const Key('link-privacy'),
         ),
         link(
           Icons.gavel_rounded,
           'Terms and Conditions'.tr,
-          () => Get.to(() => const TermsPage()),
+          // v1.5.0: the Terms & Conditions page linked from Firebase.
+          () => LegalLinks.open(LegalLink.terms),
           const Key('link-terms'),
         ),
         link(

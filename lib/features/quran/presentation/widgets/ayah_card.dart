@@ -5,14 +5,16 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../../../../core/utils/arabic_utils.dart';
 import '../../../../app/routes/app_routes.dart';
-import '../../../../core/widgets/ayah_number_badge.dart';
 import '../../../../core/services/tts_service.dart';
 import '../../../../core/widgets/speak_sheet.dart';
 import '../../domain/entities/ayah.dart';
 import '../../../../core/utils/script_text.dart';
 
-/// One ayah: actions row, Arabic (RTL, plain background), optional
-/// transliteration and translation.
+/// v1.5.0 (mushaf page): one ayah as a line of the manuscript page: the
+/// Arabic with a round gold end-of-ayah medallion, then (when shown) the
+/// transliteration and the numbered translation. Tapping the ayah selects
+/// it and shows its actions (listen, ask AI, bookmark, copy, share); a
+/// long press opens Listen directly.
 class AyahCard extends StatelessWidget {
   const AyahCard({
     super.key,
@@ -28,6 +30,8 @@ class AyahCard extends StatelessWidget {
     required this.onBookmark,
     required this.onCopy,
     required this.onShare,
+    this.isSelected = false,
+    this.onTap,
   });
 
   final Ayah ayah;
@@ -45,9 +49,12 @@ class AyahCard extends StatelessWidget {
   final VoidCallback onCopy;
   final VoidCallback onShare;
 
-  /// Long-press (or the speaker button): listen to the ayah, slowly or word
-  /// by word, or to its translation. For new learners.
-  void _openSpeak() => showSpeakSheet(
+  /// Selected (tapped): the ayah is tinted and shows its action row.
+  final bool isSelected;
+  final VoidCallback? onTap;
+
+  /// Listen to the ayah, slowly or word by word, or to its translation.
+  static void speak(Ayah ayah, String translationLangCode) => showSpeakSheet(
     title: '${'Ayah'.tr} ${ayah.key}',
     arabicForWords: ayah.arabic,
     copyText: [ayah.arabic, ayah.translation].whereType<String>().join('\n\n'),
@@ -76,139 +83,124 @@ class AyahCard extends StatelessWidget {
     ],
   );
 
-  void _askAi() => Get.toNamed(
+  static void askAi(Ayah ayah) => Get.toNamed(
     AppRoutes.aiChat,
     arguments: {
-      'prompt': 'Explain Quran @ref in simple words: its meaning, context and lessons.'
-          .trParams({'ref': ayah.key}),
+      'prompt':
+          'Explain Quran @ref in simple words: its meaning, context and lessons.'
+              .trParams({'ref': ayah.key}),
     },
   );
+
+  void _openSpeak() => speak(ayah, translationLangCode);
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final onSurface = theme.colorScheme.onSurface;
-    // Wider margins on tablets keep the Arabic line length comfortable.
     final wide = MediaQuery.sizeOf(context).width >= 600;
+    final tinted = isSelected || isHighlighted;
+    final translit =
+        showTransliteration && (ayah.transliteration?.isNotEmpty ?? false);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
+      onTap: onTap,
       onLongPress: _openSpeak,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 400),
-        margin: EdgeInsets.symmetric(horizontal: wide ? 20 : 12, vertical: 6),
-        padding: EdgeInsets.fromLTRB(wide ? 24 : 16, 8, wide ? 24 : 16, 18),
+        duration: const Duration(milliseconds: 300),
+        margin: EdgeInsets.symmetric(horizontal: wide ? 14 : 6, vertical: 2),
+        padding: EdgeInsets.fromLTRB(wide ? 18 : 10, 6, wide ? 18 : 10, 10),
         decoration: BoxDecoration(
-          color: isHighlighted
-              ? AppColors.accent.withValues(alpha: 0.12)
-              : theme.cardTheme.color,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isHighlighted
-                ? AppColors.accent.withValues(alpha: 0.6)
-                : theme.dividerColor,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.secondary.withValues(alpha: 0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
+          color: tinted
+              ? AppColors.accent.withValues(alpha: isSelected ? 0.14 : 0.10)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          border: Border(
+            bottom: BorderSide(
+              color: tinted
+                  ? AppColors.accent.withValues(alpha: 0.55)
+                  : Colors.transparent,
+              width: 2,
             ),
-          ],
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                AyahNumberBadge(number: ayah.number),
-                const Spacer(),
-                _Action(
-                  icon: Icons.volume_up_rounded,
-                  tooltip: 'Listen'.tr,
-                  onTap: _openSpeak,
-                ),
-                _Action(
-                  icon: Icons.auto_awesome_rounded,
-                  tooltip: 'Ask AI about this ayah'.tr,
-                  onTap: _askAi,
-                ),
-                _Action(
-                  icon: isBookmarked
-                      ? Icons.bookmark_rounded
-                      : Icons.bookmark_border_rounded,
-                  color: isBookmarked ? AppColors.accent : null,
-                  tooltip: 'Bookmark'.tr,
-                  onTap: onBookmark,
-                ),
-                _Action(
-                  icon: Icons.copy_rounded,
-                  tooltip: 'Copy'.tr,
-                  onTap: onCopy,
-                ),
-                _Action(
-                  icon: Icons.share_rounded,
-                  tooltip: 'Share'.tr,
-                  onTap: onShare,
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            // Quranic text exactly as provided; ayah-end marker is UI only.
+            // Quranic text exactly as provided; the medallion is UI only.
             Text.rich(
               TextSpan(
                 children: [
                   TextSpan(text: ayah.arabic),
-                  TextSpan(
-                    text: ' \u06DD${ArabicUtils.toArabicDigits(ayah.number)}',
-                    style: TextStyle(
-                      color: theme.colorScheme.primary,
-                      fontSize: arabicFontSize * 0.8,
+                  const TextSpan(text: ' '),
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: AyahMedallion(
+                      number: ayah.number,
+                      size: (arabicFontSize * 1.15).clamp(26.0, 46.0),
+                      bookmarked: isBookmarked,
                     ),
                   ),
                 ],
               ),
               textDirection: TextDirection.rtl,
-              textAlign: TextAlign.right,
+              textAlign: TextAlign.justify,
               style: AppFonts.quranStyle(
                 size: arabicFontSize,
                 color: onSurface,
               ),
             ),
-            if ((showTransliteration &&
-                    (ayah.transliteration?.isNotEmpty ?? false)) ||
-                showTranslation)
-              const _GoldRule(),
-            if (showTransliteration &&
-                (ayah.transliteration?.isNotEmpty ?? false)) ...[
+            if (translit) ...[
+              const SizedBox(height: 6),
               Text(
                 ayah.transliteration!,
                 style: TextStyle(
                   fontSize: translationFontSize - 1,
                   fontStyle: FontStyle.italic,
                   height: 1.5,
-                  color: theme.colorScheme.primary,
+                  color: AppColors.goldDeep,
                 ),
               ),
             ],
             if (showTranslation) ...[
-              if (showTransliteration &&
-                  (ayah.transliteration?.isNotEmpty ?? false))
-                const SizedBox(height: 10),
+              const SizedBox(height: 6),
               if (ayah.translation?.isNotEmpty ?? false)
-                MixedScriptText(
-                  ayah.translation!,
-                  base: translationLangCode == 'ur'
-                      ? ScriptKind.urdu
-                      : ScriptKind.other,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   textDirection: translationIsRtl
                       ? TextDirection.rtl
                       : TextDirection.ltr,
-                  textAlign: TextAlign.start,
-                  style: AppFonts.translationStyle(
-                    translationLangCode,
-                    size: translationFontSize,
-                    color: onSurface.withValues(alpha: 0.85),
-                  ),
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        '${ayah.number}',
+                        style: TextStyle(
+                          fontSize: translationFontSize - 3,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.goldDeep,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: MixedScriptText(
+                        ayah.translation!,
+                        base: translationLangCode == 'ur'
+                            ? ScriptKind.urdu
+                            : ScriptKind.other,
+                        textDirection: translationIsRtl
+                            ? TextDirection.rtl
+                            : TextDirection.ltr,
+                        textAlign: TextAlign.start,
+                        style: AppFonts.translationStyle(
+                          translationLangCode,
+                          size: translationFontSize,
+                          color: onSurface.withValues(alpha: 0.85),
+                        ),
+                      ),
+                    ),
+                  ],
                 )
               else
                 Text(
@@ -221,6 +213,48 @@ class AyahCard extends StatelessWidget {
                   ),
                 ),
             ],
+            AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              child: !isSelected
+                  ? const SizedBox(width: double.infinity)
+                  : Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Wrap(
+                        key: Key('ayah-actions-${ayah.key}'),
+                        alignment: WrapAlignment.center,
+                        children: [
+                          _Action(
+                            icon: Icons.volume_up_rounded,
+                            tooltip: 'Listen'.tr,
+                            onTap: _openSpeak,
+                          ),
+                          _Action(
+                            icon: Icons.auto_awesome_rounded,
+                            tooltip: 'Ask AI about this ayah'.tr,
+                            onTap: () => askAi(ayah),
+                          ),
+                          _Action(
+                            icon: isBookmarked
+                                ? Icons.bookmark_rounded
+                                : Icons.bookmark_border_rounded,
+                            color: isBookmarked ? AppColors.accent : null,
+                            tooltip: 'Bookmark'.tr,
+                            onTap: onBookmark,
+                          ),
+                          _Action(
+                            icon: Icons.copy_rounded,
+                            tooltip: 'Copy'.tr,
+                            onTap: onCopy,
+                          ),
+                          _Action(
+                            icon: Icons.share_rounded,
+                            tooltip: 'Share'.tr,
+                            onTap: onShare,
+                          ),
+                        ],
+                      ),
+                    ),
+            ),
           ],
         ),
       ),
@@ -228,37 +262,55 @@ class AyahCard extends StatelessWidget {
   }
 }
 
-/// Thin gold rule with a centre diamond between the Arabic and its
-/// translation.
-class _GoldRule extends StatelessWidget {
-  const _GoldRule();
+/// Round gold end-of-ayah medallion with the number in Arabic digits.
+class AyahMedallion extends StatelessWidget {
+  const AyahMedallion({
+    super.key,
+    required this.number,
+    this.size = 32,
+    this.bookmarked = false,
+  });
+  final int number;
+  final double size;
+  final bool bookmarked;
 
   @override
   Widget build(BuildContext context) {
-    final line = Expanded(
-      child: Container(
-        height: 1,
-        color: AppColors.accent.withValues(alpha: 0.35),
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: bookmarked
+            ? AppColors.accent.withValues(alpha: 0.25)
+            : Colors.transparent,
+        border: Border.all(color: AppColors.accent, width: 2),
       ),
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        children: [
-          line,
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Transform.rotate(
-              angle: 0.785398,
-              child: Container(
-                width: 5,
-                height: 5,
-                color: AppColors.accent.withValues(alpha: 0.8),
+      child: Container(
+        margin: const EdgeInsets.all(2),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: AppColors.accent.withValues(alpha: 0.5),
+            width: 0.8,
+          ),
+        ),
+        alignment: Alignment.center,
+        child: FittedBox(
+          child: Padding(
+            padding: const EdgeInsets.all(3),
+            child: Text(
+              ArabicUtils.toArabicDigits(number),
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                fontFamily: AppFonts.arabic,
+                fontSize: size * 0.45,
+                height: 1.1,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ),
-          line,
-        ],
+        ),
       ),
     );
   }

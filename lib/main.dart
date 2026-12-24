@@ -18,6 +18,7 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/app_typography.dart';
 import 'features/alarms/custom_alarm_service.dart';
 import 'features/calendar/calendar.dart';
+import 'features/legal/legal_links.dart';
 import 'features/library/library.dart';
 import 'features/prayer/location_service.dart';
 import 'features/prayer/prayer_service.dart';
@@ -34,6 +35,9 @@ Future<void> main() async {
   GoogleFonts.config.allowRuntimeFetching = false;
   // v1.3.1: independent start-up work runs in parallel (it used to run one
   // step after another) while the native splash is on screen.
+  // v1.5.0 (Android 15 edge-to-edge): draw behind transparent system
+  // bars on every Android version; screens pad themselves with the insets.
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final orientation = SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
@@ -71,7 +75,11 @@ Future<void> main() async {
 
   // FIRST v1.1.0 deferred init: Firebase, ad config and the Mobile Ads SDK
   // start after the first frame instead of blocking it.
-  WidgetsBinding.instance.addPostFrameCallback((_) => AppBootstrap.start());
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    AppBootstrap.start();
+    // v1.5.0: keep the Firebase legal links for offline use.
+    AppBootstrap.ready.then((_) => LegalLinks.remember());
+  });
 
   runApp(const ShiaCompanionApp());
 
@@ -145,10 +153,32 @@ class _ShiaCompanionAppState extends State<ShiaCompanionApp>
         initialBinding: InitialBinding(),
         // v1.3.1: a short branded splash, then the introduction on the first
         // launch or Home.
+        // v1.5.0: transparent status / navigation bars with icons that
+        // match the theme (screens with an AppBar set their own).
+        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: edgeToEdgeStyle(Theme.of(context).brightness),
+          child: child ?? const SizedBox.shrink(),
+        ),
         initialRoute: AppRoutes.splash,
         getPages: AppPages.pages,
         defaultTransition: Transition.cupertino,
       );
     });
   }
+}
+
+/// Transparent system bars for edge-to-edge drawing, with dark icons on the
+/// light theme and light icons on the dark one.
+SystemUiOverlayStyle edgeToEdgeStyle(Brightness theme) {
+  final dark = theme == Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: const Color(0x00000000),
+    systemNavigationBarColor: const Color(0x00000000),
+    systemNavigationBarContrastEnforced: false,
+    statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+    statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+    systemNavigationBarIconBrightness: dark
+        ? Brightness.light
+        : Brightness.dark,
+  );
 }

@@ -3,7 +3,6 @@ import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
-import 'package:hijri/hijri_calendar.dart';
 
 import '../../core/services/notification_service.dart';
 import '../../core/services/settings_service.dart';
@@ -415,9 +414,7 @@ class PrayerService extends GetxService with WidgetsBindingObserver {
       for (final y in [todayH.hYear, todayH.hYear + 1]) {
         DateTime g;
         try {
-          g = HijriCalendar()
-              .hijriToGregorian(y, e.month, e.day)
-              .subtract(Duration(days: adj));
+          g = HijriUtils.toGregorian(y, e.month, e.day, adjustment: adj);
         } catch (_) {
           continue;
         }

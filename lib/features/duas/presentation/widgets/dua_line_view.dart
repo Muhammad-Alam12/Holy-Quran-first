@@ -20,7 +20,14 @@ class DuaLineView extends StatelessWidget {
     required this.translationMode,
     this.showArabic = true,
     this.showMissingNote = true,
+    this.flat = false,
+    this.active = false,
   });
+
+  /// v1.5.0 timeline reader: no card (the timeline draws the line number);
+  /// [active] tints the line being read.
+  final bool flat;
+  final bool active;
 
   /// Off when the whole text has no Urdu (the reader says so once).
   final bool showMissingNote;
@@ -180,61 +187,78 @@ class DuaLineView extends StatelessWidget {
       onLongPress: openSpeak,
       child: Container(
         key: const Key('dua-line-card'),
-        margin: EdgeInsets.symmetric(horizontal: wide ? 20 : 12, vertical: 7),
-        padding: EdgeInsets.fromLTRB(wide ? 24 : 16, 12, wide ? 24 : 16, 20),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color.alphaBlend(
-                theme.colorScheme.primary.withValues(alpha: 0.045),
-                theme.cardTheme.color ?? theme.colorScheme.surface,
+        margin: flat
+            ? const EdgeInsets.symmetric(vertical: 4)
+            : EdgeInsets.symmetric(horizontal: wide ? 20 : 12, vertical: 7),
+        padding: flat
+            ? const EdgeInsets.fromLTRB(14, 8, 14, 12)
+            : EdgeInsets.fromLTRB(wide ? 24 : 16, 12, wide ? 24 : 16, 20),
+        decoration: flat
+            ? BoxDecoration(
+                color: active
+                    ? AppColors.accent.withValues(alpha: 0.13)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(18),
+              )
+            : BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color.alphaBlend(
+                      theme.colorScheme.primary.withValues(alpha: 0.045),
+                      theme.cardTheme.color ?? theme.colorScheme.surface,
+                    ),
+                    theme.cardTheme.color ?? theme.colorScheme.surface,
+                  ],
+                  stops: const [0, 0.45],
+                ),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: theme.dividerColor.withValues(alpha: 0.55),
+                ),
+                boxShadow: AppShadows.soft(context),
               ),
-              theme.cardTheme.color ?? theme.colorScheme.surface,
-            ],
-            stops: const [0, 0.45],
-          ),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: theme.dividerColor.withValues(alpha: 0.55)),
-          boxShadow: AppShadows.soft(context),
-        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                if (line.number != null) _LineNumber(line.number!),
-                if (line.heading != null) ...[
-                  if (line.number != null) const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      line.headingText!,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.w700,
+            if (!flat || active || line.heading != null)
+              Row(
+                children: [
+                  if (line.number != null && !flat) _LineNumber(line.number!),
+                  if (line.heading != null) ...[
+                    if (line.number != null) const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        line.headingText!,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                  ),
-                ] else
-                  const Spacer(),
-                Container(
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.06),
-                    borderRadius: BorderRadius.circular(40),
-                  ),
-                  child: IconButton(
-                    tooltip: 'Listen'.tr,
-                    visualDensity: VisualDensity.compact,
-                    iconSize: 20,
-                    color: theme.colorScheme.primary,
-                    onPressed: openSpeak,
-                    icon: const Icon(Icons.play_circle_fill_rounded),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
+                  ] else
+                    const Spacer(),
+                  if (!flat || active)
+                    Container(
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: 0.06,
+                        ),
+                        borderRadius: BorderRadius.circular(40),
+                      ),
+                      child: IconButton(
+                        tooltip: 'Listen'.tr,
+                        visualDensity: VisualDensity.compact,
+                        iconSize: 20,
+                        color: theme.colorScheme.primary,
+                        onPressed: openSpeak,
+                        icon: const Icon(Icons.play_circle_fill_rounded),
+                      ),
+                    ),
+                ],
+              ),
+            SizedBox(height: flat ? 4 : 14),
             if (showArabic || (!showEn && !showUr))
               SelectableText(
                 line.arabic!,
@@ -243,18 +267,18 @@ class DuaLineView extends StatelessWidget {
                 textAlign: TextAlign.right,
                 // Same size, line height and colour as the Quran reader;
                 // the dua keeps its own (non-Quranic) Arabic face.
-                style: AppFonts.quranStyle(
-                  size: arabicSize,
-                  color: onSurface,
-                ).copyWith(
-                  fontFamily: AppFonts.arabic,
-                  // FIRST v1.3.0: Arabic/Urdu fallback chain and shaping
-                  // locale for duas typed with Urdu letters.
-                  fontFamilyFallback: AppFonts.arabicFallback,
-                  locale: AppFonts.arabicLocale,
-                ),
+                style: AppFonts.quranStyle(size: arabicSize, color: onSurface)
+                    .copyWith(
+                      fontFamily: AppFonts.arabic,
+                      // FIRST v1.3.0: Arabic/Urdu fallback chain and shaping
+                      // locale for duas typed with Urdu letters.
+                      fontFamilyFallback: AppFonts.arabicFallback,
+                      locale: AppFonts.arabicLocale,
+                    ),
               ),
-            if ((showArabic || (!showEn && !showUr)) && hasTranslationBlock)
+            if ((showArabic || (!showEn && !showUr)) &&
+                hasTranslationBlock &&
+                !flat)
               const _GoldRule(),
             if (showTransliteration && line.transliteration != null) ...[
               const SizedBox(height: 8),
@@ -264,13 +288,14 @@ class DuaLineView extends StatelessWidget {
                   fontSize: translationSize - 1,
                   fontStyle: FontStyle.italic,
                   height: 1.5,
-                  color: theme.colorScheme.primary,
+                  color: flat ? AppColors.goldDeep : theme.colorScheme.primary,
                 ),
               ),
             ],
             if (showEn) ...[
               const SizedBox(height: 8),
               _TranslationBox(
+                flat: flat,
                 child: Text(
                   line.english!,
                   style: AppFonts.englishReadingStyle(
@@ -304,6 +329,7 @@ class DuaLineView extends StatelessWidget {
             if (showUr) ...[
               const SizedBox(height: 8),
               _TranslationBox(
+                flat: flat,
                 // FIRST v1.3.0: Arabic quoted inside the Urdu keeps its
                 // own face.
                 child: MixedScriptText(
@@ -375,12 +401,14 @@ class _LineNumber extends StatelessWidget {
 /// Translation on a soft tonal panel with an accent bar at its start (as
 /// in the Quran reader).
 class _TranslationBox extends StatelessWidget {
-  const _TranslationBox({required this.child});
+  const _TranslationBox({required this.child, this.flat = false});
   final Widget child;
+  final bool flat;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    if (flat) return child;
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.primary.withValues(alpha: 0.05),

@@ -7,6 +7,7 @@ import 'package:hijri/hijri_calendar.dart';
 
 import '../../core/constants/asset_paths.dart';
 import '../../core/i18n/l10n.dart';
+import '../../core/utils/hijri_utils.dart';
 import '../../core/theme/app_colors.dart';
 
 class ShiaEvent {
@@ -107,6 +108,7 @@ class CalendarService extends GetxService {
     HijriCalendar today, {
     int count = 3,
     int adjustment = 0,
+    DateTime? now,
   }) {
     final out = <(ShiaEvent, int)>[];
     final todayKey = today.hMonth * 100 + today.hDay;
@@ -120,19 +122,18 @@ class CalendarService extends GetxService {
       final year = (e.month * 100 + e.day >= todayKey)
           ? today.hYear
           : today.hYear + 1;
-      final g = HijriCalendar()
-          .hijriToGregorian(year, e.month, e.day)
-          .subtract(Duration(days: adjustment));
-      final now = DateTime.now();
-      final days = DateTime(
-        g.year,
-        g.month,
-        g.day,
-      ).difference(DateTime(now.year, now.month, now.day)).inDays;
+      // v1.5.0 fix: calendar-day arithmetic (was off by one day after a
+      // spring daylight-saving change).
+      final g = HijriUtils.toGregorian(
+        year,
+        e.month,
+        e.day,
+        adjustment: adjustment,
+      );
+      final days = HijriUtils.daysBetween(now ?? DateTime.now(), g);
       out.add((e, days));
       if (out.length >= count) break;
     }
     return out;
   }
 }
-
