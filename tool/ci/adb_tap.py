@@ -2,7 +2,7 @@
 """CI only: tap the first on-screen element whose text or content-desc
 matches a regex (Flutter exposes its semantics to uiautomator).
 Usage: adb_tap.py REGEX [--dump-only]. Exit 1 when nothing matches."""
-import re, subprocess, sys
+import html, re, subprocess, sys
 
 def dump():
     subprocess.run(["adb", "shell", "uiautomator", "dump", "/sdcard/ui.xml"],
@@ -19,7 +19,9 @@ for node in re.finditer(r"<node [^>]*>", xml):
     n = node.group(0)
     text = (re.search(r' text="([^"]*)"', n) or [None, ""])[1]
     desc = (re.search(r' content-desc="([^"]*)"', n) or [None, ""])[1]
-    label = f"{text} {desc}".strip()
+    # uiautomator escapes '&', quotes and newlines (&amp; &#10;): match the
+    # real text, so "Lives & ziyarat" and multi-line labels are found.
+    label = html.unescape(f"{text} {desc}").strip()
     if label and pat.search(label):
         b = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n)
         if not b:
@@ -30,6 +32,6 @@ for node in re.finditer(r"<node [^>]*>", xml):
         subprocess.run(["adb", "shell", "input", "tap", str(x), str(y)])
         sys.exit(0)
 print(f"no element matching /{sys.argv[1]}/ on screen")
-labels = re.findall(r'(?:text|content-desc)="([^"]+)"', xml)
+labels = [html.unescape(l) for l in re.findall(r'(?:text|content-desc)="([^"]+)"', xml)]
 print("visible labels:", [l[:40] for l in labels][:40])
 sys.exit(1)

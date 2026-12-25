@@ -61,7 +61,27 @@ shot() { dismiss_ad; sleep 2; adb exec-out screencap -p > "$OUT/screens/$1.png" 
   python3 tool/ci/adb_tap.py x --dump-only > "$OUT/ui_$1.xml" 2>/dev/null || true; }
 tap() { python3 tool/ci/adb_tap.py "$1" || true; sleep $(( ${2:-4} * F )); dismiss_ad; }
 swipe_up() { adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; sleep $((2 * F)); }
-back() { adb shell input keyevent KEYCODE_BACK; sleep $((3 * F)); dismiss_ad; }
+swipe_down() { adb shell input swipe $((W/2)) $((H/3)) $((W/2)) $((H*5/6)) 300; sleep $((1 * F)); }
+# The app is in front; if a Back left it (e.g. Back on Home), open it again.
+ensure_app() {
+  if ! top_activity | grep -q "$PKG"; then
+    echo "app not in front -> relaunch"
+    adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
+    sleep $((8 * F)); dismiss_ad
+  fi
+}
+back() { adb shell input keyevent KEYCODE_BACK; sleep $((3 * F)); dismiss_ad; ensure_app; }
+# Home tab, scrolled back to the top (Home keeps its scroll offset).
+home_top() { ensure_app; tap '^Home$' 4; for _ in 1 2 3 4 5; do swipe_down; done; }
+# Tap REGEX, scrolling down the page up to N times until it is on screen.
+find_tap() {
+  ensure_app
+  for _ in $(seq 0 ${3:-4}); do
+    if python3 tool/ci/adb_tap.py "$1"; then sleep $(( ${2:-4} * F )); dismiss_ad; return 0; fi
+    swipe_up
+  done
+  return 1
+}
 
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1
 sleep $((20 * F)); adb exec-out screencap -p > "$OUT/screens/00_after_launch.png" || true
@@ -91,60 +111,58 @@ tap '^More$' 8
 shot 07_settings
 swipe_up
 shot 07b_settings_scrolled
-# Islamic calendar: Home's Hijri date opens it.
-tap '^Home$' 6
-tap '14[4-5][0-9]|Islamic calendar' 8
+# Islamic calendar: Home's "Islamic calendar" tile.
+home_top
+find_tap 'Islamic calendar' 8 4
 shot 08_calendar
 # v1.5.1: the Hijri adjustment sheet from the calendar, then the events.
-tap 'Hijri date adjustment' 5
+find_tap 'Hijri date adjustment' 5 0
 shot 08b_calendar_adjust_sheet
 back
 swipe_up
 shot 08c_calendar_events
 back
 # v1.5.1: Qibla through the dock (no location yet -> set it by GPS).
+ensure_app
 tap '^Qibla$' 8
 shot 11_qibla_no_location
-tap 'Use my current location' 12
+find_tap 'Use my current location' 12 2
 shot 11b_qibla
 swipe_up
 shot 11c_qibla_scrolled
-# v1.5.1: Tasbih from Home's Explore tile; count a few, then the list.
-tap '^Home$' 6
-swipe_up
-tap '^Tasbih($|\s)|Tasbeeh' 8
+# v1.5.1: Tasbih from Home's tile; count a few, then the list.
+home_top
+find_tap 'Tasbih' 8 4
 shot 12_tasbih
 tap 'Tap to count' 1; tap 'Tap to count' 1; tap 'Tap to count' 1
 shot 12b_tasbih_counted
 swipe_up
 shot 12c_tasbih_custom_list
 back
-# v1.5.1: screens with the shared mihrab app bar.
-tap '^Home$' 6
-tap 'Prayer times|Prayer Times|Next prayer' 8
+# v1.5.1: screens with the shared mihrab app bar (Home tiles).
+home_top
+find_tap 'Prayer times' 8 6
 shot 13_prayer_times
 back
-tap '^Home$' 6
-swipe_up
-tap "A'maal of|A'mal of" 8
+home_top
+find_tap "A'maal of|A'mal of" 8 4
 shot 14_amal_month
 back
-tap '^Home$' 6
-swipe_up; swipe_up
-tap 'Lives & ziyarat|14 Masumeen|Masumeen' 8
+home_top
+find_tap '14 Masumeen|Lives & ziyarat' 8 4
 shot 15_masumeen
 back
-tap '^Home$' 6
-swipe_up; swipe_up
-tap 'Books & sermons|Islamic Library|Library' 8
+home_top
+find_tap 'Books & sermons|^Library' 8 6
 shot 16_library
 back
+ensure_app
 tap '^More$' 8
-swipe_up; swipe_up
-tap '^About' 8
+find_tap '^About(\n|$)' 8 6
 shot 17_about
 back
 # Third-tap interstitial rule: three more dock taps.
+ensure_app
 tap '^Duas$' 4; tap '^Home$' 4; tap '^Quran$' 4
 adb exec-out screencap -p > "$OUT/screens/09_after_third_tap.png" || true
 dismiss_ad
