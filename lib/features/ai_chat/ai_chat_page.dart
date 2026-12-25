@@ -7,6 +7,7 @@ import '../../core/theme/app_fonts.dart';
 import '../../core/widgets/speak_sheet.dart';
 import 'ai_chat_controller.dart';
 import 'groq_service.dart';
+import '../../core/widgets/mihrab_kit.dart';
 
 class AiChatPage extends StatelessWidget {
   const AiChatPage({super.key});
@@ -16,7 +17,7 @@ class AiChatPage extends StatelessWidget {
     final c = Get.put(AiChatController());
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
+      appBar: RdAppBar(
         titleSpacing: 8,
         title: Row(
           children: [

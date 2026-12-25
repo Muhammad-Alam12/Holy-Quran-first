@@ -10,6 +10,7 @@ import '../../core/widgets/brand_mark.dart';
 import '../../core/widgets/ui_kit.dart';
 import '../../core/widgets/app_backdrop.dart';
 import 'legal_links.dart';
+import '../../core/widgets/mihrab_kit.dart';
 
 /// A heading and its paragraphs on an information page.
 class InfoSection {
@@ -38,7 +39,7 @@ class InfoPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: RdAppBar(title: Text(title)),
       body: AppBackdrop(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
@@ -243,7 +244,7 @@ class ContactPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text('Contact Us'.tr)),
+      appBar: RdAppBar(title: Text('Contact Us'.tr)),
       body: AppBackdrop(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
@@ -325,7 +326,7 @@ class AboutPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text('About'.tr)),
+      appBar: RdAppBar(title: Text('About'.tr)),
       body: AppBackdrop(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),

@@ -12,6 +12,7 @@ import '../../core/widgets/ui_kit.dart';
 import '../duas/data/dua_models.dart';
 import '../duas/presentation/controllers/duas_controller.dart';
 import '../../core/widgets/app_backdrop.dart';
+import '../../core/widgets/mihrab_kit.dart';
 
 /// One library text listed under a Masoom, with the reason it is there.
 class MasumText {
@@ -210,7 +211,7 @@ class ByMasumPage extends StatelessWidget {
     if (key != null) {
       final name = L10n.maybe(DuaMeta.masumNames[key]) ?? key;
       return Scaffold(
-        appBar: AppBar(title: Text(name)),
+        appBar: RdAppBar(title: Text(name)),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
           children: [MasumTextsSection(masumKey: key)],
@@ -219,7 +220,7 @@ class ByMasumPage extends StatelessWidget {
     }
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text('Duas & ziyarat by Masoom'.tr)),
+      appBar: RdAppBar(title: Text('Duas & ziyarat by Masoom'.tr)),
       body: AppBackdrop(banner: true, child: FutureBuilder<Map<String, List<MasumText>>>(
         future: MasumContent.load(),
         builder: (context, snap) {

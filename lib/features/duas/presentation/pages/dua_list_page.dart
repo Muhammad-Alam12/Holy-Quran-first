@@ -7,6 +7,7 @@ import '../widgets/dua_tile.dart';
 import '../../../../core/i18n/l10n.dart';
 import '../../../../core/widgets/ui_kit.dart';
 import '../../../../core/widgets/app_backdrop.dart';
+import '../../../../core/widgets/mihrab_kit.dart';
 
 /// A category of the library, or the favourites list.
 class DuaListPage extends GetView<DuasController> {
@@ -30,7 +31,7 @@ class DuaListPage extends GetView<DuasController> {
         ? 'Favourites'.tr
         : DuaCategory.byKey(category).title.tr;
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: RdAppBar(title: Text(title)),
       body: AppBackdrop(banner: true, child: Obx(() {
         if (controller.isLoading.value) {
           return const LoadingView();

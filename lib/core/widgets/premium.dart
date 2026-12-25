@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import 'islamic_pattern.dart';
+import 'mihrab_kit.dart';
 
 /// Emerald & gold "premium" building blocks, ported from the redesign
 /// (feature/premium-ui-content-audit) onto the v0.2.8 app. They only
@@ -30,7 +31,8 @@ class GoldDiamond extends StatelessWidget {
   );
 }
 
-/// Rounded card with hairline border and press ripple.
+/// Rounded card with hairline border and press ripple. v1.5.1: drawn as
+/// the redesign's [RdCard].
 class PremiumCard extends StatelessWidget {
   const PremiumCard({
     super.key,
@@ -47,33 +49,14 @@ class PremiumCard extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) {
-    final radius = Theme.of(context).cardTheme.shape is RoundedRectangleBorder
-        ? (Theme.of(context).cardTheme.shape! as RoundedRectangleBorder)
-              .borderRadius
-        : BorderRadius.circular(20);
-    return Padding(
-      padding: margin,
-      child: DecoratedBox(
-        // v1.3.0: soft warm elevation under every card.
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          boxShadow: AppShadows.soft(context),
-        ),
-        child: Card(
-          color: color,
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(padding: padding, child: child),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: margin,
+    child: RdCard(onTap: onTap, color: color, padding: padding, child: child),
+  );
 }
 
-/// Emerald hero panel with the geometric pattern and a soft shadow.
+/// Espresso hero panel (v1.5.1: with a gold mihrab outline instead of the
+/// old corner arch) and a soft shadow.
 class HeroPanel extends StatelessWidget {
   const HeroPanel({
     super.key,
@@ -99,8 +82,17 @@ class HeroPanel extends StatelessWidget {
       child: PatternedPanel(
         borderRadius: radius,
         padding: padding,
-        showArch: showArch,
-        child: child,
+        showArch: false,
+        child: showArch
+            ? CustomPaint(
+                painter: MihrabOutlinePainter(
+                  color: AppColors.goldLight.withValues(alpha: 0.18),
+                  shoulder: 0.35,
+                  stroke: 1,
+                ),
+                child: child,
+              )
+            : child,
       ),
     );
   }

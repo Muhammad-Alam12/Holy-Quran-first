@@ -14,6 +14,7 @@ import '../../core/widgets/ui_kit.dart';
 import 'masum_content.dart';
 import '../../core/utils/script_text.dart';
 import '../../core/widgets/app_backdrop.dart';
+import '../../core/widgets/mihrab_kit.dart';
 
 /// One of the 14 Masumeen (a). All values come from the sourced JSON.
 class Masum {
@@ -82,7 +83,7 @@ class MasumeenPage extends StatelessWidget {
     final c = Get.put(MasumeenController());
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text('14 Masumeen (a)'.tr)),
+      appBar: RdAppBar(title: Text('14 Masumeen (a)'.tr)),
       body: AppBackdrop(banner: true, child: Obx(() {
         if (c.isLoading.value) {
           return const LoadingView();
@@ -166,7 +167,7 @@ class MasumDetailPage extends StatelessWidget {
       ('Years of Imamate'.tr, m.years('imamate_years')),
     ];
     return Scaffold(
-      appBar: AppBar(
+      appBar: RdAppBar(
         title: Text(m.name),
         actions: [
           // v1.6.0: listen to the biography (English / Urdu, pure voice)

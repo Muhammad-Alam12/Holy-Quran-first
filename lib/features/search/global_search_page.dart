@@ -14,6 +14,7 @@ import '../quran/domain/entities/ayah_search_result.dart';
 import '../quran/domain/repositories/quran_repository.dart';
 import 'text_search_service.dart';
 import '../../core/widgets/app_backdrop.dart';
+import '../../core/widgets/mihrab_kit.dart';
 
 enum SearchFilter { all, quran, duas, library }
 
@@ -97,7 +98,7 @@ class GlobalSearchPage extends StatelessWidget {
       Get.find<SettingsService>().translationLang.value,
     );
     return Scaffold(
-      appBar: AppBar(title: Text('Search everything'.tr)),
+      appBar: RdAppBar(title: Text('Search everything'.tr)),
       body: AppBackdrop(child: Column(
         children: [
           Padding(

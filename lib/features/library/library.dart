@@ -18,6 +18,7 @@ import '../../core/widgets/ui_kit.dart';
 import '../duas/presentation/widgets/dua_settings_sheet.dart';
 import '../../core/utils/script_text.dart';
 import '../../core/widgets/app_backdrop.dart';
+import '../../core/widgets/mihrab_kit.dart';
 
 // ---------------------------------------------------------------- models --
 
@@ -410,7 +411,7 @@ class LibraryHomePage extends StatelessWidget {
       ),
     );
     return Scaffold(
-      appBar: AppBar(title: Text('Islamic Library'.tr)),
+      appBar: RdAppBar(title: Text('Islamic Library'.tr)),
       body: AppBackdrop(banner: true, child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -482,7 +483,7 @@ class NahjPage extends StatelessWidget {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
-        appBar: AppBar(
+        appBar: RdAppBar(
           title: Text('Nahj al-Balagha'.tr),
           bottom: TabBar(
             tabs: [
@@ -609,7 +610,7 @@ class NahjItemPage extends StatelessWidget {
     final lib = Get.find<LibraryService>();
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
+      appBar: RdAppBar(
         title: Text(LibraryService.itemLabel(item.part, item.number)),
         actions: [
           Obx(() {
@@ -706,7 +707,7 @@ class KafiPage extends StatelessWidget {
     final lib = Get.find<LibraryService>();
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text('Al-Kafi'.tr)),
+      appBar: RdAppBar(title: Text('Al-Kafi'.tr)),
       body: AppBackdrop(banner: true, child: _loading<List<(int, List<KafiChapter>)>>(
         lib.kafi(),
         (vols) => ListView(
@@ -772,7 +773,7 @@ class KafiChapterPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: RdAppBar(
         title: Text(
           chapter.displayTitle,
           maxLines: 1,
@@ -905,7 +906,7 @@ class LibrarySavedPage extends StatelessWidget {
     final lib = Get.find<LibraryService>();
     final duas = Get.find<DuasController>();
     return Scaffold(
-      appBar: AppBar(title: Text('My saved items'.tr)),
+      appBar: RdAppBar(title: Text('My saved items'.tr)),
       body: AppBackdrop(child: Obx(() {
         final favs = duas.favourites.toList();
         final bms = lib.bookmarks.toList();
@@ -995,7 +996,7 @@ class _BookmarkTile extends StatelessWidget {
                 if (h != null) {
                   Get.to(
                     () => Scaffold(
-                      appBar: AppBar(title: Text(h.reference)),
+                      appBar: RdAppBar(title: Text(h.reference)),
                       body: ListView(
                         padding: const EdgeInsets.all(12),
                         children: [HadithCard(hadith: h)],

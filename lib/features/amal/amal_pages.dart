@@ -15,6 +15,7 @@ import '../duas/presentation/widgets/dua_line_view.dart';
 import 'amal_data.dart';
 import '../../core/utils/script_text.dart';
 import '../../core/widgets/app_backdrop.dart';
+import '../../core/widgets/mihrab_kit.dart';
 
 /// Current Hijri month (with the user's moon-sighting adjustment).
 int currentHijriMonth() {
@@ -34,7 +35,7 @@ class AmalMonthsPage extends StatelessWidget {
     final theme = Theme.of(context);
     final now = currentHijriMonth();
     return Scaffold(
-      appBar: AppBar(title: Text('A\'mal of the months'.tr)),
+      appBar: RdAppBar(title: Text('A\'mal of the months'.tr)),
       body: AppBackdrop(banner: true, child: Obx(() {
         if (c.isLoading.value) return const LoadingView();
         if (c.error.value != null) {
@@ -115,7 +116,7 @@ class AmalMonthPage extends StatelessWidget {
     return Obx(() {
       final m = c.months.firstWhereOrNull((x) => x.month == month);
       return Scaffold(
-        appBar: AppBar(
+        appBar: RdAppBar(
           title: Text(
             m == null
                 ? 'A\'mal of the months'.tr
@@ -225,12 +226,12 @@ class AmalEntryPage extends StatelessWidget {
     final s = Get.find<SettingsService>();
     return Obx(() {
       if (c.isLoading.value) {
-        return Scaffold(appBar: AppBar(), body: const LoadingView());
+        return Scaffold(appBar: RdAppBar(), body: const LoadingView());
       }
       final e = id == null ? null : AmalRepository.byId(id);
       if (e == null) {
         return Scaffold(
-          appBar: AppBar(),
+          appBar: RdAppBar(),
           body: EmptyState(message: 'Nothing here yet.'.tr),
         );
       }
@@ -239,7 +240,7 @@ class AmalEntryPage extends StatelessWidget {
           : null;
       final steps = e.steps;
       return Scaffold(
-        appBar: AppBar(
+        appBar: RdAppBar(
           title: Text(e.title),
           actions: [
             // v1.6.0: listen to the whole a'mal (recited Arabic with the

@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../core/services/settings_service.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/ui_kit.dart';
+import '../../core/widgets/mihrab_kit.dart';
 
 /// Sample texts shown under each font choice.
 class TypographyPreview {
@@ -26,7 +27,7 @@ class TypographyPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Get.find<SettingsService>();
     return Scaffold(
-      appBar: AppBar(title: Text('Fonts & text size'.tr)),
+      appBar: RdAppBar(title: Text('Fonts & text size'.tr)),
       body: Obx(() {
         final t = AppTypography.fromSettings();
         final theme = Theme.of(context);

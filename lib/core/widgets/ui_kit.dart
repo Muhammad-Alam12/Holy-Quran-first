@@ -549,8 +549,8 @@ class SheetSurface extends StatelessWidget {
   }
 }
 
-/// The app's standard card: surface colour, hairline border, rounded
-/// corners from the theme; optional tap with ink.
+/// The app's standard card. v1.5.1: drawn as the redesign's [RdCard]
+/// (parchment card, hairline border, soft warm shadow, 22 dp corners).
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -568,27 +568,10 @@ class AppCard extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: margin,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: AppShadows.soft(context),
-        ),
-        child: Material(
-          color: color ?? theme.cardTheme.color,
-          shape: theme.cardTheme.shape,
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(padding: padding, child: child),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: margin,
+    child: RdCard(onTap: onTap, color: color, padding: padding, child: child),
+  );
 }
 
 /// A titled group of settings or links: [SectionTitle] over one card

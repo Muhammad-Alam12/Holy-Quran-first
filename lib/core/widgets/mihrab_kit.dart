@@ -643,3 +643,83 @@ class RdToolbarButton extends StatelessWidget {
     icon: Icon(icon),
   );
 }
+
+/// v1.5.1: the one app bar of every pushed screen that has no header of
+/// its own (prayer times, A'mal, Masumeen, library, bookmarks, alarms, AI
+/// chat, search, legal pages, typography): parchment background, serif
+/// title, ink icons and a gold hairline under it. Takes the same
+/// arguments as the [AppBar] it wraps.
+class RdAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const RdAppBar({
+    super.key,
+    this.title,
+    this.actions,
+    this.leading,
+    this.bottom,
+    this.automaticallyImplyLeading = true,
+    this.centerTitle = false,
+    this.backgroundColor,
+    this.titleSpacing,
+  });
+
+  final Widget? title;
+  final double? titleSpacing;
+  final List<Widget>? actions;
+  final Widget? leading;
+  final PreferredSizeWidget? bottom;
+  final bool automaticallyImplyLeading;
+  final bool centerTitle;
+  final Color? backgroundColor;
+
+  static const double _height = 60;
+
+  @override
+  Size get preferredSize =>
+      Size.fromHeight(_height + (bottom?.preferredSize.height ?? 0) + 1);
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = Rd.ink(context);
+    final bar = AppBar(
+      title: title,
+      actions: actions,
+      leading: leading,
+      bottom: bottom,
+      automaticallyImplyLeading: automaticallyImplyLeading,
+      centerTitle: centerTitle,
+      toolbarHeight: _height,
+      titleSpacing:
+          leading == null && !(ModalRoute.of(context)?.canPop ?? false)
+          ? 20
+          : 2,
+      backgroundColor: backgroundColor ?? Rd.bg(context),
+      surfaceTintColor: Colors.transparent,
+      foregroundColor: ink,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      iconTheme: IconThemeData(color: ink, size: 24),
+      actionsIconTheme: IconThemeData(color: ink, size: 23),
+      actionsPadding: const EdgeInsetsDirectional.only(end: 6),
+      titleTextStyle: Rd.display(context, size: 21, height: 1.2),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(child: bar),
+        // Gold hairline fading out at both ends.
+        Container(
+          height: 1,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                AppColors.accent.withValues(alpha: 0),
+                AppColors.accent.withValues(alpha: 0.55),
+                AppColors.accent.withValues(alpha: 0),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
