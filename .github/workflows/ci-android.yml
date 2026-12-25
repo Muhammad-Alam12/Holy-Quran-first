@@ -45,6 +45,13 @@ jobs:
         run: |
           date
           flutter test test/v150_calendar_test.dart
+      # v1.5.1: automatic Hijri adjustment on a Pakistan clock (+05:00).
+      - name: Hijri adjustment tests with TZ=Asia/Karachi
+        env:
+          TZ: Asia/Karachi
+        run: |
+          date
+          flutter test test/v151_hijri_adjust_test.dart test/v150_calendar_test.dart
       - run: bash tool/ci/ci_android_setup.sh
       - name: Build release APKs (split per ABI)
         env:

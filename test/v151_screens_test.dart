@@ -42,14 +42,9 @@ Future<void> _loadFonts() async {
   }
   final root =
       Platform.environment['FLUTTER_ROOT'] ??
-      File(Platform.resolvedExecutable)
-          .parent
-          .parent
-          .parent
-          .parent
-          .parent
-          .parent
-          .path;
+      File(
+        Platform.resolvedExecutable,
+      ).parent.parent.parent.parent.parent.parent.path;
   final icons = File(
     '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
   );
@@ -117,7 +112,9 @@ void main() {
     'tasbeeh/custom-list': (t) async {
       await openRoute(t, AppRoutes.tasbeeh);
       final c = Get.find<TasbeehController>();
-      await t.runAsync(() => c.addCustom('Salawat', 'اللهم صل على محمد وآل محمد', 100));
+      await t.runAsync(
+        () => c.addCustom('Salawat', 'اللهم صل على محمد وآل محمد', 100),
+      );
       await settleFor(t, frames: 8);
       await t.drag(find.byType(Scrollable).first, const Offset(0, -700));
       await settleFor(t, frames: 12);

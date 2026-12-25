@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:quran_app/app/routes/app_routes.dart';
 import 'package:quran_app/core/constants/storage_keys.dart';
+import 'package:quran_app/core/i18n/strings_v151.dart';
 import 'package:quran_app/core/services/settings_service.dart';
 import 'package:quran_app/core/utils/hijri_region.dart';
 import 'package:quran_app/core/utils/hijri_utils.dart';
@@ -15,6 +16,7 @@ import 'package:quran_app/features/calendar/jafari_calendar_controller.dart';
 import 'package:quran_app/features/home/presentation/controllers/home_controller.dart';
 import 'package:quran_app/features/prayer/location_service.dart';
 import 'package:quran_app/features/prayer/prayer_service.dart';
+import 'package:quran_app/features/tasbeeh/tasbeeh_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/l10n_probe.dart';
@@ -330,6 +332,90 @@ void main() {
       expect(t.takeException(), isNull);
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 3));
+    });
+  });
+
+  group('v1.5.1 redesign', () {
+    test('strings_v151: every key in all 10 non-English UI languages', () {
+      const langs = [
+        'ur',
+        'ar',
+        'fa',
+        'hi',
+        'bn',
+        'id',
+        'tr',
+        'fr',
+        'es',
+        'ml',
+      ];
+      expect(stringsV151.keys.toSet(), langs.toSet());
+      final keys = stringsV151['ur']!.keys.toSet();
+      for (final k in [
+        'Automatic (by region)',
+        'Region not detected: calculated date',
+        '@region · @days',
+        '@n day',
+        '@n days',
+        'Automatic',
+        'Manual',
+      ]) {
+        expect(keys, contains(k));
+      }
+      for (final l in langs) {
+        final m = stringsV151[l]!;
+        expect(m.keys.toSet(), keys, reason: l);
+        for (final e in m.entries) {
+          expect(e.value.trim(), isNotEmpty, reason: '$l ${e.key}');
+          for (final ph in RegExp(r'@\w+').allMatches(e.key)) {
+            expect(e.value, contains(ph.group(0)), reason: '$l ${e.key}');
+          }
+        }
+      }
+    });
+
+    test('day labels keep the sign left-to-right', () {
+      Get.locale = const Locale('ur', 'PK');
+      expect(hijriDaysLabel(-1), contains('\u2066−1\u2069'));
+      expect(hijriDaysLabel(2), contains('\u2066+2\u2069'));
+      Get.locale = const Locale('en', 'US');
+    });
+
+    testWidgets('calendar: the adjustment button opens the sheet', (t) async {
+      SettingsService.localeCountryOf = () => 'US';
+      mockPlatform();
+      await t.runAsync(() => bootAll(lang: 'en'));
+      await t.pumpWidget(probeApp());
+      await settleFor(t, frames: 6);
+      Get.toNamed(AppRoutes.calendar);
+      await settleFor(t, frames: 16);
+      expect(find.text('Jafari Islamic Calendar'), findsOneWidget);
+      // Rawalpindi: automatic -1, shown on the month panel.
+      expect(find.byKey(const Key('calendar-adjust-pill')), findsOneWidget);
+      await t.tap(find.byKey(const Key('calendar-hijri-adjust')));
+      await settleFor(t, frames: 12);
+      expect(find.byKey(const Key('hijri-adjust-sheet')), findsOneWidget);
+      await t.tap(find.byKey(const Key('hijri-plus')).last);
+      await settleFor(t, frames: 6);
+      expect(Get.find<SettingsService>().hijriAdjustment.value, 0);
+      expect(find.byKey(const Key('calendar-adjust-pill')), findsNothing);
+      expect(t.takeException(), isNull);
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 3));
+    });
+
+    test('tasbih sound: off by default, saved under tasbeeh_sound', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final c = TasbeehController(prefs: prefs, hapticsEnabled: false)
+        ..onInit();
+      expect(c.sound.value, isFalse);
+      c.setSound(true);
+      expect(prefs.getBool(TasbeehController.soundKey), isTrue);
+      expect(TasbeehController.soundKey, 'tasbeeh_sound');
+      final again = TasbeehController(prefs: prefs, hapticsEnabled: false)
+        ..onInit();
+      expect(again.sound.value, isTrue);
     });
   });
 }

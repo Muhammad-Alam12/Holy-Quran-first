@@ -35,6 +35,9 @@ class HijriRegion {
 
   /// Country names used by [Cities] -> ISO 3166 codes.
   static const Map<String, String> isoByName = {
+    // v1.5.1: no built-in city, listed for the region label.
+    'Sri Lanka': 'LK',
+    'Nepal': 'NP',
     'Afghanistan': 'AF',
     'Australia': 'AU',
     'Azerbaijan': 'AZ',
