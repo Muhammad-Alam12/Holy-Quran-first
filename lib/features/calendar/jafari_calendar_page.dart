@@ -319,7 +319,7 @@ class CalendarHeader extends StatelessWidget {
                 children: [
                   _navBtn(
                     context,
-                    Icons.chevron_left_rounded,
+                    Icons.chevron_left,
                     'Previous month'.tr,
                     onPrev,
                   ),
@@ -364,7 +364,7 @@ class CalendarHeader extends StatelessWidget {
                   ),
                   _navBtn(
                     context,
-                    Icons.chevron_right_rounded,
+                    Icons.chevron_right,
                     'Next month'.tr,
                     onNext,
                   ),

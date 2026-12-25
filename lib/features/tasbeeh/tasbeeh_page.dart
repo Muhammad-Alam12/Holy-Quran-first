@@ -271,68 +271,77 @@ class TasbeehPage extends StatelessWidget {
       Container(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
         decoration: BoxDecoration(
-          color: theme.scaffoldBackgroundColor,
+          color: Rd.bg(context),
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         ),
+        // Scrolls when a large system text size makes it taller than the
+        // sheet allows.
         child: SafeArea(
           top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Dhikr history'.tr, style: theme.textTheme.titleLarge),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  _Stat(label: 'Today'.tr, value: '${c.todayCount}'),
-                  const SizedBox(width: 10),
-                  _Stat(label: 'Last 7 days'.tr, value: '$week'),
-                  const SizedBox(width: 10),
-                  _Stat(label: 'Lifetime count'.tr, value: '${c.total.value}'),
-                ],
-              ),
-              const SizedBox(height: 18),
-              SizedBox(
-                height: 120,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Dhikr history'.tr, style: Rd.display(context, size: 21)),
+                const SizedBox(height: 12),
+                Row(
                   children: [
-                    for (final (d, v) in days)
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            if (v > 0)
-                              Text(
-                                '$v',
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  fontSize: 9,
-                                ),
-                              ),
-                            Container(
-                              height: 80 * v / maxV + 2,
-                              margin: const EdgeInsets.symmetric(horizontal: 3),
-                              decoration: BoxDecoration(
-                                color: v > 0
-                                    ? theme.colorScheme.primary
-                                    : theme.dividerColor,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              '${d.day}',
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                fontSize: 10,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                    _Stat(label: 'Today'.tr, value: '${c.todayCount}'),
+                    const SizedBox(width: 10),
+                    _Stat(label: 'Last 7 days'.tr, value: '$week'),
+                    const SizedBox(width: 10),
+                    _Stat(
+                      label: 'Lifetime count'.tr,
+                      value: '${c.total.value}',
+                    ),
                   ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 18),
+                SizedBox(
+                  height: 120,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (final (d, v) in days)
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              if (v > 0)
+                                Text(
+                                  '$v',
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    fontSize: 9,
+                                  ),
+                                ),
+                              Container(
+                                height: 80 * v / maxV + 2,
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: v > 0
+                                      ? AppColors.accent
+                                      : Rd.line(context),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${d.day}',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

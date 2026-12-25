@@ -3,14 +3,16 @@
 # a user would, through the floating dock:
 #   introduction -> Skip -> Home -> Home scrolled -> Quran (dock) -> surah
 #   reader -> Duas (dock) -> dua reader -> More/Settings (dock) -> Islamic
-#   calendar (Home date) -> background/resume for the app-open ad.
+#   calendar (Home date) + Hijri adjustment sheet -> Qibla (dock) ->
+#   Tasbih -> prayer times, A'mal, Masumeen, library, About (v1.5.1) ->
+#   background/resume for the app-open ad.
 # Dock taps count towards FIRST's every-3rd-tap interstitial (unchanged
 # rule), so a test interstitial may cover the app; it is dismissed before
 # each screenshot (and screenshotted once). Emulators are AdMob test
 # devices, so the SDK serves test ads there.
 #
 # Usage: ads_emulator_check.sh APK OUT_DIR [release|debug]
-# Screens: OUT/screens/01_home.png ... 08_calendar.png
+# Screens: OUT/screens/01_home.png ... 17_about.png
 # In debug mode, Flutter's layout errors ("RenderFlex overflowed",
 # "EXCEPTION CAUGHT") reach logcat; they are collected in
 # OUT/flutter_errors.txt (empty file = none found).
@@ -93,6 +95,54 @@ shot 07b_settings_scrolled
 tap '^Home$' 6
 tap '14[4-5][0-9]|Islamic calendar' 8
 shot 08_calendar
+# v1.5.1: the Hijri adjustment sheet from the calendar, then the events.
+tap 'Hijri date adjustment' 5
+shot 08b_calendar_adjust_sheet
+back
+swipe_up
+shot 08c_calendar_events
+back
+# v1.5.1: Qibla through the dock (no location yet -> set it by GPS).
+tap '^Qibla$' 8
+shot 11_qibla_no_location
+tap 'Use my current location' 12
+shot 11b_qibla
+swipe_up
+shot 11c_qibla_scrolled
+# v1.5.1: Tasbih from Home's Explore tile; count a few, then the list.
+tap '^Home$' 6
+swipe_up
+tap '^Tasbih($|\s)|Tasbeeh' 8
+shot 12_tasbih
+tap 'Tap to count' 1; tap 'Tap to count' 1; tap 'Tap to count' 1
+shot 12b_tasbih_counted
+swipe_up
+shot 12c_tasbih_custom_list
+back
+# v1.5.1: screens with the shared mihrab app bar.
+tap '^Home$' 6
+tap 'Prayer times|Prayer Times|Next prayer' 8
+shot 13_prayer_times
+back
+tap '^Home$' 6
+swipe_up
+tap "A'maal of|A'mal of" 8
+shot 14_amal_month
+back
+tap '^Home$' 6
+swipe_up; swipe_up
+tap 'Lives & ziyarat|14 Masumeen|Masumeen' 8
+shot 15_masumeen
+back
+tap '^Home$' 6
+swipe_up; swipe_up
+tap 'Books & sermons|Islamic Library|Library' 8
+shot 16_library
+back
+tap '^More$' 8
+swipe_up; swipe_up
+tap '^About' 8
+shot 17_about
 back
 # Third-tap interstitial rule: three more dock taps.
 tap '^Duas$' 4; tap '^Home$' 4; tap '^Quran$' 4
