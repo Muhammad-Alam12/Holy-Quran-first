@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 
 import '../../app/routes/app_routes.dart';
@@ -8,8 +7,8 @@ import '../../core/i18n/l10n.dart';
 import '../../core/utils/arabic_utils.dart';
 import '../../core/utils/hijri_utils.dart';
 import '../../first/ad_manager/controller_ads.dart';
-import '../../first/rescoures/appcolor.dart';
-import '../../first/rescoures/calendar_colors.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/widgets/mihrab_kit.dart';
 import '../duas/data/dua_models.dart';
 import '../duas/presentation/controllers/duas_controller.dart';
 import 'calendar.dart';
@@ -17,10 +16,13 @@ import 'jafari_calendar_controller.dart';
 import '../../core/theme/app_fonts.dart';
 import '../../core/utils/script_text.dart';
 import '../../core/widgets/app_backdrop.dart';
+import 'hijri_adjust_control.dart';
 
 // ─────────────────────────────────────────────────────────────
-//  FIRST's Jafari calendar look (v1.0.4 / v1.1.0), drawn from Tawalla's
-//  calendar logic and shia_events.json (JafariCalendarController).
+//  v1.5.1: the Jafari calendar in the "Mihrab & Manuscript" style
+//  (espresso month arch, parchment grid, gold today / selection), drawn
+//  from Tawalla's calendar logic and shia_events.json
+//  (JafariCalendarController).
 // ─────────────────────────────────────────────────────────────
 
 /// FIRST's five visual kinds for Tawalla's event types.
@@ -35,36 +37,27 @@ String visualType(String tawallaType) => switch (tawallaType) {
 Color typeColor(String t) {
   switch (t) {
     case 'eid':
-      return const Color(0xFF2E7D32);
+      return AppColors.success;
     case 'martyrdom':
-      return const Color(0xFFC62828);
+      return AppColors.danger;
     case 'birth':
-      return const Color(0xFFF9A825);
+      return AppColors.accent;
     case 'fast':
-      return const Color(0xFF1565C0);
+      return AppColors.info;
     case 'special':
-      return const Color(0xFF4E342E);
+      return AppColors.primary;
     default:
-      return const Color(0xFF616161);
+      return AppColors.mutedText;
   }
 }
 
-Color typeBg(String t) {
-  switch (t) {
-    case 'eid':
-      return const Color(0xFFE8F5E9);
-    case 'martyrdom':
-      return const Color(0xFFFFEBEE);
-    case 'birth':
-      return const Color(0xFFFFF8E1);
-    case 'fast':
-      return const Color(0xFFE3F2FD);
-    case 'special':
-      return const Color(0xFFF3EFE9);
-    default:
-      return const Color(0xFFF5F5F5);
-  }
-}
+/// Soft tint of an event type for the card's icon well.
+Color typeBg(String t) => typeColor(t).withValues(alpha: 0.12);
+
+/// Event colour readable on the theme's card (the walnut "special" turns
+/// gold on the dark theme).
+Color typeInk(BuildContext c, String t) =>
+    Rd.isDark(c) && t == 'special' ? AppColors.darkPrimary : typeColor(t);
 
 IconData typeIcon(String t) {
   switch (t) {
@@ -128,73 +121,137 @@ class _JafariCalendarState extends State<JafariCalendarScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Appcolor.bg,
-      body: AppBackdrop(banner: true, child: Obx(() {
-        c.settings.hijriAdjustment.value; // redraw on adjustment change
-        final viewMonth = c.monthAt(c.page.value);
-        final today = c.today;
-        return Column(
-          children: [
-            CalendarHeader(
-              c: c,
-              viewMonth: viewMonth,
-              onPrev: _prev,
-              onNext: _next,
-              onToday: _today,
-            ),
-            const CalendarLegend(),
-            const SizedBox(height: 8),
-            Expanded(
-              child: PageView.builder(
-                controller: _pageCtrl,
-                onPageChanged: c.onPage,
-                itemBuilder: (_, page) => SingleChildScrollView(
-                  child: Obx(() {
-                    final month = c.monthAt(page);
-                    final sel = c.selected.value;
-                    final exp = c.expanded.value;
-                    return Column(
-                      children: [
-                        CalendarGrid(
-                          c: c,
-                          viewMonth: month,
-                          today: today,
-                          selectedDay: sel,
-                          onDayTap: c.tapDay,
-                        ),
-                        const SizedBox(height: 24),
-                        if (sel != null)
-                          EventsPanel(
-                            c: c,
-                            month: sel,
-                            events: c.on(sel.month, sel.day),
-                            dayOf: (_) => sel.day,
-                            emptyText: 'No events on this day'.tr,
-                            expandedIdx: exp,
-                          )
-                        else
-                          EventsPanel(
-                            c: c,
-                            month: month,
-                            events: c.inMonth(month.month),
-                            dayOf: (e) => e.day,
-                            emptyText: 'No events this month'.tr,
-                            expandedIdx: exp,
-                          ),
-                        const SizedBox(height: 40),
-                      ],
-                    );
-                  }),
+      backgroundColor: Rd.bg(context),
+      body: AppBackdrop(
+        banner: true,
+        child: SafeArea(
+          bottom: false,
+          child: Obx(() {
+            c.settings.hijriAdjustment.value; // redraw on adjustment change
+            final today = c.today;
+            return Column(
+              children: [
+                CalendarTopBar(onToday: _today),
+                Expanded(
+                  child: PageView.builder(
+                    controller: _pageCtrl,
+                    onPageChanged: c.onPage,
+                    itemBuilder: (_, page) => SingleChildScrollView(
+                      padding: EdgeInsets.only(
+                        bottom: Rd.scrollBottom(context),
+                      ),
+                      child: Obx(() {
+                        final month = c.monthAt(page);
+                        final sel = c.selected.value;
+                        final exp = c.expanded.value;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            CalendarHeader(
+                              c: c,
+                              viewMonth: month,
+                              onPrev: _prev,
+                              onNext: _next,
+                              onToday: _today,
+                            ),
+                            const CalendarLegend(),
+                            CalendarGrid(
+                              c: c,
+                              viewMonth: month,
+                              today: today,
+                              selectedDay: sel,
+                              onDayTap: c.tapDay,
+                            ),
+                            AmalEntryCard(month: month.month),
+                            if (sel != null)
+                              EventsPanel(
+                                c: c,
+                                month: sel,
+                                events: c.on(sel.month, sel.day),
+                                dayOf: (_) => sel.day,
+                                emptyText: 'No events on this day'.tr,
+                                expandedIdx: exp,
+                              )
+                            else
+                              EventsPanel(
+                                c: c,
+                                month: month,
+                                events: c.inMonth(month.month),
+                                dayOf: (e) => e.day,
+                                emptyText: 'No events this month'.tr,
+                                expandedIdx: exp,
+                              ),
+                            const SizedBox(height: 24),
+                          ],
+                        );
+                      }),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          ],
-        );
-      }),),
+              ],
+            );
+          }),
+        ),
+      ),
     );
   }
 }
 
+/// Back, title, the Hijri adjustment and Today.
+class CalendarTopBar extends StatelessWidget {
+  const CalendarTopBar({super.key, required this.onToday});
+  final VoidCallback onToday;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(6, 6, 16, 4),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            icon: Icon(Icons.arrow_back_rounded, color: Rd.ink(context)),
+            onPressed: () {
+              if (Get.isRegistered<InterAdController>()) {
+                Get.find<InterAdController>().onTapped();
+              }
+              Navigator.maybePop(context);
+            },
+          ),
+          Expanded(
+            // Shrinks to fit rather than cutting the title on 360 dp phones.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                'Jafari Islamic Calendar'.tr,
+                maxLines: 1,
+                style: Rd.display(context, size: 21),
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          RdRoundButton(
+            key: const Key('calendar-hijri-adjust'),
+            icon: Icons.tune_rounded,
+            tooltip: 'Hijri date adjustment (moon sighting)'.tr,
+            onPressed: () => HijriAdjustControl.showSheet(context),
+          ),
+          const SizedBox(width: 8),
+          RdRoundButton(
+            key: const Key('calendar-today'),
+            icon: Icons.today_rounded,
+            tooltip: 'Today'.tr,
+            onPressed: onToday,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The month in an espresso mihrab panel: Arabic month name in gold, the
+/// month and year, its Gregorian span and the adjustment in use.
 class CalendarHeader extends StatelessWidget {
   const CalendarHeader({
     super.key,
@@ -226,132 +283,161 @@ class CalendarHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).toString();
-    return Container(
-      decoration: BoxDecoration(
-        color: Appcolor.appbarbg,
-        boxShadow: [
-          BoxShadow(
-            color: calendarBrown600.withValues(alpha: 0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Column(
+    final dark = Rd.isDark(context);
+    final adj = c.adjustment;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: dark
+              ? AppColors.headerGradientDark
+              : AppColors.headerGradient,
+          borderRadius: BorderRadius.circular(26),
+          boxShadow: AppShadows.raised(context),
+        ),
+        child: Stack(
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                IconButton(
-                  icon: const Icon(
-                    Icons.arrow_back_ios_new,
-                    color: calendarBrown800,
-                    size: 20,
-                  ),
-                  onPressed: () {
-                    if (Get.isRegistered<InterAdController>()) {
-                      Get.find<InterAdController>().onTapped();
-                    }
-                    Navigator.maybePop(context);
-                  },
-                ),
-                Flexible(
-                  child: Text(
-                    'Jafari Islamic Calendar'.tr,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.playfairDisplay(
-                      color: calendarBrown800,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+            // Faint gold arch behind the month name.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(70, 10, 70, 0),
+                  child: CustomPaint(
+                    painter: MihrabOutlinePainter(
+                      color: AppColors.accent.withValues(alpha: 0.35),
+                      shoulder: 0.42,
+                      stroke: 1.2,
+                      inner: 6,
                     ),
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Today'.tr,
-                  icon: const Icon(
-                    Icons.calendar_today_outlined,
-                    color: calendarBrown800,
-                    size: 22,
-                  ),
-                  onPressed: onToday,
-                ),
-              ],
-            ),
-            Container(
-              margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: Appcolor.bg,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
               ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 22, 10, 14),
               child: Row(
                 children: [
-                  _navBtn(Icons.chevron_left, onPrev),
+                  _navBtn(
+                    context,
+                    Icons.chevron_left_rounded,
+                    'Previous month'.tr,
+                    onPrev,
+                  ),
                   Expanded(
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
                           HijriUtils.arabicMonths[viewMonth.month - 1],
+                          textAlign: TextAlign.center,
+                          textDirection: TextDirection.rtl,
                           style: AppFonts.amiri(
-                            color: calendarBrown800,
+                            color: AppColors.goldLight,
                             fontSize: 32,
                             fontWeight: FontWeight.bold,
-                            height: 1.2,
+                            height: 1.35,
                           ),
-                          textAlign: TextAlign.center,
                         ),
                         Text(
                           '${hijriMonthLabel(viewMonth.month)} ${yearAh(viewMonth.year)}',
-                          style: GoogleFonts.lato(
-                            color: calendarBrown800,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
                           textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Rd.display(
+                            context,
+                            size: 19,
+                            color: Colors.white,
+                          ),
                         ),
+                        const SizedBox(height: 2),
                         Text(
                           _gregorianRange(locale),
-                          style: GoogleFonts.lato(
-                            color: calendarBrown600.withValues(alpha: 0.7),
-                            fontSize: 13,
-                          ),
                           textAlign: TextAlign.center,
+                          style: Rd.body(
+                            context,
+                            size: 12.5,
+                            color: AppColors.goldLight.withValues(alpha: 0.8),
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  _navBtn(Icons.chevron_right, onNext),
+                  _navBtn(
+                    context,
+                    Icons.chevron_right_rounded,
+                    'Next month'.tr,
+                    onNext,
+                  ),
                 ],
               ),
             ),
+            if (adj != 0)
+              PositionedDirectional(
+                top: 10,
+                end: 12,
+                child: _AdjustPill(adj: adj),
+              ),
           ],
         ),
       ),
     );
   }
 
-  Widget _navBtn(IconData icon, VoidCallback onTap) => GestureDetector(
-    onTap: onTap,
-    child: Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: calendarBrown200.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(12),
+  Widget _navBtn(
+    BuildContext context,
+    IconData icon,
+    String tip,
+    VoidCallback onTap,
+  ) => Tooltip(
+    message: tip,
+    child: Material(
+      color: Colors.white.withValues(alpha: 0.08),
+      shape: CircleBorder(
+        side: BorderSide(color: AppColors.accent.withValues(alpha: 0.6)),
       ),
-      child: Icon(icon, color: calendarBrown800, size: 24),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          width: 40,
+          height: 40,
+          // Months run forwards in reading order: mirrored in RTL.
+          child: Directionality.of(context) == TextDirection.rtl
+              ? Transform.flip(
+                  flipX: true,
+                  child: Icon(icon, color: AppColors.goldLight, size: 24),
+                )
+              : Icon(icon, color: AppColors.goldLight, size: 24),
+        ),
+      ),
     ),
   );
+}
+
+/// "−1 day" on the month panel; opens the adjustment sheet.
+class _AdjustPill extends StatelessWidget {
+  const _AdjustPill({required this.adj});
+  final int adj;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.accent.withValues(alpha: 0.22),
+      shape: const StadiumBorder(),
+      child: InkWell(
+        key: const Key('calendar-adjust-pill'),
+        customBorder: const StadiumBorder(),
+        onTap: () => HijriAdjustControl.showSheet(context),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+          child: Text(
+            hijriDaysLabel(adj),
+            style: Rd.body(context, size: 11, color: AppColors.goldLight),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class CalendarLegend extends StatelessWidget {
@@ -359,46 +445,41 @@ class CalendarLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: Appcolor.bg,
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 12,
+        runSpacing: 6,
         children: [
-          _leg('Eid'.tr, const Color(0xFF2E7D32)),
-          _leg('Martyrdom'.tr, const Color(0xFFC62828)),
-          _leg('Birth'.tr, const Color(0xFFF9A825)),
-          _leg('Nights'.tr, const Color(0xFF1565C0)),
-          _leg('Special'.tr, const Color(0xFF4E342E)),
+          _leg(context, 'Eid'.tr, 'eid'),
+          _leg(context, 'Martyrdom'.tr, 'martyrdom'),
+          _leg(context, 'Birth'.tr, 'birth'),
+          _leg(context, 'Nights'.tr, 'fast'),
+          _leg(context, 'Special'.tr, 'special'),
         ],
       ),
     );
   }
 
-  Widget _leg(String label, Color c) => Flexible(
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+  Widget _leg(BuildContext context, String label, String t) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 8,
+        height: 8,
+        decoration: BoxDecoration(
+          color: typeInk(context, t),
+          shape: BoxShape.circle,
         ),
-        const SizedBox(width: 4),
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.lato(
-              color: calendarBrown800,
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-      ],
-    ),
+      ),
+      const SizedBox(width: 5),
+      Text(
+        label,
+        maxLines: 1,
+        style: Rd.body(context, size: 11.5, color: Rd.ink(context)),
+      ),
+    ],
   );
 }
 
@@ -420,25 +501,39 @@ class CalendarGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [const WeekHeader(), const SizedBox(height: 8), _grid()],
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: RdCard(
+        padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
+        child: Column(
+          children: [
+            const WeekHeader(),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Container(height: 1, color: Rd.line(context)),
+            ),
+            _grid(context),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _grid() {
+  Widget _grid(BuildContext context) {
     final first = c.toGregorian(viewMonth.year, viewMonth.month, 1);
     final startWeekday = first.weekday % 7; // 0 = Sunday
     final days = c.daysIn(viewMonth.year, viewMonth.month);
     final total = ((startWeekday + days) / 7).ceil() * 7;
+    final dark = Rd.isDark(context);
 
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.zero,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 7,
         mainAxisSpacing: 4,
-        crossAxisSpacing: 4,
+        crossAxisSpacing: 2,
         childAspectRatio: 0.8,
       ),
       itemCount: total,
@@ -454,57 +549,79 @@ class CalendarGrid extends StatelessWidget {
         final isFri = greg.weekday == DateTime.friday;
         final events = c.on(date.month, date.day);
         final types = events.map((e) => visualType(e.type)).toSet();
+        final dot = types.contains('martyrdom')
+            ? 'martyrdom'
+            : types.contains('eid')
+            ? 'eid'
+            : types.isEmpty
+            ? null
+            : types.first;
 
-        Color? bgColor;
-        if (isT) bgColor = calendarRed100.withValues(alpha: 0.5);
-        if (isSel) bgColor = Colors.transparent;
+        final Color numColor = isT
+            ? (dark ? AppColors.midnight : AppColors.goldLight)
+            : isFri
+            ? (dark ? AppColors.accent : AppColors.goldDeep)
+            : Rd.ink(context);
+        final Color subColor = isT
+            ? (dark ? AppColors.midnight : AppColors.goldLight).withValues(
+                alpha: 0.75,
+              )
+            : Rd.muted(context).withValues(alpha: 0.8);
 
-        return GestureDetector(
-          key: Key('hday-${date.month}-${date.day}'),
-          onTap: () => onDayTap(date),
-          child: Container(
-            decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: BorderRadius.circular(12),
-              border: isSel
-                  ? Border.all(color: calendarGoldAccent, width: 2)
+        return Semantics(
+          button: true,
+          selected: isSel,
+          child: GestureDetector(
+            key: Key('hday-${date.month}-${date.day}'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onDayTap(date),
+            child: CustomPaint(
+              painter: isT || isSel
+                  ? MihrabOutlinePainter(
+                      color: isSel ? AppColors.accent : Colors.transparent,
+                      fill: isT
+                          ? (dark ? AppColors.darkPrimary : AppColors.secondary)
+                          : AppColors.accent.withValues(alpha: 0.10),
+                      shoulder: 0.32,
+                      stroke: isSel ? 2 : 0.01,
+                    )
                   : null,
-            ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    '$dayNum',
-                    style: GoogleFonts.lato(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: isFri ? calendarGoldAccent : calendarBrown800,
-                    ),
-                  ),
-                  Text(
-                    '${greg.day}',
-                    style: GoogleFonts.lato(
-                      fontSize: 10,
-                      color: calendarBrown600.withValues(alpha: 0.7),
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  if (events.isNotEmpty)
-                    Container(
-                      width: 4,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: types.contains('martyrdom')
-                            ? calendarRed700
-                            : (types.contains('eid')
-                                  ? calendarGreen700
-                                  : calendarGoldAccent),
-                        shape: BoxShape.circle,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        '$dayNum',
+                        style: Rd.display(
+                          context,
+                          size: 18,
+                          color: numColor,
+                          weight: FontWeight.w700,
+                        ),
                       ),
-                    ),
-                ],
+                      Text(
+                        '${greg.day}',
+                        style: Rd.body(context, size: 10, color: subColor),
+                      ),
+                      const SizedBox(height: 3),
+                      Container(
+                        width: 5,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          color: dot == null
+                              ? Colors.transparent
+                              : isT
+                              ? AppColors.accent
+                              : typeInk(context, dot),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -523,28 +640,74 @@ class WeekHeader extends StatelessWidget {
     // 2023-01-01 was a Sunday: localized short weekday names in grid order.
     String dayLabel(int i) =>
         DateFormat.E(loc).format(DateTime(2023, 1, 1 + i));
+    return Row(
+      children: [
+        for (var i = 0; i < 7; i++)
+          Expanded(
+            child: Text(
+              dayLabel(i),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.clip,
+              style: Rd.body(
+                context,
+                size: 12,
+                color: i == 5 ? Rd.eyebrowColor(context) : Rd.muted(context),
+              ).copyWith(fontWeight: FontWeight.w700),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// A'mal of the month shown (Mafatih al-Jinan), from the calendar.
+class AmalEntryCard extends StatelessWidget {
+  const AmalEntryCard({super.key, required this.month});
+  final int month;
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          for (var i = 0; i < 7; i++)
+      padding: const EdgeInsets.fromLTRB(12, 14, 12, 0),
+      child: RdCard(
+        key: const Key('calendar-amal'),
+        color: Rd.tint(context),
+        padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+        onTap: () => Get.toNamed(AppRoutes.amalMonth, arguments: month),
+        child: Row(
+          children: [
+            const RdIconWell(Icons.auto_stories_rounded, size: 42),
+            const SizedBox(width: 12),
             Expanded(
-              child: Text(
-                dayLabel(i),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.clip,
-                style: GoogleFonts.lato(
-                  color: i == 5
-                      ? calendarGoldAccent
-                      : calendarBrown600.withValues(alpha: 0.6),
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    Rd.caps('Mafatih al-Jinan'.tr),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Rd.eyebrow(context),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'A\'maal of @month'.trParams({
+                      'month': hijriMonthLabel(month),
+                    }),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Rd.display(context, size: 17),
+                  ),
+                ],
               ),
             ),
-        ],
+            Icon(
+              Icons.chevron_right_rounded,
+              color: Rd.muted(context),
+              textDirection: Directionality.of(context),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -575,28 +738,19 @@ class EventsPanel extends StatelessWidget {
         ? '1 event'.tr
         : '@n events'.trParams({'n': '${events.length}'});
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.fromLTRB(18, 22, 16, 10),
           child: Row(
             children: [
-              const Icon(
-                Icons.calendar_today_outlined,
-                color: calendarBrown800,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   '@month @year AH  —  Events'.trParams({
                     'month': hijriMonthLabel(month.month),
                     'year': '${month.year}',
                   }),
-                  style: GoogleFonts.playfairDisplay(
-                    color: calendarBrown800,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Rd.display(context, size: 19),
                 ),
               ),
               if (events.isNotEmpty)
@@ -605,17 +759,20 @@ class EventsPanel extends StatelessWidget {
                     horizontal: 10,
                     vertical: 4,
                   ),
-                  decoration: BoxDecoration(
-                    color: calendarBrown200.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(12),
+                  decoration: ShapeDecoration(
+                    shape: StadiumBorder(
+                      side: BorderSide(
+                        color: AppColors.accent.withValues(alpha: 0.55),
+                      ),
+                    ),
                   ),
                   child: Text(
                     count,
-                    style: GoogleFonts.lato(
-                      color: calendarBrown800,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: Rd.body(
+                      context,
+                      size: 11.5,
+                      color: Rd.ink(context),
+                    ).copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),
             ],
@@ -623,10 +780,18 @@ class EventsPanel extends StatelessWidget {
         ),
         if (events.isEmpty)
           Padding(
-            padding: const EdgeInsets.all(20),
-            child: Text(
-              emptyText,
-              style: GoogleFonts.lato(color: calendarBrown600, fontSize: 14),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: RdCard(
+              padding: const EdgeInsets.all(18),
+              child: Row(
+                children: [
+                  Icon(Icons.event_busy_rounded, color: Rd.muted(context)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(emptyText, style: Rd.body(context, size: 13)),
+                  ),
+                ],
+              ),
             ),
           )
         else
@@ -670,164 +835,216 @@ class EventCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = visualType(event.type);
-    final color = typeColor(t);
-    final bg = typeBg(t);
+    final color = typeInk(context, t);
     final icon = typeIcon(t);
-    final detail = GoogleFonts.lato(
-      color: calendarBrown600,
-      fontSize: 13,
-      height: 1.5,
-    );
+    final detail = Rd.body(
+      context,
+      size: 13,
+    ).copyWith(height: 1.5, color: Rd.ink(context).withValues(alpha: 0.85));
     final masumName = L10n.maybe(DuaMeta.masumNames[event.masum]);
     final lib = Get.isRegistered<DuasController>()
         ? Get.find<DuasController>()
         : null;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        margin: const EdgeInsets.only(bottom: 12),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: color.withValues(alpha: 0.1)),
-        ),
-        child: Column(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: RdCard(
+        padding: EdgeInsets.zero,
+        onTap: onTap,
+        child: Stack(
           children: [
+            // Event-type stripe on the reading-start edge.
+            PositionedDirectional(
+              start: 0,
+              top: 0,
+              bottom: 0,
+              width: 4,
+              child: ColoredBox(color: color),
+            ),
             Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
+              padding: const EdgeInsetsDirectional.only(start: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      12,
+                      14,
+                      8,
+                      14,
                     ),
-                    child: Icon(icon, color: color, size: 24),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Row(
                       children: [
-                        Text(
-                          '$day ${hijriMonthLabel(event.month)} ${yearAh(year)}',
-                          style: GoogleFonts.lato(
-                            color: color,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: color.withValues(alpha: 0.13),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(icon, color: color, size: 22),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                Rd.caps(
+                                  '$day ${hijriMonthLabel(event.month)} ${yearAh(year)}',
+                                ),
+                                style: Rd.eyebrow(context, color: color),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                event.title,
+                                style: Rd.title(context, size: 15),
+                              ),
+                              // The Hijri date in Arabic.
+                              Text(
+                                '${ArabicUtils.toArabicDigits(day)} ${HijriUtils.arabicMonths[event.month - 1]}',
+                                style: AppFonts.amiri(
+                                  color: Rd.eyebrowColor(context),
+                                  fontSize: 16,
+                                ),
+                                textDirection: TextDirection.rtl,
+                              ),
+                            ],
                           ),
                         ),
-                        Text(
-                          event.title,
-                          style: GoogleFonts.lato(
-                            color: calendarBrown800,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        // FIRST's Arabic line, now the Hijri date in Arabic.
-                        Text(
-                          '${ArabicUtils.toArabicDigits(day)} ${HijriUtils.arabicMonths[event.month - 1]}',
-                          style: AppFonts.amiri(color: color, fontSize: 16),
-                          textDirection: TextDirection.rtl,
+                        Icon(
+                          isExpanded
+                              ? Icons.keyboard_arrow_up_rounded
+                              : Icons.keyboard_arrow_down_rounded,
+                          color: Rd.muted(context),
                         ),
                       ],
                     ),
                   ),
-                  Icon(
-                    isExpanded
-                        ? Icons.keyboard_arrow_up
-                        : Icons.keyboard_arrow_down,
-                    color: color.withValues(alpha: 0.5),
-                  ),
+                  if (isExpanded)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        14,
+                        0,
+                        14,
+                        16,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            height: 1,
+                            margin: const EdgeInsets.only(bottom: 10),
+                            color: Rd.line(context),
+                          ),
+                          if (masumName != null)
+                            Text(
+                              masumName,
+                              style: detail.copyWith(
+                                color: color,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          if (event.explanation != null)
+                            MixedScriptText(
+                              event.explanationText!,
+                              base: L10n.isUrdu
+                                  ? ScriptKind.urdu
+                                  : ScriptKind.other,
+                              style: detail,
+                            ),
+                          if (event.recommended.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            Text(
+                              Rd.caps('Recommended'.tr),
+                              style: Rd.eyebrow(context),
+                            ),
+                            const SizedBox(height: 4),
+                            for (var k = 0; k < event.recommended.length; k++)
+                              Builder(
+                                builder: (_) {
+                                  final id = k < event.recommendedIds.length
+                                      ? event.recommendedIds[k]
+                                      : null;
+                                  final match = id == null
+                                      ? null
+                                      : lib?.byId(id);
+                                  return InkWell(
+                                    borderRadius: BorderRadius.circular(8),
+                                    onTap: match == null
+                                        ? null
+                                        : () => Get.toNamed(
+                                            AppRoutes.duaReader,
+                                            arguments: {'id': match.id},
+                                          ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 3,
+                                      ),
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Icon(
+                                            match == null
+                                                ? Icons.circle
+                                                : Icons.menu_book_rounded,
+                                            size: match == null ? 6 : 16,
+                                            color: AppColors.accent,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(
+                                              match?.title ??
+                                                  L10n.data(
+                                                    event.recommended[k],
+                                                  ),
+                                              style: detail.copyWith(
+                                                color: match == null
+                                                    ? null
+                                                    : Rd.eyebrowColor(context),
+                                                fontWeight: match == null
+                                                    ? null
+                                                    : FontWeight.w700,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                          ],
+                          if (event.disputed != null) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              'Note on dates: @note'.trParams({
+                                'note': event.disputedText!,
+                              }),
+                              style: detail.copyWith(
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 10),
+                          Text(
+                            'Source: @src'.trParams({
+                              'src': event.detailSource ?? event.source ?? '-',
+                            }),
+                            style: Rd.body(context, size: 11),
+                          ),
+                          Text(
+                            'Dates are calculated (Umm al-Qura). The actual date depends on local moon sighting; follow your marja and local centre.'
+                                .tr,
+                            style: Rd.body(context, size: 11),
+                          ),
+                        ],
+                      ),
+                    ),
                 ],
               ),
             ),
-            if (isExpanded)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (masumName != null)
-                      Text(
-                        masumName,
-                        style: detail.copyWith(
-                          color: color,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    if (event.explanation != null)
-                      MixedScriptText(
-                        event.explanationText!,
-                        base: L10n.isUrdu ? ScriptKind.urdu : ScriptKind.other,
-                        style: detail,
-                      ),
-                    if (event.recommended.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        'Recommended'.tr,
-                        style: detail.copyWith(fontWeight: FontWeight.bold),
-                      ),
-                      for (var k = 0; k < event.recommended.length; k++)
-                        Builder(
-                          builder: (_) {
-                            final id = k < event.recommendedIds.length
-                                ? event.recommendedIds[k]
-                                : null;
-                            final match = id == null ? null : lib?.byId(id);
-                            return InkWell(
-                              onTap: match == null
-                                  ? null
-                                  : () => Get.toNamed(
-                                      AppRoutes.duaReader,
-                                      arguments: {'id': match.id},
-                                    ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 2,
-                                ),
-                                child: Text(
-                                  '• ${match?.title ?? L10n.data(event.recommended[k])}',
-                                  style: detail.copyWith(
-                                    color: match == null ? null : color,
-                                    decoration: match == null
-                                        ? null
-                                        : TextDecoration.underline,
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                    ],
-                    if (event.disputed != null) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        'Note on dates: @note'.trParams({
-                          'note': event.disputedText!,
-                        }),
-                        style: detail.copyWith(fontStyle: FontStyle.italic),
-                      ),
-                    ],
-                    const SizedBox(height: 8),
-                    Text(
-                      'Source: @src'.trParams({
-                        'src': event.detailSource ?? event.source ?? '-',
-                      }),
-                      style: detail.copyWith(fontSize: 11),
-                    ),
-                    Text(
-                      'Dates are calculated (Umm al-Qura). The actual date depends on local moon sighting; follow your marja and local centre.'
-                          .tr,
-                      style: detail.copyWith(fontSize: 11),
-                    ),
-                  ],
-                ),
-              ),
           ],
         ),
       ),

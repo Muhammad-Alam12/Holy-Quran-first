@@ -121,7 +121,10 @@ class ForTodaySection extends GetView<HomeController> {
             onAction: () => controller.openTab(ShellTab.duas, AppRoutes.duas),
           ),
           SizedBox(
-            height: 182,
+            // Grows with the system text size so large text never clips
+            // the cards (320 dp wide phones at 130 %).
+            height: 182 + (MediaQuery.textScalerOf(context).scale(10) / 10 - 1)
+                .clamp(0.0, 1.0) * 100,
             child: ListView.separated(
               key: const Key('home-for-today'),
               scrollDirection: Axis.horizontal,

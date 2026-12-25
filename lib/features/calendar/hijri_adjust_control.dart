@@ -11,7 +11,11 @@ import '../../core/widgets/mihrab_kit.dart';
 String hijriDaysLabel(int adj) {
   final n = adj.abs();
   final sign = adj > 0 ? '+' : (adj < 0 ? '−' : '');
-  return (n == 1 ? '@n day' : '@n days').trParams({'n': '$sign$n'});
+  // The signed number is isolated left-to-right so "−1" never reads "1−"
+  // in an RTL sentence.
+  return (n == 1 ? '@n day' : '@n days').trParams({
+    'n': '\u2066$sign$n\u2069',
+  });
 }
 
 /// Region name for the automatic adjustment (country name when known).
@@ -141,6 +145,7 @@ class HijriAdjustControl extends StatelessWidget {
                     adj > 0 ? '+$adj' : '$adj',
                     key: const Key('hijri-adjustment'),
                     textAlign: TextAlign.center,
+                    textDirection: TextDirection.ltr,
                     style: Rd.display(context, size: 20),
                   ),
                 ),
