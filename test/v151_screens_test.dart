@@ -122,6 +122,7 @@ void main() {
       await t.drag(find.byType(Scrollable).first, const Offset(0, -700));
       await settleFor(t, frames: 12);
     },
+    'tasbeeh': (t) => openRoute(t, AppRoutes.tasbeeh),
     'search': (t) => openRoute(t, AppRoutes.search),
     'ai-chat': (t) => openRoute(t, AppRoutes.aiChat),
   };
