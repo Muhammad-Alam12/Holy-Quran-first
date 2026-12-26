@@ -35,121 +35,145 @@ class TasbeehPage extends StatelessWidget {
             final p = c.preset;
             final d = c.dhikr;
             final urdu = Get.find<SettingsService>().isUrdu;
-            return ListView(
-              padding: EdgeInsets.only(bottom: Rd.scrollBottom(context) + 12),
-              children: [
-                RdPageHeader(
-                  title: 'Tasbeeh'.tr,
-                  arabic: 'التَّسْبِيح',
-                  actions: [
-                    RdRoundButton(
-                      icon: Icons.insights_rounded,
-                      tooltip: 'History'.tr,
-                      onPressed: () => _showHistory(context, c),
-                    ),
-                    RdRoundButton(
-                      icon: Icons.fullscreen_rounded,
-                      tooltip: 'Focus mode'.tr,
-                      onPressed: () => Get.to(
-                        () => const TasbeehFocusPage(),
-                        fullscreenDialog: true,
-                      ),
-                    ),
-                    _MenuButton(c: c),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                _PresetChips(c: c),
-                const SizedBox(height: 14),
-                _DhikrPanel(preset: p, dhikr: d, urdu: urdu),
-                if (p.multiStep) _Steps(c: c),
-                const SizedBox(height: 18),
-                const Center(child: TasbeehCounter(size: 240)),
-                const SizedBox(height: 16),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 12,
-                    runSpacing: 8,
-                    children: [
-                      _PillButton(
-                        icon: Icons.undo_rounded,
-                        label: 'Undo'.tr,
-                        onPressed: c.canUndo.value ? c.undo : null,
-                      ),
-                      _PillButton(
-                        icon: Icons.restart_alt_rounded,
-                        label: 'Reset'.tr,
-                        onPressed: () => _confirmReset(c),
-                      ),
-                      _PillButton(
-                        key: const Key('tasbeeh-sound'),
-                        icon: c.sound.value
-                            ? Icons.volume_up_rounded
-                            : Icons.volume_off_rounded,
-                        label: c.sound.value
-                            ? 'Turn sound off'.tr
-                            : 'Turn sound on'.tr,
-                        compact: true,
-                        onPressed: () => c.setSound(!c.sound.value),
-                      ),
-                    ],
+            return LayoutBuilder(
+              builder: (context, box) {
+                // v1.5.2: compact. The counter takes the height left after
+                // the header, chips, dhikr panel, steps, controls and stats,
+                // so the whole main screen fits on a 360×640 phone without
+                // scrolling; at large text the page scrolls instead.
+                final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
+                final fixed =
+                    (p.multiStep ? 380.0 : 364.0) +
+                    (scale - 1) * 260 +
+                    (urdu ? 22 : 0) +
+                    (d.arabic.isEmpty ? -14 : 0);
+                final counter = ((box.maxHeight - fixed) / 1.14).clamp(
+                  150.0,
+                  230.0,
+                );
+                return ListView(
+                  padding: EdgeInsets.only(
+                    bottom: Rd.scrollBottom(context) + 8,
                   ),
-                ),
-                if (!p.multiStep) ...[
-                  const SizedBox(height: 14),
-                  Center(
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      alignment: WrapAlignment.center,
-                      children: [
-                        for (final t in TasbeehPresets.targets)
-                          _RdChoiceChip(
-                            label: _targetLabel(t),
-                            selected: c.target == t,
-                            onSelected: () => c.setTarget(t),
+                  children: [
+                    RdPageHeader(
+                      compact: true,
+                      title: 'Tasbeeh'.tr,
+                      arabic: 'التَّسْبِيح',
+                      actions: [
+                        RdRoundButton(
+                          icon: Icons.insights_rounded,
+                          tooltip: 'History'.tr,
+                          onPressed: () => _showHistory(context, c),
+                        ),
+                        RdRoundButton(
+                          icon: Icons.fullscreen_rounded,
+                          tooltip: 'Focus mode'.tr,
+                          onPressed: () => Get.to(
+                            () => const TasbeehFocusPage(),
+                            fullscreenDialog: true,
                           ),
+                        ),
+                        _MenuButton(c: c),
                       ],
                     ),
-                  ),
-                ],
-                const SizedBox(height: 18),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    children: [
-                      _Stat(
-                        key: const Key('tasbeeh-today'),
-                        label: 'Today'.tr,
-                        value: '${c.todayCount}',
-                        highlight: true,
+                    const SizedBox(height: 2),
+                    _PresetChips(c: c),
+                    const SizedBox(height: 6),
+                    _DhikrPanel(preset: p, dhikr: d, urdu: urdu),
+                    const SizedBox(height: 8),
+                    if (p.multiStep)
+                      _Steps(c: c)
+                    else
+                      SizedBox(
+                        height: 34,
+                        child: Center(
+                          child: Wrap(
+                            spacing: 6,
+                            alignment: WrapAlignment.center,
+                            children: [
+                              for (final t in TasbeehPresets.targets)
+                                _RdChoiceChip(
+                                  label: _targetLabel(t),
+                                  selected: c.target == t,
+                                  onSelected: () => c.setTarget(t),
+                                ),
+                            ],
+                          ),
+                        ),
                       ),
-                      const SizedBox(width: 10),
-                      _Stat(
-                        label: 'Rounds today'.tr,
-                        value: '${c.todayRounds}',
+                    const SizedBox(height: 6),
+                    Center(child: TasbeehCounter(size: counter)),
+                    const SizedBox(height: 6),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          _PillButton(
+                            icon: Icons.undo_rounded,
+                            label: 'Undo'.tr,
+                            onPressed: c.canUndo.value ? c.undo : null,
+                          ),
+                          _PillButton(
+                            icon: Icons.restart_alt_rounded,
+                            label: 'Reset'.tr,
+                            onPressed: () => _confirmReset(c),
+                          ),
+                          _PillButton(
+                            key: const Key('tasbeeh-sound'),
+                            icon: c.sound.value
+                                ? Icons.volume_up_rounded
+                                : Icons.volume_off_rounded,
+                            label: c.sound.value
+                                ? 'Turn sound off'.tr
+                                : 'Turn sound on'.tr,
+                            compact: true,
+                            onPressed: () => c.setSound(!c.sound.value),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 10),
-                      _Stat(
-                        label: 'Lifetime count'.tr,
-                        value: '${c.total.value}',
+                    ),
+                    const SizedBox(height: 8),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Row(
+                        children: [
+                          _Stat(
+                            key: const Key('tasbeeh-today'),
+                            label: 'Today'.tr,
+                            value: '${c.todayCount}',
+                            highlight: true,
+                          ),
+                          const SizedBox(width: 8),
+                          _Stat(
+                            label: 'Rounds today'.tr,
+                            value: '${c.todayRounds}',
+                          ),
+                          const SizedBox(width: 8),
+                          _Stat(
+                            label: 'Lifetime count'.tr,
+                            value: '${c.total.value}',
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
-                _CustomList(c: c),
-                const SizedBox(height: 10),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Text(
-                    'Tip: long-press a custom tasbeeh to delete it.'.tr,
-                    textAlign: TextAlign.center,
-                    style: Rd.body(context, size: 12),
-                  ),
-                ),
-              ],
+                    ),
+                    const SizedBox(height: 4),
+                    _CustomList(c: c),
+                    const SizedBox(height: 10),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Text(
+                        'Tip: long-press a custom tasbeeh to delete it.'.tr,
+                        textAlign: TextAlign.center,
+                        style: Rd.body(context, size: 12),
+                      ),
+                    ),
+                  ],
+                );
+              },
             );
           }),
         ),
@@ -360,7 +384,7 @@ class _Steps extends StatelessWidget {
     final p = c.preset;
     final dark = Rd.isDark(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       child: Row(
         children: [
           for (var i = 0; i < p.steps.length; i++)
@@ -371,6 +395,9 @@ class _Steps extends StatelessWidget {
                   builder: (context) {
                     final done = i < c.step.value || c.completed.value;
                     final now = i == c.step.value && !c.completed.value;
+                    // v1.5.2: the current step's text uses the colour that
+                    // reads on its fill. In the dark theme the fill is pale
+                    // gold, so gold text on it was invisible.
                     final fg = now
                         ? (dark ? AppColors.midnight : AppColors.goldLight)
                         : Rd.ink(context);
@@ -389,20 +416,21 @@ class _Steps extends StatelessWidget {
                         stroke: 1.4,
                       ),
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
+                        padding: const EdgeInsets.fromLTRB(4, 11, 4, 4),
                         child: Column(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
                               p.steps[i].arabic,
+                              key: Key('tasbeeh-step-arabic-$i'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               textDirection: TextDirection.rtl,
                               style: TextStyle(
                                 fontFamily: AppFonts.arabic,
-                                fontSize: 15,
-                                color: now
-                                    ? AppColors.goldLight
-                                    : Rd.ink(context),
+                                fontSize: 13,
+                                height: 1.45,
+                                color: fg,
                               ),
                             ),
                             Row(
@@ -415,7 +443,7 @@ class _Steps extends StatelessWidget {
                                     ),
                                     child: Icon(
                                       Icons.check_rounded,
-                                      size: 14,
+                                      size: 12,
                                       color: Rd.eyebrowColor(context),
                                     ),
                                   ),
@@ -425,11 +453,11 @@ class _Steps extends StatelessWidget {
                                       : '${p.steps[i].target}',
                                   style: Rd.title(
                                     context,
-                                    size: 13,
+                                    size: 12,
                                     color: done && !now
                                         ? Rd.eyebrowColor(context)
                                         : fg,
-                                  ),
+                                  ).copyWith(height: 1.1),
                                 ),
                               ],
                             ),
@@ -462,28 +490,28 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: RdCard(
-        radius: 18,
+        radius: 14,
         color: highlight ? Rd.tint(context) : null,
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+        padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
                 value,
                 maxLines: 1,
-                style: Rd.display(context, size: 22),
+                style: Rd.display(context, size: 17, height: 1.15),
               ),
             ),
-            const SizedBox(height: 2),
             Text(
               Rd.caps(label),
               textAlign: TextAlign.center,
-              maxLines: 2,
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Rd.eyebrow(
                 context,
-                size: 9.5,
+                size: 8.5,
               ).copyWith(letterSpacing: Rd.latinUi ? 0.6 : 0, height: 1.25),
             ),
           ],
@@ -512,6 +540,9 @@ class _RdChoiceChip extends StatelessWidget {
       label: Text(label),
       selected: selected,
       showCheckmark: false,
+      visualDensity: VisualDensity.compact,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      labelPadding: const EdgeInsets.symmetric(horizontal: 6),
       onSelected: (_) => onSelected(),
       selectedColor: dark ? AppColors.darkPrimary : AppColors.secondary,
       backgroundColor: Rd.card(context),
@@ -541,7 +572,7 @@ class _PresetChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 48,
+      height: 40,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -566,7 +597,10 @@ class _PresetChips extends StatelessWidget {
   }
 }
 
-/// The phrase being counted, on an espresso panel with an arched top.
+/// The phrase being counted, on an espresso panel: the preset's name, the
+/// active Arabic phrase in light gold, then its transliteration and meaning.
+/// v1.5.2: compact, keyed so tests can find the active dhikr, and the
+/// preset's note sits behind an info icon instead of taking a line.
 class _DhikrPanel extends StatelessWidget {
   const _DhikrPanel({
     required this.preset,
@@ -581,88 +615,126 @@ class _DhikrPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = preset;
     final d = dhikr;
+    final name = p.custom ? p.name : p.name.tr;
+    final translit =
+        !urdu && d.transliteration.isNotEmpty && d.transliteration != p.name;
+    final meaning = urdu ? d.urdu : d.english;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Container(
+        key: const Key('tasbeeh-dhikr-panel'),
+        width: double.infinity,
         decoration: BoxDecoration(
           gradient: Rd.isDark(context)
               ? AppColors.headerGradientDark
               : AppColors.headerGradient,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.accent.withValues(alpha: 0.35)),
           boxShadow: AppShadows.raised(context),
         ),
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+        padding: const EdgeInsets.fromLTRB(14, 7, 14, 8),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              Rd.caps(p.custom ? p.name : p.name.tr),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Rd.eyebrow(context, color: AppColors.accent),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    Rd.caps(name),
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Rd.eyebrow(
+                      context,
+                      size: 10,
+                      color: AppColors.accent,
+                    ),
+                  ),
+                ),
+                if (p.note != null)
+                  Tooltip(
+                    message: p.note!.tr,
+                    triggerMode: TooltipTriggerMode.tap,
+                    child: const Padding(
+                      padding: EdgeInsetsDirectional.only(start: 4),
+                      child: Icon(
+                        Icons.info_outline_rounded,
+                        size: 13,
+                        color: AppColors.accent,
+                      ),
+                    ),
+                  ),
+              ],
             ),
-            const SizedBox(height: 6),
             if (d.arabic.isNotEmpty)
               Text(
                 d.arabic,
+                key: const Key('tasbeeh-active-arabic'),
                 textAlign: TextAlign.center,
                 textDirection: TextDirection.rtl,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontFamily: AppFonts.arabic,
-                  fontSize: 30,
-                  height: 1.6,
+                  fontSize: 24,
+                  height: 1.5,
                   color: AppColors.goldLight,
                 ),
               )
             else
-              Text(
-                p.custom ? p.name : 'Free count'.tr,
-                textAlign: TextAlign.center,
-                style: Rd.display(context, size: 22, color: Colors.white),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text(
+                  p.custom ? p.name : 'Free count'.tr,
+                  key: const Key('tasbeeh-active-name'),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Rd.display(context, size: 20, color: Colors.white),
+                ),
               ),
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 6),
-              child: RdOrnament(width: 140),
-            ),
             // Transliteration is Latin script: English UI only.
-            if (!urdu &&
-                d.transliteration.isNotEmpty &&
-                d.transliteration != p.name)
+            if (translit)
               Text(
                 d.transliteration,
                 textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  color: AppColors.accent,
+                  color: AppColors.goldLight,
+                  fontSize: 13,
+                  height: 1.25,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-            if (d.urdu.isNotEmpty)
+            if (meaning.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: MixedScriptText(
-                  d.urdu,
-                  textAlign: TextAlign.center,
-                  textDirection: TextDirection.rtl,
-                  style: AppFonts.urduReadingStyle(15, color: Colors.white),
-                ),
-              ),
-            if (!urdu && d.english.isNotEmpty)
-              Text(
-                d.english,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.75)),
-              ),
-            if (p.note != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  p.note!.tr,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppColors.goldLight.withValues(alpha: 0.7),
-                    fontSize: 12,
-                  ),
-                ),
+                padding: const EdgeInsets.only(top: 1),
+                child: urdu
+                    ? MixedScriptText(
+                        meaning,
+                        key: const Key('tasbeeh-active-meaning'),
+                        textAlign: TextAlign.center,
+                        textDirection: TextDirection.rtl,
+                        maxLines: 2,
+                        style: AppFonts.urduReadingStyle(
+                          13,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(
+                        meaning,
+                        key: const Key('tasbeeh-active-meaning'),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          height: 1.25,
+                          color: Colors.white.withValues(alpha: 0.85),
+                        ),
+                      ),
               ),
           ],
         ),
@@ -694,8 +766,10 @@ class _PillButton extends StatelessWidget {
       backgroundColor: Rd.card(context),
       side: BorderSide(color: AppColors.accent.withValues(alpha: 0.55)),
       shape: const StadiumBorder(),
-      padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 18),
-      minimumSize: const Size(44, 44),
+      padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 14),
+      minimumSize: const Size(40, 38),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      visualDensity: VisualDensity.compact,
     );
     if (compact) {
       return Tooltip(
@@ -703,14 +777,14 @@ class _PillButton extends StatelessWidget {
         child: OutlinedButton(
           onPressed: onPressed,
           style: style,
-          child: Icon(icon, size: 20),
+          child: Icon(icon, size: 18),
         ),
       );
     }
     return OutlinedButton.icon(
       onPressed: onPressed,
       style: style,
-      icon: Icon(icon, size: 20),
+      icon: Icon(icon, size: 18),
       label: Text(label),
     );
   }
@@ -1054,8 +1128,12 @@ class _TasbeehCounterState extends State<TasbeehCounter>
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
+                                          fontSize: (s * 0.065).clamp(
+                                            10.0,
+                                            14.0,
+                                          ),
                                           color: Colors.white.withValues(
-                                            alpha: 0.7,
+                                            alpha: 0.8,
                                           ),
                                         ),
                                       ),

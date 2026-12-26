@@ -16,7 +16,9 @@ publish_to: 'none'
 # Privacy / Terms, 16 KB page-size and edge-to-edge (Android 15) fixes.
 # Split-per-ABI versionCodes: 1009 (armeabi-v7a), 2009 (arm64-v8a),
 # 4009 (x86_64); AAB 9 (all above Play's live 4 (1.0.4)).
-version: 1.5.1+10
+# v1.5.2: compact tasbih screen; the active dhikr stays visible (dark
+# theme Zahra step label contrast fix).
+version: 1.5.2+11
 
 environment:
   sdk: ^3.11.0

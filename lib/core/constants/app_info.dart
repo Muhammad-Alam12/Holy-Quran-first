@@ -21,8 +21,8 @@ class AppInfo {
   static const String nameMeaning =
       'The Two Weighty Things: the Book of Allah and the Ahl al-Bayt (peace be upon them)';
 
-  static const String version = '1.5.1';
-  static const int buildNumber = 10;
+  static const String version = '1.5.2';
+  static const int buildNumber = 11;
   static const String contactEmail = 'muhammadalamrush044@gmail.com';
 
   /// Google Play listing.

@@ -322,9 +322,14 @@ class RdPageHeader extends StatelessWidget {
     this.subtitle,
     this.actions = const [],
     this.trailing,
+    this.compact = false,
   });
   final String title;
   final String? arabic;
+
+  /// A shorter header (smaller title, the Arabic beside it) for screens
+  /// that must fit on one phone screen, such as the tasbih.
+  final bool compact;
   final String? subtitle;
   final List<Widget> actions;
   final Widget? trailing;
@@ -332,6 +337,7 @@ class RdPageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final canPop = ModalRoute.of(context)?.canPop ?? false;
+    if (compact) return _compact(context, canPop);
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(canPop ? 8 : 20, 10, 20, 6),
       child: Row(
@@ -374,6 +380,57 @@ class RdPageHeader extends StatelessWidget {
           ),
           for (final a in actions) ...[const SizedBox(width: 8), a],
           if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+        ],
+      ),
+    );
+  }
+
+  Widget _compact(BuildContext context, bool canPop) {
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(canPop ? 4 : 16, 4, 16, 2),
+      child: Row(
+        children: [
+          if (canPop) BackButton(color: Rd.ink(context)),
+          Expanded(
+            child: Row(
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 180),
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Rd.display(context, size: 22, height: 1.1),
+                  ),
+                ),
+                if (arabic != null)
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: 6,
+                        top: 4,
+                      ),
+                      child: Text(
+                        arabic!,
+                        maxLines: 1,
+                        overflow: TextOverflow.fade,
+                        softWrap: false,
+                        textDirection: TextDirection.rtl,
+                        style: const TextStyle(
+                          fontFamily: 'Amiri',
+                          fontSize: 17,
+                          height: 1.2,
+                          color: AppColors.goldDeep,
+                          locale: Locale('ar'),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          for (final a in actions) ...[const SizedBox(width: 6), a],
+          if (trailing != null) ...[const SizedBox(width: 6), trailing!],
         ],
       ),
     );
