@@ -61,7 +61,7 @@ shot() { dismiss_ad; sleep 2; adb exec-out screencap -p > "$OUT/screens/$1.png" 
   python3 tool/ci/adb_tap.py x --dump-only > "$OUT/ui_$1.xml" 2>/dev/null || true; }
 tap() { python3 tool/ci/adb_tap.py "$1" || true; sleep $(( ${2:-4} * F )); dismiss_ad; }
 swipe_up() { adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; sleep $((2 * F)); }
-swipe_down() { adb shell input swipe $((W/2)) $((H/3)) $((W/2)) $((H*5/6)) 300; sleep $((1 * F)); }
+swipe_down() { adb shell input swipe $((W/2)) $((H/4)) $((W/2)) $((H*2/3)) 300; sleep $((1 * F)); }
 # The app is in front; if a Back left it (e.g. Back on Home), open it again.
 ensure_app() {
   if ! top_activity | grep -q "$PKG"; then
@@ -72,12 +72,12 @@ ensure_app() {
 }
 back() { adb shell input keyevent KEYCODE_BACK; sleep $((3 * F)); dismiss_ad; ensure_app; }
 # Home tab, scrolled back to the top (Home keeps its scroll offset).
-home_top() { ensure_app; tap '^Home$' 4; for _ in 1 2 3 4 5; do swipe_down; done; }
+home_top() { ensure_app; sleep 3; tap '^Home$' 4; for _ in 1 2 3 4 5; do swipe_down; done; }
 # Tap REGEX, scrolling down the page up to N times until it is on screen.
 find_tap() {
   ensure_app
   for _ in $(seq 0 ${3:-4}); do
-    if python3 tool/ci/adb_tap.py "$1"; then sleep $(( ${2:-4} * F )); dismiss_ad; return 0; fi
+    if ADB_TAP_MAXY=0.78 python3 tool/ci/adb_tap.py "$1"; then sleep $(( ${2:-4} * F )); dismiss_ad; return 0; fi
     swipe_up
   done
   return 1
@@ -184,4 +184,7 @@ echo "===== key lines ====="
 grep -iE "I/flutter|Ad failed|failed to load|onAdLoaded|Use RequestConfiguration|test device|ERROR_CODE|code: ?[0-9]|No fill|Invalid|FATAL|AndroidRuntime" \
   "$OUT/logcat_full.txt" | grep -v "Glide" | head -300
 ls -la "$OUT/screens"
+# The emulator itself went away during the walk: fail this attempt so the
+# workflow's API 34 fallback walks again.
+if ! adb get-state >/dev/null 2>&1; then echo "emulator lost during the walk"; exit 1; fi
 exit 0
