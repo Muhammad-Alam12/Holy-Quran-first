@@ -391,29 +391,47 @@ class RdPageHeader extends StatelessWidget {
       child: Row(
         children: [
           if (canPop) BackButton(color: Rd.ink(context)),
-          // One line: the title, then the Arabic in gold. Ellipsized as
-          // one so a narrow screen or large text never overflows.
+          // One line: the title, then the Arabic in gold in whatever room
+          // is left (faded when short), so a narrow screen or large text
+          // never overflows.
           Expanded(
-            child: Text.rich(
-              TextSpan(
-                text: title,
-                style: Rd.display(context, size: 22, height: 1.1),
+            child: LayoutBuilder(
+              builder: (context, box) => Row(
                 children: [
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: box.maxWidth),
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Rd.display(context, size: 22, height: 1.1),
+                    ),
+                  ),
                   if (arabic != null)
-                    TextSpan(
-                      text: '  $arabic',
-                      style: const TextStyle(
-                        fontFamily: 'Amiri',
-                        fontSize: 17,
-                        height: 1.2,
-                        color: AppColors.goldDeep,
-                        locale: Locale('ar'),
+                    Flexible(
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          start: 6,
+                          top: 4,
+                        ),
+                        child: Text(
+                          arabic!,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.fade,
+                          textDirection: TextDirection.rtl,
+                          style: const TextStyle(
+                            fontFamily: 'Amiri',
+                            fontSize: 17,
+                            height: 1.2,
+                            color: AppColors.goldDeep,
+                            locale: Locale('ar'),
+                          ),
+                        ),
                       ),
                     ),
                 ],
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
           ),
           for (final a in actions) ...[const SizedBox(width: 6), a],
