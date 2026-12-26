@@ -18,7 +18,9 @@ if (keystorePropertiesFile.exists()) {
 android {
     namespace = "com.al_thaqalayn"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // v1.5.0: NDK r28 (16 KB-aligned native code by default) for Google
+    // Play's 16 KB page-size requirement.
+    ndkVersion = "28.2.13676358"
 
     signingConfigs {
         create("release") {
@@ -67,6 +69,8 @@ android {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // v1.5.0: enableEdgeToEdge() in MainActivity.
+    implementation("androidx.activity:activity-ktx:1.9.3")
 }
 
 flutter {

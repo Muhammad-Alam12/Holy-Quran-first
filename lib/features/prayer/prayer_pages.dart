@@ -14,6 +14,7 @@ import 'cities.dart';
 import 'location_service.dart';
 import 'prayer_service.dart';
 import '../../core/widgets/app_backdrop.dart';
+import '../../core/widgets/mihrab_kit.dart';
 
 export 'qibla_page.dart';
 
@@ -92,7 +93,7 @@ class _PrayerTimesPageState extends State<PrayerTimesPage> {
     final svc = prayerService();
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
+      appBar: RdAppBar(
         title: Text('Prayer Times'.tr),
         actions: [
           IconButton(
@@ -604,7 +605,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
         )
         .toList();
     return Scaffold(
-      appBar: AppBar(title: Text('Choose location'.tr)),
+      appBar: RdAppBar(title: Text('Choose location'.tr)),
       body: Column(
         children: [
           Padding(
@@ -755,7 +756,7 @@ class PrayerSettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text('Prayer & azan settings'.tr)),
+      appBar: RdAppBar(title: Text('Prayer & azan settings'.tr)),
       body: AppBackdrop(child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [

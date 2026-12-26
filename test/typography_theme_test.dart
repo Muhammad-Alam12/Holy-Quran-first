@@ -167,7 +167,10 @@ void main() {
       await settleFor(t, frames: 10);
       Get.toNamed(AppRoutes.surahReader, arguments: {'surahId': 1});
       await settleFor(t, frames: 20);
-      bool arabic(String x) => x.contains('\u06DD');
+      // v1.5.0: the end-of-ayah mark is now a medallion widget, so the
+      // Quran text is found by its Uthmani alef wasla (U+0671), which no
+      // Urdu translation uses.
+      bool arabic(String x) => x.contains('\u0671');
       bool urdu(String x) => x.contains('ے') || x.contains('ہ');
       final quranBefore = familiesOf(t, arabic);
       // v1.2.0: FIRST's KFGQPC Hafs face is the default Quran font.
@@ -268,14 +271,14 @@ void main() {
     await settleFor(t, frames: 10);
     Get.to(() => const SettingsPage());
     await settleFor(t, frames: 10);
-    await t.tap(find.text('Dark'));
+    await t.tap(find.byKey(const Key('theme-dark')));
     await settleFor(t, frames: 10);
     expect(s.themeMode.value, ThemeMode.dark);
     expect(
       Theme.of(t.element(find.byType(Scaffold).last)).brightness,
       Brightness.dark,
     );
-    await t.tap(find.text('Light'));
+    await t.tap(find.byKey(const Key('theme-light')));
     await settleFor(t, frames: 10);
     expect(s.themeMode.value, ThemeMode.light);
     expect(

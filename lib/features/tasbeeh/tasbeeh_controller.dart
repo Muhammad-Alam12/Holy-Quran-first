@@ -156,15 +156,20 @@ class TasbeehPresets {
         100,
       ),
     ]),
-    TasbeehPreset('afw', 'Al-\'Afw (Salat al-Layl)', [
-      Dhikr(
-        'الْعَفْوَ',
-        'Al-\'Afw',
-        '(I ask) pardon',
-        'معافی (چاہتا ہوں)',
-        300,
-      ),
-    ], note: '300 times in the Witr of the night prayer'),
+    TasbeehPreset(
+      'afw',
+      'Al-\'Afw (Salat al-Layl)',
+      [
+        Dhikr(
+          'الْعَفْوَ',
+          'Al-\'Afw',
+          '(I ask) pardon',
+          'معافی (چاہتا ہوں)',
+          300,
+        ),
+      ],
+      note: '300 times in the Witr of the night prayer',
+    ),
     TasbeehPreset('faraj', 'Dua for the Faraj', [
       Dhikr(
         'اللّٰهُمَّ عَجِّلْ لِوَلِيِّكَ الْفَرَجَ',
@@ -201,6 +206,9 @@ class TasbeehController extends GetxController {
   static const _hapticsKey = 'tasbeeh_haptics';
   static const _doneKey = 'tasbeeh_done';
 
+  /// v1.5.1: a soft click on every count (off until the user turns it on).
+  static const soundKey = 'tasbeeh_sound';
+
   final RxString presetId = 'fatima'.obs;
   final RxInt step = 0.obs;
   final RxInt count = 0.obs;
@@ -210,6 +218,7 @@ class TasbeehController extends GetxController {
   final RxnInt targetOverride = RxnInt();
   final RxBool completed = false.obs;
   final RxBool haptics = true.obs;
+  final RxBool sound = false.obs;
   final RxMap<String, int> history = <String, int>{}.obs;
   final RxMap<String, int> rounds = <String, int>{}.obs;
   final RxList<TasbeehPreset> custom = <TasbeehPreset>[].obs;
@@ -248,6 +257,7 @@ class TasbeehController extends GetxController {
     total.value = p.getInt(StorageKeys.tasbeehTotal) ?? 0;
     completed.value = p.getBool(_doneKey) ?? false;
     haptics.value = p.getBool(_hapticsKey) ?? hapticsEnabled;
+    sound.value = p.getBool(soundKey) ?? false;
     history.assignAll(_readMap(_historyKey));
     rounds.assignAll(_readMap(_roundsKey));
   }
@@ -305,6 +315,11 @@ class TasbeehController extends GetxController {
   }
 
   void _buzz(int level) {
+    if (sound.value) {
+      // The system click (follows the phone's touch-sound volume); a
+      // missing platform handler is never an error for the counter.
+      SystemSound.play(SystemSoundType.click).catchError((Object _) {});
+    }
     if (!haptics.value) return;
     switch (level) {
       case 0:
@@ -401,6 +416,11 @@ class TasbeehController extends GetxController {
   void setHaptics(bool v) {
     haptics.value = v;
     _prefs.setBool(_hapticsKey, v);
+  }
+
+  void setSound(bool v) {
+    sound.value = v;
+    _prefs.setBool(soundKey, v);
   }
 
   Future<TasbeehPreset> addCustom(

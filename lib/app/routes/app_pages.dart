@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 
 import '../../features/home/presentation/bindings/home_binding.dart';
-import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/shell/main_shell.dart';
 import '../../features/quran/presentation/bindings/quran_bindings.dart';
 import '../../features/quran/presentation/pages/bookmarks_page.dart';
 import '../../features/quran/presentation/pages/quran_search_page.dart';
@@ -32,7 +32,8 @@ class AppPages {
   static final List<GetPage<dynamic>> pages = [
     GetPage(
       name: AppRoutes.home,
-      page: () => const HomePage(),
+      // v1.5.0: Home, Duas, Quran, Qibla and More under the floating dock.
+      page: () => const MainShell(),
       binding: HomeBinding(),
     ),
     GetPage(name: AppRoutes.surahList, page: () => const SurahListPage()),
@@ -61,10 +62,7 @@ class AppPages {
     GetPage(name: AppRoutes.masumeen, page: () => const MasumeenPage()),
     GetPage(name: AppRoutes.masumDetail, page: () => const MasumDetailPage()),
     // v1.2.0: FIRST's calendar look on Tawalla's calendar data.
-    GetPage(
-      name: AppRoutes.calendar,
-      page: () => const JafariCalendarScreen(),
-    ),
+    GetPage(name: AppRoutes.calendar, page: () => const JafariCalendarScreen()),
     GetPage(name: AppRoutes.prayerTimes, page: () => const PrayerTimesPage()),
     GetPage(name: AppRoutes.qibla, page: () => const QiblaPage()),
     GetPage(name: AppRoutes.tasbeeh, page: () => const TasbeehPage()),

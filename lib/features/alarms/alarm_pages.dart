@@ -10,6 +10,7 @@ import '../../core/widgets/ui_kit.dart';
 import 'custom_alarm.dart';
 import 'custom_alarm_service.dart';
 import '../../core/widgets/app_backdrop.dart';
+import '../../core/widgets/mihrab_kit.dart';
 
 /// The shared alarm service (created on first use, e.g. in tests).
 CustomAlarmService customAlarms() => Get.isRegistered<CustomAlarmService>()
@@ -54,7 +55,7 @@ class CustomAlarmsPage extends StatelessWidget {
     final svc = customAlarms();
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text('My alarms'.tr)),
+      appBar: RdAppBar(title: Text('My alarms'.tr)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Get.toNamed(AppRoutes.alarmEdit),
         icon: const Icon(Icons.add_alarm_rounded),
@@ -203,11 +204,21 @@ class _CustomAlarmEditorPageState extends State<CustomAlarmEditorPage> {
     }
   }
 
+  bool _saving = false;
+
   Future<void> _save() async {
-    await SoundPreview.to.stop();
-    await customAlarms().save(
-      _a.copyWith(title: _title.text.trim(), clearDate: true),
-    );
+    // v1.4.0 (from SECOND v1.7.0): one tap saves once, even when tapped
+    // twice.
+    if (_saving) return;
+    _saving = true;
+    try {
+      await SoundPreview.to.stop();
+      await customAlarms().save(
+        _a.copyWith(title: _title.text.trim(), clearDate: true),
+      );
+    } finally {
+      _saving = false;
+    }
     Get.back();
   }
 
@@ -239,7 +250,7 @@ class _CustomAlarmEditorPageState extends State<CustomAlarmEditorPage> {
     final theme = Theme.of(context);
     final names = weekdayShort();
     return Scaffold(
-      appBar: AppBar(
+      appBar: RdAppBar(
         title: Text(_isNew ? 'New alarm'.tr : 'Edit alarm'.tr),
         actions: [
           if (!_isNew)

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/quran_languages.dart';
 import '../constants/storage_keys.dart';
 import '../i18n/app_locales.dart';
+import '../utils/hijri_region.dart';
 
 /// Simple, reactive user settings backed by SharedPreferences.
 class SettingsService extends GetxService {
@@ -54,8 +56,32 @@ class SettingsService extends GetxService {
   /// App interface language: one of AppLocales.languages (11 codes).
   final RxString language = 'en'.obs;
 
-  /// Days added to the calculated Hijri date (-2..+2) for local moon sighting.
+  /// Days added to the calculated Hijri date (-2..+2) for local moon
+  /// sighting: the value every screen, the calendar and the notifications
+  /// use. v1.5.1: the automatic regional value ([hijriAuto], see
+  /// HijriRegion) or the user's own manual value ([hijriManual]).
   final RxInt hijriAdjustment = 0.obs;
+
+  /// v1.5.1: follow the region's moon sighting automatically (default for
+  /// anyone who never chose a manual adjustment).
+  final RxBool hijriAuto = true.obs;
+
+  /// The manual adjustment (kept under SECOND's key 'hijri_adjustment').
+  final RxInt hijriManual = 0.obs;
+
+  /// The region the automatic value was chosen for (ISO code, '' unknown).
+  final RxString hijriRegion = ''.obs;
+
+  /// Optional offsets from FIRST's Realtime Database config (cached).
+  Map<String, int>? _hijriRemote;
+  Map<String, int>? get hijriRemote => _hijriRemote;
+
+  /// Test hooks: the phone's time-zone offset and region.
+  @visibleForTesting
+  static Duration Function() tzOffsetOf = () => DateTime.now().timeZoneOffset;
+  @visibleForTesting
+  static String? Function() localeCountryOf = () =>
+      PlatformDispatcher.instance.locale.countryCode;
 
   Future<SettingsService> init() async {
     _prefs = await SharedPreferences.getInstance();
@@ -79,7 +105,7 @@ class SettingsService extends GetxService {
     showTranslation.value = _prefs.getBool(StorageKeys.showTranslation) ?? true;
     showTransliteration.value =
         _prefs.getBool(StorageKeys.showTransliteration) ?? false;
-    hijriAdjustment.value = _prefs.getInt(StorageKeys.hijriAdjustment) ?? 0;
+    _loadHijri();
     final savedLang = _prefs.getString(StorageKeys.language);
     // No saved choice: follow the phone's language when it is one of the
     // 11 (as FIRST did), otherwise English.
@@ -206,9 +232,76 @@ class SettingsService extends GetxService {
     await _prefs.setBool(StorageKeys.showTransliteration, value);
   }
 
+  /// Sets a manual adjustment (turns the automatic one off).
   Future<void> setHijriAdjustment(int days) async {
-    hijriAdjustment.value = days.clamp(-2, 2);
-    await _prefs.setInt(StorageKeys.hijriAdjustment, hijriAdjustment.value);
+    hijriManual.value = days.clamp(-2, 2);
+    hijriAuto.value = false;
+    await _prefs.setInt(StorageKeys.hijriAdjustment, hijriManual.value);
+    await _prefs.setBool(StorageKeys.hijriAdjustmentAuto, false);
+    refreshHijri();
+  }
+
+  /// Turns the automatic regional adjustment on or off. Off keeps the
+  /// manual value (0 when none was ever chosen).
+  Future<void> setHijriAuto(bool auto) async {
+    hijriAuto.value = auto;
+    await _prefs.setBool(StorageKeys.hijriAdjustmentAuto, auto);
+    if (!auto) {
+      await _prefs.setInt(StorageKeys.hijriAdjustment, hijriManual.value);
+    }
+    refreshHijri();
+  }
+
+  /// Saves the optional remote offsets (RTDB `hijriAdjustment`) and
+  /// applies them; null clears the cache (key removed remotely).
+  Future<void> setHijriRemote(Map<String, int>? remote) async {
+    _hijriRemote = remote;
+    if (remote == null) {
+      await _prefs.remove(StorageKeys.hijriRemote);
+    } else {
+      await _prefs.setString(StorageKeys.hijriRemote, jsonEncode(remote));
+    }
+    refreshHijri();
+  }
+
+  void _loadHijri() {
+    final p = _prefs;
+    // A saved manual value from an earlier version (or SECOND's key) means
+    // the user chose it: keep it. Otherwise follow the region.
+    hijriManual.value = (p.getInt(StorageKeys.hijriAdjustment) ?? 0).clamp(
+      -2,
+      2,
+    );
+    hijriAuto.value =
+        p.getBool(StorageKeys.hijriAdjustmentAuto) ??
+        !p.containsKey(StorageKeys.hijriAdjustment);
+    try {
+      final raw = p.getString(StorageKeys.hijriRemote);
+      _hijriRemote = raw == null ? null : HijriRegion.parseRemote(raw);
+    } catch (_) {
+      _hijriRemote = null;
+    }
+    refreshHijri();
+  }
+
+  /// Recomputes [hijriAdjustment] (after a location, time-zone or remote
+  /// change). Screens listening to it redraw only when the value changes.
+  void refreshHijri() {
+    String? region;
+    try {
+      region = HijriRegion.detectCountry(
+        lat: _prefs.getDouble(StorageKeys.prayerLat),
+        lng: _prefs.getDouble(StorageKeys.prayerLng),
+        tzOffset: tzOffsetOf(),
+        localeCountry: localeCountryOf(),
+      );
+    } catch (_) {
+      region = null;
+    }
+    hijriRegion.value = region ?? '';
+    hijriAdjustment.value = hijriAuto.value
+        ? HijriRegion.autoOffset(region, remote: _hijriRemote)
+        : hijriManual.value;
   }
 
   bool get showEnglishTr =>

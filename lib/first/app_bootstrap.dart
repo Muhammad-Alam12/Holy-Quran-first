@@ -7,6 +7,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'ad_manager/ad_manager_class.dart';
 import 'ad_manager/ads_remote_config.dart';
 import 'firebase_options.dart';
+import 'hijri_remote.dart';
 
 /// FIRST's deferred start-up (kept from v1.1.0): Firebase, the Realtime
 /// Database ad config and the Mobile Ads SDK start after the first frame,
@@ -44,6 +45,8 @@ class AppBootstrap {
     } catch (e) {
       debugPrint('Remote config error (offline?): $e');
     }
+    // v1.5.1: optional Hijri offsets (read only, never blocks the ads).
+    unawaited(HijriRemote.fetch());
     try {
       await MobileAds.instance.initialize();
     } catch (e) {

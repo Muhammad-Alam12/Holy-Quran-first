@@ -7,6 +7,7 @@ import '../../core/services/settings_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_fonts.dart';
 import '../../core/utils/hijri_utils.dart';
+import '../../core/widgets/reader_actions.dart';
 import '../../core/widgets/ui_kit.dart';
 import '../quran/presentation/controllers/quran_controller.dart';
 import '../duas/presentation/controllers/duas_controller.dart';
@@ -14,6 +15,7 @@ import '../duas/presentation/widgets/dua_line_view.dart';
 import 'amal_data.dart';
 import '../../core/utils/script_text.dart';
 import '../../core/widgets/app_backdrop.dart';
+import '../../core/widgets/mihrab_kit.dart';
 
 /// Current Hijri month (with the user's moon-sighting adjustment).
 int currentHijriMonth() {
@@ -33,7 +35,7 @@ class AmalMonthsPage extends StatelessWidget {
     final theme = Theme.of(context);
     final now = currentHijriMonth();
     return Scaffold(
-      appBar: AppBar(title: Text('A\'mal of the months'.tr)),
+      appBar: RdAppBar(title: Text('A\'mal of the months'.tr)),
       body: AppBackdrop(banner: true, child: Obx(() {
         if (c.isLoading.value) return const LoadingView();
         if (c.error.value != null) {
@@ -114,7 +116,7 @@ class AmalMonthPage extends StatelessWidget {
     return Obx(() {
       final m = c.months.firstWhereOrNull((x) => x.month == month);
       return Scaffold(
-        appBar: AppBar(
+        appBar: RdAppBar(
           title: Text(
             m == null
                 ? 'A\'mal of the months'.tr
@@ -224,12 +226,12 @@ class AmalEntryPage extends StatelessWidget {
     final s = Get.find<SettingsService>();
     return Obx(() {
       if (c.isLoading.value) {
-        return Scaffold(appBar: AppBar(), body: const LoadingView());
+        return Scaffold(appBar: RdAppBar(), body: const LoadingView());
       }
       final e = id == null ? null : AmalRepository.byId(id);
       if (e == null) {
         return Scaffold(
-          appBar: AppBar(),
+          appBar: RdAppBar(),
           body: EmptyState(message: 'Nothing here yet.'.tr),
         );
       }
@@ -238,7 +240,32 @@ class AmalEntryPage extends StatelessWidget {
           : null;
       final steps = e.steps;
       return Scaffold(
-        appBar: AppBar(title: Text(e.title)),
+        appBar: RdAppBar(
+          title: Text(e.title),
+          actions: [
+            // v1.6.0: listen to the whole a'mal (recited Arabic with the
+            // Arabic voice, the Urdu instructions and translation with the
+            // Urdu voice) and ask AI about it.
+            ListenAction(
+              title: e.title,
+              text: () => WholeText.join(
+                arabic: [
+                  for (final st in steps)
+                    if (st.isRecited) st.line.arabic,
+                ],
+                urdu: [
+                  for (final st in steps)
+                    st.isRecited ? st.line.urdu : st.instructionUr,
+                ],
+                english: [if (!L10n.isUrdu) e.summaryEn],
+              ),
+            ),
+            AskAiAction(
+              prompt: () => 'Tell me about the a\'mal "@name": what to do, when, and its virtues.'
+                  .trParams({'name': e.titleEn}),
+            ),
+          ],
+        ),
         body: ListView.builder(
           padding: const EdgeInsets.only(bottom: 32),
           itemCount: steps.length + 1,

@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:quran_app/app/routes/app_pages.dart';
 import 'package:quran_app/app/routes/app_routes.dart';
-import 'package:quran_app/core/widgets/premium.dart';
+import 'package:quran_app/core/widgets/mihrab_kit.dart';
 import 'package:quran_app/features/duas/presentation/controllers/duas_controller.dart';
 import 'package:quran_app/features/duas/presentation/pages/duas_home_page.dart';
 import 'package:quran_app/features/quran/domain/entities/juz.dart';
@@ -161,10 +161,12 @@ void main() {
       final c = Get.find<DuasController>();
       expect(c.all.length, 418);
       expect(c.collections, isNotEmpty);
-      expect(find.byType(HeroPanel), findsWidgets);
-      expect(find.byKey(const Key('collection-daily')), findsOneWidget);
+      // v1.5.0: the mihrab page header and filter chips replace HeroPanel.
+      expect(find.byType(RdPageHeader), findsWidgets);
+      expect(find.byKey(const Key('duas-chips')), findsOneWidget);
+      expect(find.byKey(const Key('bento-daily')), findsOneWidget);
       // A collection opens its texts in order.
-      await t.tap(find.byKey(const Key('collection-daily')));
+      await t.tap(find.byKey(const Key('bento-daily')));
       await settleFor(t, frames: 20);
       expect(
         c.inCollection('daily').length,

@@ -11,6 +11,8 @@ import '../widgets/ayah_card.dart';
 import '../widgets/reader_settings_sheet.dart';
 import '../widgets/surah_header.dart';
 import '../../../../core/widgets/ui_kit.dart';
+import '../../../../core/widgets/mihrab_kit.dart';
+import '../../../../core/theme/app_fonts.dart';
 
 class SurahReaderPage extends GetView<SurahReaderController> {
   const SurahReaderPage({super.key});
@@ -19,13 +21,36 @@ class SurahReaderPage extends GetView<SurahReaderController> {
   Widget build(BuildContext context) {
     final s = controller.settings;
     return Scaffold(
+      backgroundColor: Rd.bg(context),
       appBar: AppBar(
+        backgroundColor: Rd.bg(context),
+        surfaceTintColor: Colors.transparent,
+        centerTitle: true,
         title: Obx(() {
           final surah = controller.surah.value;
-          return Text(
-            surah == null
-                ? 'Holy Quran'.tr
-                : '${surah.info.id}. ${surah.info.displayName}',
+          controller.currentAyah.value;
+          if (surah == null) return Text('Holy Quran'.tr);
+          final meaning = surah.info.displayMeaning;
+          final juz = controller.currentJuz.number;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                surah.info.displayName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Rd.display(context, size: 19),
+              ),
+              Text(
+                [
+                  if (meaning != null && meaning.isNotEmpty) meaning,
+                  'Juz @n'.trParams({'n': '$juz'}),
+                ].join(' · '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Rd.body(context, size: 11.5),
+              ),
+            ],
           );
         }),
         actions: [
@@ -34,11 +59,20 @@ class SurahReaderPage extends GetView<SurahReaderController> {
             icon: const Icon(Icons.format_list_numbered_rounded),
             onPressed: () => _showGoToAyah(context),
           ),
-          IconButton(
-            tooltip: 'Reading settings'.tr,
-            icon: const Icon(Icons.text_fields_rounded),
-            onPressed: ReaderSettingsSheet.show,
-          ),
+          Obx(() {
+            final a = controller.toolbarAyah;
+            final on =
+                a != null && controller.quran.bookmarkKeys.contains(a.key);
+            return IconButton(
+              key: const Key('reader-bookmark'),
+              tooltip: 'Bookmark'.tr,
+              icon: Icon(
+                on ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                color: on ? AppColors.accent : null,
+              ),
+              onPressed: a == null ? null : () => controller.toggleBookmark(a),
+            );
+          }),
         ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(3),
@@ -60,8 +94,56 @@ class SurahReaderPage extends GetView<SurahReaderController> {
                 ? _ParaBanner(controller: controller)
                 : const SizedBox.shrink(),
           ),
-          Expanded(child: _body(context, s)),
+          Expanded(
+            child: Stack(
+              children: [
+                Positioned.fill(child: _page(context, s)),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 14 + MediaQuery.paddingOf(context).bottom,
+                  child: Center(child: _Toolbar(controller: controller)),
+                ),
+              ],
+            ),
+          ),
         ],
+      ),
+    );
+  }
+
+  /// The manuscript page: a card with a double gold frame around the text.
+  Widget _page(BuildContext context, SettingsService s) {
+    final w = MediaQuery.sizeOf(context).width;
+    final side = w > 820 ? (w - 780) / 2 : 10.0;
+    return Container(
+      margin: EdgeInsets.fromLTRB(side, 4, side, 0),
+      decoration: BoxDecoration(
+        color: Rd.card(context),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
+        border: Border.all(color: Rd.line(context)),
+        boxShadow: AppShadows.soft(context),
+      ),
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+      child: Container(
+        decoration: const BoxDecoration(
+          border: Border(
+            top: BorderSide(color: AppColors.accent, width: 2),
+            left: BorderSide(color: AppColors.accent, width: 2),
+            right: BorderSide(color: AppColors.accent, width: 2),
+          ),
+        ),
+        padding: const EdgeInsets.fromLTRB(3, 3, 3, 0),
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(color: AppColors.accent.withValues(alpha: 0.5)),
+              left: BorderSide(color: AppColors.accent.withValues(alpha: 0.5)),
+              right: BorderSide(color: AppColors.accent.withValues(alpha: 0.5)),
+            ),
+          ),
+          child: _body(context, s),
+        ),
       ),
     );
   }
@@ -83,13 +165,14 @@ class SurahReaderPage extends GetView<SurahReaderController> {
       final showTl = s.showTransliteration.value;
       final bookmarks = controller.quran.bookmarkKeys.toSet();
       final highlighted = controller.highlightedAyah.value;
+      final selected = controller.selectedAyah.value;
 
-      final w = MediaQuery.sizeOf(context).width;
-      final side = w > 820 ? (w - 780) / 2 : 0.0;
       return ScrollablePositionedList.builder(
         itemScrollController: controller.itemScrollController,
         itemPositionsListener: controller.positionsListener,
-        padding: EdgeInsets.fromLTRB(side, 0, side, 24),
+        padding: EdgeInsets.only(
+          bottom: 96 + MediaQuery.paddingOf(context).bottom,
+        ),
         itemCount: surah.ayahs.length + 2,
         itemBuilder: (context, index) {
           if (index == 0) {
@@ -113,6 +196,8 @@ class SurahReaderPage extends GetView<SurahReaderController> {
             translationLangCode: lang.languageCode,
             isBookmarked: bookmarks.contains(ayah.key),
             isHighlighted: highlighted == ayah.number,
+            isSelected: selected == ayah.number,
+            onTap: () => controller.toggleSelected(ayah.number),
             onBookmark: () => controller.toggleBookmark(ayah),
             onCopy: () => controller.copyAyah(ayah),
             onShare: () => controller.shareAyah(ayah),
@@ -170,31 +255,125 @@ class _SurahNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final id = controller.surah.value?.info.id ?? 1;
+    final next = controller.hasNext ? controller.quran.surahById(id + 1) : null;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-      child: Row(
+      padding: const EdgeInsets.fromLTRB(14, 18, 14, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (controller.hasNext)
+            Material(
+              color: Colors.transparent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(
+                  color: AppColors.accent.withValues(alpha: 0.7),
+                ),
+              ),
+              child: InkWell(
+                key: const Key('reader-next-surah'),
+                borderRadius: BorderRadius.circular(16),
+                onTap: controller.nextSurah,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  child: Row(
+                    children: [
+                      Text(
+                        'Next surah'.tr,
+                        style: Rd.body(context, size: 12.5),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          next?.displayName ?? '${id + 1}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Rd.title(context, size: 15),
+                        ),
+                      ),
+                      if (next != null)
+                        Text(
+                          next.nameArabic,
+                          textDirection: TextDirection.rtl,
+                          style: AppFonts.arabicStyle(
+                            size: 22,
+                            color: AppColors.goldDeep,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           if (controller.hasPrevious)
-            Expanded(
-              child: OutlinedButton.icon(
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
                 onPressed: controller.previousSurah,
                 icon: const Icon(Icons.chevron_left_rounded),
                 label: Text('Previous surah'.tr),
               ),
             ),
-          if (controller.hasPrevious && controller.hasNext)
-            const SizedBox(width: 12),
-          if (controller.hasNext)
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: controller.nextSurah,
-                icon: const Icon(Icons.chevron_right_rounded),
-                label: Text('Next surah'.tr),
-              ),
-            ),
         ],
       ),
     );
+  }
+}
+
+/// The reader's floating toolbar: Listen to the selected (or top) ayah,
+/// where you are, translation on/off, text size, Ask AI and share.
+class _Toolbar extends StatelessWidget {
+  const _Toolbar({required this.controller});
+  final SurahReaderController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = controller.settings;
+    return Obx(() {
+      final surah = controller.surah.value;
+      controller.selectedAyah.value;
+      final a = controller.toolbarAyah;
+      final lang = QuranLanguages.byCode(s.translationLang.value);
+      return RdFloatingToolbar(
+        key: const Key('reader-toolbar'),
+        playIcon: Icons.play_arrow_rounded,
+        playTooltip: 'Listen'.tr,
+        onPlay: () {
+          if (a != null) AyahCard.speak(a, lang.languageCode);
+        },
+        label: surah == null || a == null
+            ? ''
+            : 'Ayah @n of @total'.trParams({
+                'n': '${a.number}',
+                'total': '${surah.ayahs.length}',
+              }),
+        actions: [
+          RdToolbarButton(
+            icon: s.showTranslation.value
+                ? Icons.translate_rounded
+                : Icons.g_translate_outlined,
+            tooltip: 'Show translation'.tr,
+            onPressed: () => s.setShowTranslation(!s.showTranslation.value),
+          ),
+          RdToolbarButton(
+            icon: Icons.text_fields_rounded,
+            tooltip: 'Reading settings'.tr,
+            onPressed: ReaderSettingsSheet.show,
+          ),
+          RdToolbarButton(
+            icon: Icons.auto_awesome_rounded,
+            tooltip: 'Ask AI'.tr,
+            onPressed: a == null ? null : () => AyahCard.askAi(a),
+          ),
+          RdToolbarButton(
+            icon: Icons.ios_share_rounded,
+            tooltip: 'Share'.tr,
+            onPressed: a == null ? null : () => controller.shareAyah(a),
+          ),
+        ],
+      );
+    });
   }
 }
 

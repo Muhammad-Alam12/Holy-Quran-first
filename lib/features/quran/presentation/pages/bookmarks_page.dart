@@ -5,6 +5,7 @@ import '../../../../app/routes/app_routes.dart';
 import '../../../../core/theme/app_fonts.dart';
 import '../controllers/bookmarks_controller.dart';
 import '../../../../core/widgets/ui_kit.dart';
+import '../../../../core/widgets/mihrab_kit.dart';
 
 class BookmarksPage extends GetView<BookmarksController> {
   const BookmarksPage({super.key});
@@ -13,7 +14,7 @@ class BookmarksPage extends GetView<BookmarksController> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text('Quran Bookmarks'.tr)),
+      appBar: RdAppBar(title: Text('Quran Bookmarks'.tr)),
       body: Obx(() {
         if (controller.isLoading.value) {
           return const LoadingView();

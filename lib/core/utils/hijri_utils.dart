@@ -10,14 +10,33 @@ class HijriUtils {
   HijriUtils._();
 
   static HijriCalendar fromGregorian(DateTime date, {int adjustment = 0}) {
-    final shifted = DateTime(
-      date.year,
-      date.month,
-      date.day,
-    ).add(Duration(days: adjustment));
+    // v1.5.0 fix: shift by calendar days (DateTime(y, m, d + n)), not by
+    // 24-hour Durations, which land on the wrong day across a daylight-
+    // saving change (e.g. Europe / North America in March).
+    final shifted = DateTime(date.year, date.month, date.day + adjustment);
     HijriCalendar.setLocal('en');
     return HijriCalendar.fromDate(shifted);
   }
+
+  /// Gregorian date (local midnight) of Hijri [year]-[month]-[day] with the
+  /// moon-sighting [adjustment] (a +1 adjustment makes every Hijri date
+  /// one day later, so its Gregorian day is one day earlier).
+  static DateTime toGregorian(
+    int year,
+    int month,
+    int day, {
+    int adjustment = 0,
+  }) {
+    final g = HijriCalendar().hijriToGregorian(year, month, day);
+    return DateTime(g.year, g.month, g.day - adjustment);
+  }
+
+  /// Whole calendar days from [from] to [to] (DST-safe).
+  static int daysBetween(DateTime from, DateTime to) => DateTime.utc(
+    to.year,
+    to.month,
+    to.day,
+  ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
 
   /// Transliterated month names (translation keys for the Urdu UI).
   static const List<String> monthNames = [

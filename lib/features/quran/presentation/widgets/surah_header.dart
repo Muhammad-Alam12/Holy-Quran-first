@@ -1,13 +1,15 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_fonts.dart';
-import '../../../../core/widgets/premium.dart';
-import '../../domain/entities/surah_info.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_fonts.dart';
+import '../../../../core/widgets/mihrab_kit.dart';
+import '../../domain/entities/mushaf_pages.dart';
+import '../../domain/entities/surah_info.dart';
 
-/// Surah details panel at the top of the reader. The Bismillah below the
-/// panel is drawn on a plain background (no pattern behind Quranic text).
+/// v1.5.0 (mushaf page): the surah's name in a gold cartouche, Meccan /
+/// Medinan and the ayah count on one side, the mushaf page on the other,
+/// then the Bismillah on the plain page (no pattern behind Quranic text).
 class SurahHeader extends StatelessWidget {
   const SurahHeader({
     super.key,
@@ -24,66 +26,65 @@ class SurahHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      padding: const EdgeInsets.fromLTRB(10, 14, 10, 4),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // v1.3.0: full-width hero with arch motif and gold ornaments.
           SizedBox(
-            width: double.infinity,
-            child: HeroPanel(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-              child: Column(
-                children: [
-                  Text(
-                    info.nameArabic,
-                    textDirection: TextDirection.rtl,
-                    style: const TextStyle(
-                      fontFamily: AppFonts.arabic,
-                      fontSize: 38,
-                      color: AppColors.goldLight,
-                      height: 1.45,
-                    ),
-                  ),
-                  Text(
-                    info.displayName,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (info.displayMeaning != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        info.displayMeaning!,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: Colors.white70,
-                        ),
+            height: 70,
+            child: CustomPaint(
+              painter: _CartouchePainter(
+                fill: Rd.tint(context),
+                line: AppColors.accent,
+              ),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 48),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'سُورَةُ ${info.nameArabic}',
+                      textDirection: TextDirection.rtl,
+                      style: AppFonts.arabicStyle(
+                        size: 30,
+                        height: 1.5,
+                        color: Rd.ink(context),
                       ),
                     ),
-                  OrnamentRule(
-                    width: 160,
-                    color: AppColors.goldLight.withValues(alpha: 0.85),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
-                  Text(
-                    'Surah @n  •  @type  •  @count ayahs'.trParams({
-                      'n': '${info.id}',
-                      'type': info.revelationLabel,
-                      'count': '${info.totalVerses}',
-                    }),
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.9),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  Rd.caps(
+                    '@type · @count ayahs'.trParams({
+                      'type': info.revelationLabel,
+                      'count': '${info.totalVerses}',
+                    }),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Rd.eyebrow(context),
+                ),
+              ),
+              Text(
+                Rd.caps(
+                  'Page @n'.trParams({
+                    'n': '${MushafPages.pageOf(info.id, 1)}',
+                  }),
+                ),
+                style: Rd.eyebrow(context),
+              ),
+            ],
+          ),
           if (info.showsBismillahHeader && bismillah.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 18),
+              padding: const EdgeInsets.only(top: 14, bottom: 6),
               child: Text(
                 bismillah,
                 textDirection: TextDirection.rtl,
@@ -94,9 +95,55 @@ class SurahHeader extends StatelessWidget {
                   color: theme.colorScheme.onSurface,
                 ),
               ),
-            ),
+            )
+          else
+            const SizedBox(height: 8),
         ],
       ),
     );
   }
+}
+
+/// Elongated hexagonal cartouche with a double gold line.
+class _CartouchePainter extends CustomPainter {
+  _CartouchePainter({required this.fill, required this.line});
+  final Color fill;
+  final Color line;
+
+  Path _shape(Size s, double inset) {
+    final h = s.height, w = s.width;
+    final tip = h * 0.62;
+    return Path()
+      ..moveTo(inset, h / 2)
+      ..lineTo(tip, inset)
+      ..lineTo(w - tip, inset)
+      ..lineTo(w - inset, h / 2)
+      ..lineTo(w - tip, h - inset)
+      ..lineTo(tip, h - inset)
+      ..close();
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final outer = _shape(size, 1);
+    canvas.drawPath(outer, Paint()..color = fill);
+    canvas.drawPath(
+      outer,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..color = line,
+    );
+    canvas.drawPath(
+      _shape(size, 7),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8
+        ..color = line.withValues(alpha: 0.6),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _CartouchePainter old) =>
+      old.fill != fill || old.line != line;
 }

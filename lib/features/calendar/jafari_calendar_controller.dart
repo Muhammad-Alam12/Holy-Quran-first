@@ -58,9 +58,8 @@ class JafariCalendarController extends GetxController {
   }
 
   /// Gregorian date of a Hijri day, shifted back by the adjustment.
-  DateTime toGregorian(int year, int month, int day) => HijriCalendar()
-      .hijriToGregorian(year, month, day)
-      .subtract(Duration(days: adjustment));
+  DateTime toGregorian(int year, int month, int day) =>
+      HijriUtils.toGregorian(year, month, day, adjustment: adjustment);
 
   List<ShiaEvent> on(int month, int day) => events.on(month, day);
   List<ShiaEvent> inMonth(int month) => events.inMonth(month);

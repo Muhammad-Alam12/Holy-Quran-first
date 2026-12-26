@@ -30,11 +30,13 @@ void main() {
   test(
     'privacy text matches the release manifest (ads + optional AI chat)',
     () {
-      final manifest = File('android/app/src/main/AndroidManifest.xml')
-          .readAsStringSync();
+      final manifest = File(
+        'android/app/src/main/AndroidManifest.xml',
+      ).readAsStringSync();
       expect(manifest.contains('android.permission.INTERNET'), isTrue);
-      final privacy = File('lib/features/legal/legal_pages.dart')
-          .readAsStringSync();
+      final privacy = File(
+        'lib/features/legal/legal_pages.dart',
+      ).readAsStringSync();
       expect(privacy, contains('Google AdMob'));
       expect(privacy, contains('optional AI chat (Ask Noor)'));
       expect(privacy, contains('Groq (groq.com)'));
@@ -133,10 +135,12 @@ void main() {
         w.text,
     ];
     expect(titles.toSet().length, titles.length, reason: '$titles');
+    // v1.5.0 redesign: Language, Appearance and Typography moved from group
+    // titles into the quick tiles at the top of Settings.
+    for (final key in ['settings-language', 'theme-mode', 'open-typography']) {
+      expect(find.byKey(Key(key)), findsOneWidget, reason: key);
+    }
     for (final title in [
-      'Language',
-      'Appearance',
-      'Typography',
       'Quran & dua reading',
       'Notifications',
       'Azan alerts',

@@ -42,6 +42,21 @@ class SurahReaderController extends GetxController {
   final RxInt currentAyah = 1.obs;
   final RxInt highlightedAyah = 0.obs;
 
+  /// v1.5.0: the ayah tapped on the page (0 = none); it shows its actions.
+  final RxInt selectedAyah = 0.obs;
+
+  void toggleSelected(int ayah) =>
+      selectedAyah.value = selectedAyah.value == ayah ? 0 : ayah;
+
+  /// The ayah the floating toolbar acts on: the tapped one, else the one
+  /// at the top of the page.
+  Ayah? get toolbarAyah {
+    final s = surah.value;
+    if (s == null || s.ayahs.isEmpty) return null;
+    final n = selectedAyah.value > 0 ? selectedAyah.value : currentAyah.value;
+    return s.ayahs[(n - 1).clamp(0, s.ayahs.length - 1)];
+  }
+
   /// Para mode (opened from the Para tab): the banner shows the para of
   /// the ayah being read, with its start and end, and previous/next para.
   final RxBool paraMode = false.obs;
@@ -85,6 +100,7 @@ class SurahReaderController extends GetxController {
   }
 
   Future<void> loadSurah(int surahId, {int? ayahId}) async {
+    selectedAyah.value = 0;
     try {
       isLoading.value = true;
       error.value = null;

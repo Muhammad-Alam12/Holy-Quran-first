@@ -6,7 +6,9 @@ import android.hardware.GeomagneticField
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.net.Uri
-import io.flutter.embedding.android.FlutterActivity
+import android.os.Bundle
+import androidx.activity.enableEdgeToEdge
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
@@ -15,8 +17,19 @@ import io.flutter.plugin.common.MethodChannel
  * shia_companion v1.4.1's MainActivity; channel names kept as-is):
  * adhan preview from res/raw, magnetic declination for the Qibla compass,
  * and the Contact Us e-mail intent.
+ *
+ * v1.5.0: a FlutterFragmentActivity (an androidx ComponentActivity) so
+ * enableEdgeToEdge() from androidx.activity draws the app behind transparent
+ * status / navigation bars on every Android version (Android 15+ always
+ * does; the deprecated window.statusBarColor / navigationBarColor setters
+ * are not used). Flutter pads each screen with the system insets.
  */
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterFragmentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+    }
+
     private var preview: MediaPlayer? = null
     private var soundChannel: MethodChannel? = null
 
@@ -98,10 +111,12 @@ class MainActivity : FlutterActivity() {
                 if (call.method == "email") {
                     val to = call.argument<String>("to") ?: ""
                     val subject = call.argument<String>("subject") ?: ""
+                    val body = call.argument<String>("body")
                     val intent = Intent(Intent.ACTION_SENDTO).apply {
                         data = Uri.parse("mailto:")
                         putExtra(Intent.EXTRA_EMAIL, arrayOf(to))
                         putExtra(Intent.EXTRA_SUBJECT, subject)
+                        if (body != null) putExtra(Intent.EXTRA_TEXT, body)
                     }
                     try {
                         startActivity(intent)

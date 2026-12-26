@@ -7,6 +7,8 @@ import 'package:get/get.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/app_backdrop.dart';
+import '../../core/widgets/mihrab_kit.dart';
 import '../../core/utils/geomag.dart';
 import '../../core/utils/prayer_calc.dart';
 import '../../core/services/settings_service.dart';
@@ -43,7 +45,7 @@ class _QiblaPageState extends State<QiblaPage> {
   bool _wasAligned = false;
   List<double>? _m; // filtered magnetic field
   DateTime _lastPaint = DateTime.fromMillisecondsSinceEpoch(0);
-  QiblaStyle _style = QiblaStyle.classic;
+  QiblaStyle _style = QiblaStyle.mihrab;
   double _dialTurns = 0;
   double _lastDial = 0;
 
@@ -55,7 +57,7 @@ class _QiblaPageState extends State<QiblaPage> {
         : null;
     _style = QiblaStyle.values.firstWhere(
       (e) => e.name == saved,
-      orElse: () => QiblaStyle.classic,
+      orElse: () => QiblaStyle.mihrab,
     );
     _startSensors();
     _loadDeclination();
@@ -92,13 +94,14 @@ class _QiblaPageState extends State<QiblaPage> {
     });
     try {
       _acc =
-          accelerometerEventStream(samplingPeriod: SensorInterval.gameInterval)
-              .listen((e) {
-                final g = [e.x, e.y, e.z];
-                _g = _g == null
-                    ? g
-                    : [for (var i = 0; i < 3; i++) _g![i] * 0.8 + g[i] * 0.2];
-              }, onError: (_) => _fail());
+          accelerometerEventStream(
+            samplingPeriod: SensorInterval.gameInterval,
+          ).listen((e) {
+            final g = [e.x, e.y, e.z];
+            _g = _g == null
+                ? g
+                : [for (var i = 0; i < 3; i++) _g![i] * 0.8 + g[i] * 0.2];
+          }, onError: (_) => _fail());
       _mag = magnetometerEventStream(
         samplingPeriod: SensorInterval.gameInterval,
       ).listen(_onMag, onError: (_) => _fail());
@@ -210,170 +213,349 @@ class _QiblaPageState extends State<QiblaPage> {
   @override
   Widget build(BuildContext context) {
     final loc = Get.find<LocationService>();
-    final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Qibla'.tr),
-        actions: [
-          IconButton(
-            tooltip: 'Location'.tr,
-            icon: const Icon(Icons.edit_location_alt_rounded),
-            onPressed: () async {
-              await showLocationDialog();
-              _loadDeclination();
-            },
-          ),
-        ],
-      ),
-      body: Obx(() {
-        if (!loc.hasLocation) return _noLocation(context, loc);
-        final la = loc.lat.value!, lo = loc.lng.value!;
-        final q = PrayerCalc.qiblaBearing(la, lo);
-        final dist = PrayerCalc.distanceToKaaba(la, lo);
-        final mh = _heading;
-        final h = mh == null ? null : (mh + _declination + 360) % 360;
-        final rel = h == null ? q : (q - h + 360) % 360;
-        final off = rel > 180 ? rel - 360 : rel; // -180..180, + = turn right
-        final aligned = h != null && off.abs() <= 3;
-        if (aligned && !_wasAligned) HapticFeedback.mediumImpact();
-        _wasAligned = aligned;
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-          children: [
-            Row(
-              children: [
-                _Metric(
-                  label: 'Qibla'.tr,
-                  value: '${q.toStringAsFixed(1)}°',
-                  sub: 'from true north'.tr,
-                ),
-                const SizedBox(width: 10),
-                _Metric(
-                  label: 'Heading'.tr,
-                  value: h == null ? '—' : '${h.toStringAsFixed(0)}°',
-                  sub: _declinationKnown
-                      ? 'true north'.tr
-                      : 'magnetic north'.tr,
-                ),
-                const SizedBox(width: 10),
-                _Metric(
-                  label: 'Distance'.tr,
-                  value: '@n km'.trParams({'n': dist.toStringAsFixed(0)}),
-                  sub: 'to the Kaaba'.tr,
+      backgroundColor: Rd.bg(context),
+      body: AppBackdrop(
+        child: SafeArea(
+          bottom: false,
+          child: Obx(() {
+            final header = RdPageHeader(
+              title: 'Qibla'.tr,
+              arabic: 'القِبْلَة',
+              actions: [
+                RdRoundButton(
+                  icon: Icons.edit_location_alt_rounded,
+                  tooltip: 'Location'.tr,
+                  onPressed: () async {
+                    await showLocationDialog();
+                    _loadDeclination();
+                  },
                 ),
               ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              L10n.place(loc.label.value),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall,
-            ),
-            const SizedBox(height: 12),
-            _StylePicker(selected: _style, onChanged: _setStyle),
-            const SizedBox(height: 14),
-            Center(
-              child: SizedBox(
-                width: 300,
-                height: 300,
-                child: _QiblaDial(
-                  style: _style,
-                  size: 300,
-                  dialDegrees: _unwrap(-(h ?? 0)),
-                  qibla: q,
-                  aligned: aligned,
-                  hasHeading: h != null,
+            );
+            if (!loc.hasLocation) {
+              return ListView(
+                padding: EdgeInsets.only(bottom: Rd.scrollBottom(context)),
+                children: [header, _noLocation(context, loc)],
+              );
+            }
+            final la = loc.lat.value!, lo = loc.lng.value!;
+            final q = PrayerCalc.qiblaBearing(la, lo);
+            final dist = PrayerCalc.distanceToKaaba(la, lo);
+            final mh = _heading;
+            final h = mh == null ? null : (mh + _declination + 360) % 360;
+            final rel = h == null ? q : (q - h + 360) % 360;
+            final off = rel > 180 ? rel - 360 : rel; // -180..180, + = right
+            final aligned = h != null && off.abs() <= 3;
+            if (aligned && !_wasAligned) HapticFeedback.mediumImpact();
+            _wasAligned = aligned;
+            final width = math.min(
+              MediaQuery.sizeOf(context).width - 32,
+              340.0,
+            );
+            final dial = width * 0.84;
+            final status = _noSensor
+                ? 'No compass sensor found on this phone.'.tr
+                : h == null
+                ? 'Waiting for compass…'.tr
+                : aligned
+                ? 'You are facing the Qibla.'.tr
+                : off > 0
+                ? 'Turn right @deg°'.trParams({'deg': off.toStringAsFixed(0)})
+                : 'Turn left @deg°'.trParams({
+                    'deg': (-off).toStringAsFixed(0),
+                  });
+            return ListView(
+              padding: EdgeInsets.only(bottom: Rd.scrollBottom(context) + 12),
+              children: [
+                header,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.place_rounded,
+                        size: 16,
+                        color: Rd.eyebrowColor(context),
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          L10n.place(loc.label.value),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Rd.body(context, size: 12.5),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: aligned
-                    ? AppColors.success.withValues(alpha: 0.15)
-                    : theme.cardTheme.color,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: aligned ? AppColors.success : theme.dividerColor,
+                // The compass inside a mihrab arch.
+                Center(
+                  child: SizedBox(
+                    width: width,
+                    height: width * 1.16,
+                    child: Stack(
+                      alignment: Alignment.bottomCenter,
+                      children: [
+                        Positioned.fill(
+                          child: CustomPaint(
+                            painter: MihrabOutlinePainter(
+                              color:
+                                  (aligned
+                                          ? AppColors.success
+                                          : AppColors.accent)
+                                      .withValues(alpha: 0.7),
+                              fill: Rd.tint(context).withValues(alpha: 0.75),
+                              shoulder: 0.5,
+                              stroke: 1.6,
+                              inner: 8,
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          top: width * 0.12,
+                          child: Text(
+                            '${q.toStringAsFixed(0)}° ${compassPoint(q)}',
+                            key: const Key('qibla-bearing'),
+                            textDirection: TextDirection.ltr,
+                            style: Rd.display(
+                              context,
+                              size: 17,
+                              color: Rd.eyebrowColor(context),
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.only(bottom: width * 0.06),
+                          child: SizedBox(
+                            width: dial,
+                            height: dial,
+                            child: _QiblaDial(
+                              style: _style,
+                              size: dial,
+                              dialDegrees: _unwrap(-(h ?? 0)),
+                              qibla: q,
+                              aligned: aligned,
+                              hasHeading: h != null,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-              child: Text(
-                _noSensor
-                    ? 'No compass sensor found on this phone.'.tr
-                    : h == null
-                    ? 'Waiting for compass…'.tr
-                    : aligned
-                    ? 'You are facing the Qibla.'.tr
-                    : off > 0
-                    ? 'Turn right @deg°'.trParams({
-                        'deg': off.toStringAsFixed(0),
-                      })
-                    : 'Turn left @deg°'.trParams({
-                        'deg': (-off).toStringAsFixed(0),
-                      }),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+                const SizedBox(height: 14),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: AnimatedContainer(
+                    key: const Key('qibla-status'),
+                    duration: const Duration(milliseconds: 250),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    decoration: ShapeDecoration(
+                      color: aligned
+                          ? AppColors.success
+                          : (Rd.isDark(context)
+                                ? AppColors.darkSurfaceHigh
+                                : AppColors.secondary),
+                      shape: const StadiumBorder(),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          aligned
+                              ? Icons.check_circle_rounded
+                              : _noSensor
+                              ? Icons.explore_off_rounded
+                              : Icons.explore_rounded,
+                          color: aligned ? Colors.white : AppColors.accent,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            status,
+                            textAlign: TextAlign.center,
+                            style: Rd.title(
+                              context,
+                              size: 14.5,
+                              color: aligned
+                                  ? Colors.white
+                                  : AppColors.goldLight,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            if (_lowAccuracy && !_noSensor) ...[
-              const SizedBox(height: 12),
-              _InfoCard(
-                icon: Icons.screen_rotation_alt_rounded,
-                color: AppColors.accent,
-                title: 'Compass needs calibration'.tr,
-                body: 'Move the phone in a figure-8 a few times, away from metal, magnets and other electronics.'
-                    .tr,
-              ),
-            ],
-            const SizedBox(height: 12),
-            _SunGuide(lat: la, lng: lo, qibla: q, emphasise: _noSensor),
-            const SizedBox(height: 12),
-            Text(
-              'Hold the phone flat. The direction is calculated from your location (great-circle bearing to the Kaaba).'
-                  .tr,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall,
-            ),
-          ],
-        );
-      }),
+                const SizedBox(height: 14),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    children: [
+                      _Metric(
+                        label: 'Qibla'.tr,
+                        value: '${q.toStringAsFixed(1)}°',
+                        sub: 'from true north'.tr,
+                      ),
+                      const SizedBox(width: 10),
+                      _Metric(
+                        label: 'Heading'.tr,
+                        value: h == null
+                            ? '—'
+                            : '${h.toStringAsFixed(0)}° ${compassPoint(h)}',
+                        sub: _declinationKnown
+                            ? 'true north'.tr
+                            : 'magnetic north'.tr,
+                      ),
+                      const SizedBox(width: 10),
+                      _Metric(
+                        label: 'Distance'.tr,
+                        value: '@n km'.trParams({'n': dist.toStringAsFixed(0)}),
+                        sub: 'to the Kaaba'.tr,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                _StylePicker(selected: _style, onChanged: _setStyle),
+                const SizedBox(height: 14),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: _InfoCard(
+                    key: const Key('qibla-calibration'),
+                    icon: Icons.screen_rotation_alt_rounded,
+                    color: AppColors.warning,
+                    emphasise: _lowAccuracy && !_noSensor,
+                    title: _lowAccuracy && !_noSensor
+                        ? 'Compass needs calibration'.tr
+                        : 'Calibration'.tr,
+                    body:
+                        'Move the phone in a figure-8 a few times, away from metal, magnets and other electronics.'
+                            .tr,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: _SunGuide(
+                    lat: la,
+                    lng: lo,
+                    qibla: q,
+                    emphasise: _noSensor,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Text(
+                    'Hold the phone flat. The direction is calculated from your location (great-circle bearing to the Kaaba).'
+                        .tr,
+                    textAlign: TextAlign.center,
+                    style: Rd.body(context, size: 12),
+                  ),
+                ),
+              ],
+            );
+          }),
+        ),
+      ),
     );
   }
 
-  Widget _noLocation(BuildContext context, LocationService loc) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.explore_off_outlined, size: 56),
-          const SizedBox(height: 12),
-          Text(
-            'Set your location to find the Qibla.'.tr,
-            textAlign: TextAlign.center,
+  Widget _noLocation(BuildContext context, LocationService loc) {
+    final r = loc.lastResult.value;
+    final busy = loc.detecting.value;
+    final dark = Rd.isDark(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+      child: CustomPaint(
+        key: const Key('qibla-no-location'),
+        painter: MihrabOutlinePainter(
+          color: AppColors.accent.withValues(alpha: 0.7),
+          fill: Rd.tint(context).withValues(alpha: 0.75),
+          shoulder: 0.32,
+          stroke: 1.6,
+          inner: 8,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(26, 76, 26, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const _KaabaIcon(size: 56),
+              const SizedBox(height: 16),
+              Text(
+                'Set your location to find the Qibla.'.tr,
+                textAlign: TextAlign.center,
+                style: Rd.display(context, size: 19),
+              ),
+              if (r != null && r != LocateResult.ok) ...[
+                const SizedBox(height: 8),
+                Text(
+                  LocationService.messageFor(r),
+                  key: const Key('qibla-permission-message'),
+                  textAlign: TextAlign.center,
+                  style: Rd.body(context, size: 12.5, color: AppColors.danger),
+                ),
+              ],
+              const SizedBox(height: 18),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: dark
+                      ? AppColors.darkPrimary
+                      : AppColors.secondary,
+                  foregroundColor: dark
+                      ? AppColors.midnight
+                      : AppColors.goldLight,
+                  shape: const StadiumBorder(),
+                  minimumSize: const Size(0, 46),
+                ),
+                icon: busy
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.my_location_rounded),
+                label: Text('Use my current location'.tr),
+                onPressed: busy
+                    ? null
+                    : () async {
+                        showLocateResult(await loc.detect());
+                        _loadDeclination();
+                      },
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Rd.ink(context),
+                  side: BorderSide(
+                    color: AppColors.accent.withValues(alpha: 0.6),
+                  ),
+                  shape: const StadiumBorder(),
+                  minimumSize: const Size(0, 44),
+                ),
+                onPressed: showLocationDialog,
+                child: Text('Choose city'.tr),
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            icon: const Icon(Icons.my_location_rounded),
-            label: Text('Use my current location'.tr),
-            onPressed: () async {
-              showLocateResult(await loc.detect());
-              _loadDeclination();
-            },
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: showLocationDialog,
-            child: Text('Choose city'.tr),
-          ),
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
+}
+
+/// Eight-point compass name of a bearing (N, NE, E …), translated.
+String compassPoint(double deg) {
+  const names = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  final i = (((deg % 360) + 22.5) ~/ 45) % 8;
+  return 'compass.${names[i]}'.tr;
 }
 
 class _Metric extends StatelessWidget {
@@ -384,33 +566,32 @@ class _Metric extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-        decoration: BoxDecoration(
-          color: theme.cardTheme.color,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: theme.dividerColor),
-        ),
+      child: RdCard(
+        radius: 18,
+        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 6),
         child: Column(
           children: [
-            Text(label, style: theme.textTheme.labelSmall),
+            Text(
+              Rd.caps(label),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Rd.eyebrow(context, size: 9.5),
+            ),
+            const SizedBox(height: 2),
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
                 value,
                 maxLines: 1,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+                style: Rd.display(context, size: 20),
               ),
             ),
             Text(
               sub,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelSmall?.copyWith(fontSize: 10),
+              style: Rd.body(context, size: 10.5),
             ),
           ],
         ),
@@ -421,39 +602,38 @@ class _Metric extends StatelessWidget {
 
 class _InfoCard extends StatelessWidget {
   const _InfoCard({
+    super.key,
     required this.icon,
     required this.color,
     required this.title,
     required this.body,
+    this.emphasise = false,
   });
   final IconData icon;
   final Color color;
   final String title;
   final String body;
+  final bool emphasise;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return RdCard(
+      radius: 18,
+      color: emphasise ? color.withValues(alpha: 0.14) : null,
+      borderColor: emphasise ? color.withValues(alpha: 0.6) : null,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(18),
-      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: color),
+          RdIconWell(icon, size: 36),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
+                Text(title, style: Rd.title(context, size: 14)),
                 const SizedBox(height: 2),
-                Text(body),
+                Text(body, style: Rd.body(context, size: 12.5)),
               ],
             ),
           ),
@@ -481,8 +661,9 @@ class _SunGuide extends StatelessWidget {
     final (az, alt) = PrayerCalc.sunPosition(DateTime.now(), lat, lng);
     String body;
     if (alt < 2) {
-      body = 'The sun is below the horizon now. Face @deg° from north (clockwise) using any compass or map.'
-          .trParams({'deg': qibla.toStringAsFixed(0)});
+      body =
+          'The sun is below the horizon now. Face @deg° from north (clockwise) using any compass or map.'
+              .trParams({'deg': qibla.toStringAsFixed(0)});
     } else {
       var d = (qibla - az + 540) % 360 - 180;
       final side = d >= 0 ? 'right' : 'left';
@@ -500,7 +681,8 @@ class _SunGuide extends StatelessWidget {
     }
     return _InfoCard(
       icon: Icons.wb_sunny_rounded,
-      color: emphasise ? AppColors.accent : AppColors.warning,
+      color: AppColors.warning,
+      emphasise: emphasise,
       title: 'Without a compass'.tr,
       body: body,
     );
@@ -509,6 +691,7 @@ class _SunGuide extends StatelessWidget {
 
 /// Visual styles the user can choose for the Qibla screen.
 enum QiblaStyle {
+  mihrab('Mihrab', Icons.mosque_outlined),
   classic('Classic', Icons.explore_rounded),
   arrow('Arrow', Icons.navigation_rounded),
   kaaba('Kaaba', Icons.mosque_rounded),
@@ -527,30 +710,35 @@ class _StylePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final dark = Rd.isDark(context);
     return SizedBox(
       height: 44,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: QiblaStyle.values.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (_, i) {
           final s = QiblaStyle.values[i];
           final on = s == selected;
+          final fg = on
+              ? (dark ? AppColors.midnight : AppColors.goldLight)
+              : Rd.ink(context);
           return ChoiceChip(
             tooltip: s.label.tr,
             showCheckmark: false,
-            avatar: Icon(
-              s.icon,
-              size: 18,
-              color: on ? Colors.white : theme.colorScheme.primary,
-            ),
+            avatar: Icon(s.icon, size: 18, color: on ? fg : AppColors.accent),
             label: Text(s.label.tr),
-            labelStyle: TextStyle(
-              color: on ? Colors.white : theme.colorScheme.onSurface,
-              fontWeight: FontWeight.w600,
+            labelStyle: Rd.title(context, size: 13, color: fg),
+            backgroundColor: Rd.card(context),
+            selectedColor: dark ? AppColors.darkPrimary : AppColors.secondary,
+            shape: StadiumBorder(
+              side: BorderSide(
+                color: on
+                    ? Colors.transparent
+                    : AppColors.accent.withValues(alpha: 0.55),
+              ),
             ),
-            selectedColor: theme.colorScheme.primary,
             selected: on,
             onSelected: (_) => onChanged(s),
           );
@@ -621,6 +809,8 @@ class _QiblaDial extends StatelessWidget {
                         child: _KaabaIcon(
                           size: style == QiblaStyle.kaaba
                               ? size * 0.16
+                              : style == QiblaStyle.mihrab
+                              ? size * 0.12
                               : size * 0.1,
                           glow: aligned,
                         ),
@@ -631,7 +821,8 @@ class _QiblaDial extends StatelessWidget {
               ),
             if (style == QiblaStyle.arrow ||
                 style == QiblaStyle.classic ||
-                style == QiblaStyle.golden)
+                style == QiblaStyle.golden ||
+                style == QiblaStyle.mihrab)
               Transform.rotate(
                 angle: qibla * math.pi / 180,
                 child: _Needle(size: size, style: style, aligned: aligned),
@@ -656,7 +847,9 @@ class _QiblaDial extends StatelessWidget {
                   Icons.arrow_drop_down_rounded,
                   size: 40,
                   color: aligned
-                      ? const Color(0xFF16A34A)
+                      ? AppColors.success
+                      : style == QiblaStyle.mihrab
+                      ? AppColors.accent
                       : theme.colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
               ),
@@ -766,7 +959,7 @@ class _NeedlePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
     final r = size.width / 2;
-    final ok = aligned ? const Color(0xFF16A34A) : null;
+    final ok = aligned ? AppColors.success : null;
     if (style == QiblaStyle.arrow) {
       final path = Path()
         ..moveTo(c.dx, c.dy - r * 0.78)
@@ -789,6 +982,51 @@ class _NeedlePainter extends CustomPainter {
                 : const [Color(0xFFF1D77A), Color(0xFFB8860B)],
           ).createShader(Rect.fromCircle(center: c, radius: r)),
       );
+      return;
+    }
+    if (style == QiblaStyle.mihrab) {
+      // Gold needle with a burnished gradient; the tail is a faint walnut.
+      final w = r * 0.085;
+      final tip = Path()
+        ..moveTo(c.dx, c.dy - r * 0.7)
+        ..lineTo(c.dx + w, c.dy)
+        ..lineTo(c.dx - w, c.dy)
+        ..close();
+      final tail = Path()
+        ..moveTo(c.dx, c.dy + r * 0.46)
+        ..lineTo(c.dx + w, c.dy)
+        ..lineTo(c.dx - w, c.dy)
+        ..close();
+      canvas.drawShadow(tip, Colors.black, 4, false);
+      canvas.drawPath(
+        tip,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: ok != null
+                ? [const Color(0xFF4ADE80), ok]
+                : const [
+                    AppColors.goldLight,
+                    AppColors.accent,
+                    AppColors.goldDeep,
+                  ],
+          ).createShader(Rect.fromLTRB(c.dx - w, c.dy - r, c.dx + w, c.dy)),
+      );
+      canvas.drawPath(
+        tail,
+        Paint()..color = AppColors.mocha.withValues(alpha: 0.55),
+      );
+      canvas.drawCircle(c, w * 1.25, Paint()..color = AppColors.secondary);
+      canvas.drawCircle(
+        c,
+        w * 1.25,
+        Paint()
+          ..color = AppColors.accent
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+      canvas.drawCircle(c, w * 0.45, Paint()..color = AppColors.accent);
       return;
     }
     // Diamond needle: gold half points to Qibla.
@@ -835,6 +1073,48 @@ class _DialPainter extends CustomPainter {
     final c = size.center(Offset.zero);
     final r = size.width / 2 - 4;
     switch (style) {
+      case QiblaStyle.mihrab:
+        // Parchment face, double gold ring, faint 8-point star lattice.
+        canvas.drawCircle(
+          c,
+          r,
+          Paint()
+            ..color = Colors.black.withValues(alpha: 0.10)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
+        );
+        canvas.drawCircle(
+          c,
+          r,
+          Paint()
+            ..color = dark ? const Color(0xFF221814) : const Color(0xFFFFFCF5),
+        );
+        _star(canvas, c, r * 0.46, AppColors.accent.withValues(alpha: 0.28));
+        _star(canvas, c, r * 0.3, AppColors.accent.withValues(alpha: 0.18));
+        for (final (rr, w) in [(r, 3.0), (r - 7, 1.0)]) {
+          canvas.drawCircle(
+            c,
+            rr,
+            Paint()
+              ..color = AppColors.accent
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = w,
+          );
+        }
+        _ticks(
+          canvas,
+          c,
+          r - 6,
+          dark ? AppColors.goldLight : AppColors.goldDeep,
+          major: dark ? AppColors.accent : AppColors.secondary,
+        );
+        _letters(
+          canvas,
+          c,
+          r * 0.7,
+          dark ? AppColors.lightText : AppColors.secondary,
+          17,
+          north: AppColors.danger,
+        );
       case QiblaStyle.classic:
         _face(
           canvas,
@@ -988,6 +1268,7 @@ class _DialPainter extends CustomPainter {
     Color color,
     double fs, {
     bool onlyNorth = false,
+    Color north = const Color(0xFFE11D48),
   }) {
     // Cardinal points name physical directions: never mirrored in RTL.
     const labels = {'N': 0.0, 'E': 90.0, 'S': 180.0, 'W': 270.0};
@@ -1003,7 +1284,7 @@ class _DialPainter extends CustomPainter {
             fontFamilyFallback: const [AppFonts.urdu],
             fontSize: urdu ? fs * 0.8 : fs,
             fontWeight: FontWeight.w800,
-            color: e.key == 'N' ? const Color(0xFFE11D48) : color,
+            color: e.key == 'N' ? north : color,
           ),
         ),
         textDirection: TextDirection.ltr,

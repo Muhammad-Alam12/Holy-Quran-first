@@ -181,8 +181,9 @@ List<(String, Step)> screens() => [
       (t) async {
         await openRoute(t, AppRoutes.calendar);
         for (var k = 0; k < m; k++) {
-          // v1.2.0: FIRST's Jafari calendar header; the next-month control
-          // is _navBtn(Icons.chevron_right, onNext), which pages the
+          // v1.2.0: FIRST's Jafari calendar header (v1.5.1: in the month
+          // panel); the next-month control is _navBtn(Icons.chevron_right,
+          // onNext), which pages the
           // PageView over 300 ms, so wait it out before the next tap.
           await t.tap(find.byIcon(Icons.chevron_right).first);
           await settleFor(t, frames: 6);
@@ -470,8 +471,10 @@ List<(String, Step)> screens() => [
             matching: find.byType(Scrollable),
           )
           .first;
+      // v1.5.1: the name also shows in the "My tasbeehs" list below;
+      // the chip (first in the tree) is the one long-pressed.
       await t.scrollUntilVisible(
-        find.text('My tasbeeh'.tr),
+        find.text('My tasbeeh'.tr).first,
         300,
         scrollable: chips,
       );

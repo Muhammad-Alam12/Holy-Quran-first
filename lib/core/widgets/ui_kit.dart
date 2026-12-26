@@ -8,6 +8,7 @@ import '../i18n/l10n.dart';
 import 'package:get/get.dart';
 
 import '../theme/app_colors.dart';
+import 'mihrab_kit.dart';
 import 'premium.dart';
 
 export 'premium.dart';
@@ -477,8 +478,9 @@ class LanguageToggle extends StatelessWidget {
               textDirection: l.rtl ? TextDirection.rtl : TextDirection.ltr,
               style: TextStyle(
                 fontFamily: l.rtl ? 'NotoNaskhArabic' : null,
-                fontWeight:
-                    l.code == selected ? FontWeight.w700 : FontWeight.w400,
+                fontWeight: l.code == selected
+                    ? FontWeight.w700
+                    : FontWeight.w400,
               ),
             ),
           ),
@@ -494,13 +496,17 @@ class LanguageToggle extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.translate_rounded,
-                size: 16, color: theme.colorScheme.primary),
+            Icon(
+              Icons.translate_rounded,
+              size: 16,
+              color: theme.colorScheme.primary,
+            ),
             const SizedBox(width: 6),
             Text(
               current.nativeName,
-              textDirection:
-                  current.rtl ? TextDirection.rtl : TextDirection.ltr,
+              textDirection: current.rtl
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
               style: TextStyle(
                 fontFamily: current.rtl ? 'NotoNaskhArabic' : null,
                 fontSize: 13,
@@ -543,8 +549,8 @@ class SheetSurface extends StatelessWidget {
   }
 }
 
-/// The app's standard card: surface colour, hairline border, rounded
-/// corners from the theme; optional tap with ink.
+/// The app's standard card. v1.5.1: drawn as the redesign's [RdCard]
+/// (parchment card, hairline border, soft warm shadow, 22 dp corners).
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -562,27 +568,10 @@ class AppCard extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: margin,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: AppShadows.soft(context),
-        ),
-        child: Material(
-          color: color ?? theme.cardTheme.color,
-          shape: theme.cardTheme.shape,
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(padding: padding, child: child),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: margin,
+    child: RdCard(onTap: onTap, color: color, padding: padding, child: child),
+  );
 }
 
 /// A titled group of settings or links: [SectionTitle] over one card
@@ -603,54 +592,49 @@ class SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    // Redesign: settings-group look, a small gold icon badge and a gold
-    // label over one rounded card.
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(4, 20, 4, 8),
-          child: Row(
-            children: [
-              if (icon != null) ...[
-                IconBadge(
-                  icon!,
-                  color: AppColors.accent,
-                  size: 28,
-                  iconSize: 16,
-                ),
-                const SizedBox(width: 8),
-              ] else ...[
-                const GoldDiamond(),
-                const SizedBox(width: 10),
-              ],
-              Expanded(
-                child: Text(
-                  title,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: theme.brightness == Brightness.dark
-                        ? AppColors.accent
-                        : AppColors.goldDeep,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.4,
+    // v1.5.0 (Mihrab & Manuscript): one rounded card per group, its gold
+    // icon and serif title inside the card over a hairline, then the rows.
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: RdCard(
+        padding: EdgeInsets.zero,
+        radius: 26,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(18, 16, 18, 12),
+              child: Row(
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 22, color: AppColors.accent),
+                    const SizedBox(width: 10),
+                  ] else ...[
+                    const GoldDiamond(),
+                    const SizedBox(width: 10),
+                  ],
+                  Expanded(
+                    child: Text(title, style: Rd.display(context, size: 18)),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
-        ),
-        PremiumCard(
-          padding: EdgeInsets.zero,
-          child: Padding(
-            padding: padding ?? const EdgeInsets.symmetric(vertical: 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: children,
             ),
-          ),
+            Divider(
+              height: 1,
+              indent: 18,
+              endIndent: 18,
+              color: Rd.line(context),
+            ),
+            Padding(
+              padding: padding ?? const EdgeInsets.symmetric(vertical: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

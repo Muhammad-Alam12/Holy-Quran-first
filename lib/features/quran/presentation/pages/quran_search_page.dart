@@ -8,6 +8,7 @@ import '../../../../core/theme/app_fonts.dart';
 import '../../domain/entities/ayah_search_result.dart';
 import '../controllers/quran_search_controller.dart';
 import '../../../../core/widgets/ui_kit.dart';
+import '../../../../core/widgets/mihrab_kit.dart';
 
 class QuranSearchPage extends GetView<QuranSearchController> {
   const QuranSearchPage({super.key});
@@ -18,7 +19,7 @@ class QuranSearchPage extends GetView<QuranSearchController> {
       Get.find<SettingsService>().translationLang.value,
     );
     return Scaffold(
-      appBar: AppBar(title: Text('Search the Quran'.tr)),
+      appBar: RdAppBar(title: Text('Search the Quran'.tr)),
       body: Column(
         children: [
           Padding(
@@ -26,6 +27,7 @@ class QuranSearchPage extends GetView<QuranSearchController> {
             child: TextField(
               autofocus: true,
               onChanged: controller.onQueryChanged,
+              onSubmitted: controller.submit,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 hintText: 'Arabic, @lang, transliteration or 2:255'.trParams({

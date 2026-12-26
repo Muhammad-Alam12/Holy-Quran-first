@@ -1,0 +1,201 @@
+name: Android CI (analyze, test, release APK/AAB, 16KB, emulator walk)
+
+# Builds a release (R8) APK on every push to fix/** and feature/** branches.
+# Uses only CI-generated stand-ins for the two git-ignored files
+# (google-services.json from firebase_options.dart values, a throwaway
+# keystore) — the app's real Firebase config and Play signing are untouched.
+on:
+  push:
+    branches: ['fix/**', 'feature/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      # Pinned to the Flutter release v1.3.0 was built with (docs): the
+      # newest stable needs Gradle 9.3.1+, which would mean changing the
+      # app's Android build files.
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.41.9'
+          cache: true
+      - run: flutter --version
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      # v1.5.0: the Hijri / calendar day must not shift on a US clock (DST).
+      - name: Calendar tests with TZ=America/New_York
+        env:
+          TZ: America/New_York
+        run: |
+          date
+          flutter test test/v150_calendar_test.dart
+      # v1.5.1: automatic Hijri adjustment on a Pakistan clock (+05:00).
+      - name: Hijri adjustment tests with TZ=Asia/Karachi
+        env:
+          TZ: Asia/Karachi
+        run: |
+          date
+          flutter test test/v151_hijri_adjust_test.dart test/v150_calendar_test.dart
+      - run: bash tool/ci/ci_android_setup.sh
+      - name: Build release APKs (split per ABI)
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          flutter build apk --release --split-per-abi --dart-define=GROQ_API_KEY="$GROQ_API_KEY"
+          ls -la build/app/outputs/flutter-apk/
+          sha256sum build/app/outputs/flutter-apk/*.apk
+      - name: Build release app bundle (AAB)
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          flutter build appbundle --release --dart-define=GROQ_API_KEY="$GROQ_API_KEY"
+          ls -la build/app/outputs/bundle/release/
+          sha256sum build/app/outputs/bundle/release/*.aab
+      - name: 16 KB page-size check (zipalign + ELF LOAD alignment)
+        run: bash tool/ci/check_16kb.sh build/app/outputs/flutter-apk 16kb-report.txt
+      - name: Build debug APK (for the emulator layout-error pass)
+        run: |
+          flutter build apk --debug
+          ls -la build/app/outputs/flutter-apk/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-apks
+          path: build/app/outputs/flutter-apk/*-release.apk
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-aab
+          path: build/app/outputs/bundle/release/*.aab
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 16kb-report
+          path: 16kb-report.txt
+          retention-days: 30
+
+  # Release APK: the dock walk with screenshots of every main screen, and
+  # the ads / Firebase logcat. API 35 first; API 34 if 35 cannot boot.
+  emulator-ads:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-apks
+          path: apks
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Walk the release APK (API 35)
+        id: api35
+        continue-on-error: true
+        timeout-minutes: 25
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tool/ci/ads_emulator_check.sh apks/app-x86_64-release.apk ads-logs release
+      - name: Walk the release APK (API 34 fallback)
+        if: steps.api35.outcome != 'success'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tool/ci/ads_emulator_check.sh apks/app-x86_64-release.apk ads-logs release
+      - name: Emulator API used
+        if: always()
+        run: echo "API 35 outcome=${{ steps.api35.outcome }}" | tee ads-logs/emulator_api.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-ads-logs
+          path: ads-logs/
+          retention-days: 30
+
+  # Debug APK: the same walk; Flutter prints layout errors (RenderFlex
+  # overflowed) and uncaught exceptions to logcat only in debug builds.
+  emulator-debug:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: debug-apk
+          path: apks
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Walk the debug APK (API 35)
+        id: api35
+        continue-on-error: true
+        timeout-minutes: 30
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tool/ci/ads_emulator_check.sh apks/app-debug.apk debug-logs debug
+      - name: Walk the debug APK (API 34 fallback)
+        if: steps.api35.outcome != 'success'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tool/ci/ads_emulator_check.sh apks/app-debug.apk debug-logs debug
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-debug-logs
+          path: debug-logs/
+          retention-days: 30
+      - name: Fail on layout overflow or uncaught exception
+        run: |
+          echo "API 35 outcome=${{ steps.api35.outcome }}"
+          if grep -E "RenderFlex overflowed|EXCEPTION CAUGHT|FATAL EXCEPTION" debug-logs/flutter_errors.txt; then
+            echo "::error::Flutter layout errors / exceptions found in the debug walk"
+            exit 1
+          fi
+          echo "No RenderFlex overflow / uncaught exception in logcat."

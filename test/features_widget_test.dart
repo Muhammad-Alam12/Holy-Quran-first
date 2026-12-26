@@ -79,9 +79,11 @@ void main() {
     await t.runAsync(boot);
     await t.pumpWidget(app(AppRoutes.duas));
     await settle(t);
-    // The redesign adds a curated "Famous Duas" collection card above the
-    // original category list; the category card is the last match.
-    expect(find.text('Famous Duas'), findsNWidgets(2));
+    // The redesign adds curated "Famous Duas" cards (bento tile and
+    // collection card) above the original category list; the category card
+    // is still the last match.
+    expect(find.byKey(const Key('bento-famous')), findsWidgets);
+    expect(find.text('Famous Duas'), findsAtLeastNWidgets(2));
 
     final category = find.text('Famous Duas').last;
     await t.ensureVisible(category);
@@ -95,7 +97,9 @@ void main() {
     final arabic = find.byWidgetPredicate(
       (w) =>
           w is SelectableText &&
-          (w.data ?? w.textSpan?.toPlainText() ?? '').contains('بِرَحْمَتِكَ') &&
+          (w.data ?? w.textSpan?.toPlainText() ?? '').contains(
+            'بِرَحْمَتِكَ',
+          ) &&
           w.textDirection == TextDirection.rtl,
     );
     expect(arabic, findsWidgets);
